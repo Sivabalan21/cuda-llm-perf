@@ -1,8 +1,7 @@
 # Progress log
 
 ## Current step
-**Step 3** (ncu feature pass): `harness/profile_ncu.py` written; 12 local tests pass (parser checked against the real
-day-one ncu CSV). **Waiting for the cuda2 run** (criterion: parsed vecadd row with FLOPs = n, DRAM ≈ 12n bytes).
+**Step 3: DONE (2026-11-20).** Next: step 4 (empirical ceilings → `hw_spec.json`). Waiting for "go".
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
 
@@ -61,6 +60,11 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   | 16,777,216 | cold | 1 | 365.088 | 1.000 | 0.14% | 551 (89% of 616) | ✔ |
 
   9/9 tests pass on cuda2.
+
+- **Step 3 done on cuda2** (`data/raw/ncu/vecadd_n16M.{csv,json}`), vecadd n = 2^24, block 256:
+  fp32_flops = 16,777,216 (= n, exact); DRAM read 134,282,304 B (8n + 0.05%); DRAM write 66,002,080 B (4n − 1.65%,
+  dirty lines left in L2); ncu time 360.5 µs at base clock 1.343 GHz vs. event label 365.1 µs (step 2), within 1.3%;
+  achieved occupancy 88.1% (theoretical 100%); memory throughput 86% of peak. 14/14 tests pass on cuda2.
 
 ## Open problems
 - **Tiny-kernel label policy (decide in step 8):** at n = 2^16, cold (5.95 µs) vs batched-warm (2.48 µs) differ by 2.4×.
