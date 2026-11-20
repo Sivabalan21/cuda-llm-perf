@@ -2,7 +2,10 @@
 
 ## Current step
 **Step 6/6b: DONE (2026-11-20).** 51 kernels build and are correct on cuda2.
-**Step 7: DONE (2026-11-20).** Next: step 8 (largest-size probe, `run_sweep.py`, ncu pass, dataset + QC). Waiting for "go".
+**Step 7: DONE (2026-11-20).**
+**Step 8** (sweep): `probe_sizes.py`, `run_sweep.py` (timing + ncu passes, resumable, CV gate, nvidia-smi logging),
+`build_dataset.py` (join + QC), `overnight.sh` written; 91 local tests pass. **Waiting for the cuda2 probe + smoke run**,
+then sweep1 overnight.
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
