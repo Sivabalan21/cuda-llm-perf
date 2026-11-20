@@ -1,7 +1,8 @@
 # Progress log
 
 ## Current step
-**Step 2: DONE (2026-11-20).** Next: step 3 (`harness/profile_ncu.py`). Waiting for "go".
+**Step 3** (ncu feature pass): `harness/profile_ncu.py` written; 12 local tests pass (parser checked against the real
+day-one ncu CSV). **Waiting for the cuda2 run** (criterion: parsed vecadd row with FLOPs = n, DRAM ≈ 12n bytes).
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
 
