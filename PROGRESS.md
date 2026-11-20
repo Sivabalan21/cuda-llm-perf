@@ -1,8 +1,7 @@
 # Progress log
 
 ## Current step
-**Step 1** (env + versions into `data/hw_spec.json`): code written and tested locally (parser tests pass). **Waiting
-for the cuda2 run** (one-time GitHub deploy key + clone, then `env/setup_venv.sh` + `env/record_env.py`).
+**Step 1: DONE (2026-11-20).** Next: step 2 (`harness/timing.cuh` + vector-add smoke test). Waiting for "go".
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
 
@@ -45,6 +44,10 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
 - Day-one verification on cuda2: GO on ncu. Log in `logs/day1/`.
 - Step 1 code: `env/modules.sh`, `env/setup_venv.sh`, `env/requirements.txt`, `env/devprops.cu`, `env/record_env.py`,
   `tests/test_record_env.py` (5 tests pass locally on Python 3.13).
+- **Step 1 done on cuda2:** `.venv` on Python 3.12.7 (venv ~250 MB; quota 453 MB / 4 GB), `data/hw_spec.json` recorded
+  (nvcc 12.6.85, ncu 2024.3.2.0, driver 595.104.02, 68 SMs, L2 5,767,168 B, 616 GB/s theoretical), 5/5 tests pass on cuda2.
+  cuda2 setup: deploy key `~/.ssh/cllp_deploy` (host alias `github-cllp`, write access), clone at `~/cuda-llm-perf`.
+  **Delete the deploy key on GitHub and on cuda2 when the course ends.**
 
 ## Open problems
 - Deadline: the course PDF puts the final submission on **2026-11-25** (presentations Dec 2/9). The 7-week plan does not fit.
@@ -67,6 +70,9 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
 - Own kernels: 5 from coursework + variants + ~5 new.
 
 ## Commands run
+- 2026-11-20, cuda2 (step 1): `git clone github-cllp:Sivabalan21/cuda-llm-perf.git`; `source env/modules.sh`;
+  `bash env/setup_venv.sh`; `source env/modules.sh` (**must be re-sourced after the venv is created**);
+  `python env/record_env.py`; `python -m pytest -q tests` (5 passed). Every cuda2 session starts with `cd ~/cuda-llm-perf && source env/modules.sh`.
 - 2026-11-20, cuda2: module/package check. `python-3.12` module exists. System python 3.9.25 has numpy 1.23.5, scipy 1.9.3,
   matplotlib 3.4.3, yaml, jinja2, requests; it lacks pandas, sklearn, sympy, xgboost, pyarrow. cmake at /usr/bin/cmake. PyPI reachable (HTTP 200);
   api.anthropic.com reachable (HTTP 404 on HEAD /, i.e. the server answered).
