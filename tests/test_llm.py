@@ -187,6 +187,8 @@ def test_extract_json_variants():
     assert P.extract_json('noise {"a": {"b": 3}} trailing') == {"a": {"b": 3}}
     with pytest.raises(ValueError):
         P.extract_json("no json here")
+    got = P.extract_json('{"analysis": "cost \\alpha n, \\\\\\ln(n), C:\\dir", "x": "a\\"b", "y": 1}')
+    assert got["analysis"] == "cost \\alpha n, \\\\ln(n), C:\\dir" and got["x"] == 'a"b' and got["y"] == 1
 
 
 def test_validate_direct():

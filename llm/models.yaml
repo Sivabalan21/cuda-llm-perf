@@ -46,7 +46,21 @@ gemini-3.5-flash:
   max_output_tokens: 32768
   temperature: null
   generation_extra:
-    thinkingConfig: {includeThoughts: true}
+    thinkingConfig: {includeThoughts: true, thinkingLevel: high}
+
+gemini-3.1-pro-preview:
+  provider: gemini
+  model_id: gemini-3.1-pro-preview
+  version: 3.1-pro-preview-01-2026          # from the Gemini ListModels API, 2026-11-20
+  tier: frontier
+  billing: free_tier
+  price_in_per_m: null                      # not verified yet: look up before any paid use
+  price_out_per_m: null
+  price_source: null
+  max_output_tokens: 32768
+  temperature: null
+  generation_extra:
+    thinkingConfig: {includeThoughts: true, thinkingLevel: high}
 
 claude-opus-5-5:
   provider: anthropic

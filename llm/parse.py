@@ -37,14 +37,25 @@ def extract_json(text):
     m = re.search(r"```(?:json)?\s*(.*?)```", t, re.S)
     if m:
         t = m.group(1).strip()
-    try:
-        return json.loads(t)
-    except json.JSONDecodeError:
-        pass
     i, j = t.find("{"), t.rfind("}")
+    candidates = [t] + ([t[i:j + 1]] if 0 <= i < j else [])
+    for c in candidates:
+        for fix in (lambda s: s, _escape_stray_backslashes):
+            try:
+                return json.loads(fix(c))
+            except json.JSONDecodeError:
+                pass
     if i < 0 or j <= i:
         raise ValueError("no JSON object in the reply")
-    return json.loads(t[i:j + 1])
+    return json.loads(t[i:j + 1])                  # re-raise the original error
+
+
+def _escape_stray_backslashes(s):
+    """LaTeX-like text in free-text fields (e.g. '\\times') is not valid JSON: escape backslashes
+    that do not start a valid JSON escape. Numbers and keys are not affected."""
+    # consume escape sequences left to right, so runs like '\\\ln' are handled pair by pair
+    return re.sub(r"\\(.)", lambda m: m.group(0) if m.group(1) in '"\\/bfnrtu' else "\\\\" + m.group(1),
+                  s, flags=re.S)
 
 
 def safe_formula(expr):
