@@ -10,7 +10,7 @@ every sweep config verifies, so a recurrence is marked `wrong`). Smoke run (8 ti
 **Step 8: DONE (2026-11-20).** sweep1 ran on cuda2 Fri 2026-11-20 morning, finishing at 12:42 EST. Dataset:
 `data/processed/dataset.csv` (1488 rows); results are under "Done". Optional: a timing-only repeat sweep `sweep2` for drift.
 **Step 9: DONE (2026-11-20)** (laptop only): `eval/splits.py` writes `data/splits.json`; `eval/metrics.py` holds the metrics;
-`tests/test_eval.py` has 21 tests; the full suite gives 113 passed, 3 skipped. **Next: step 10** (baselines B0–B5); waiting for "go".
+`tests/test_eval.py` has 21 tests; the full suite gives 113 passed, 3 skipped. On cuda2's pinned venv, test_eval also passes (21/21). **Next: step 10** (baselines B0–B5); waiting for "go".
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
