@@ -57,5 +57,69 @@
     "cuda_runtime_version": 12060,
     "cuda_driver_api_version": 13020,
     "pci_bus_id": 131
+  },
+  "ceilings": {
+    "measured_at": "2026-11-20T00:46:28-05:00",
+    "source": "harness/ceilings/ceilings.cu",
+    "label_conditions": {
+      "dram_bw_gbs": 557.278,
+      "dram_bw_kernel": "stream_triad (block 1024)",
+      "stream_gbs": {
+        "stream_copy": 544.12,
+        "stream_scale": 544.32,
+        "stream_add": 557.26,
+        "stream_triad": 557.28
+      },
+      "fp32_gflops": 11317.907,
+      "fp64_gflops": 304.088,
+      "launch_overhead_cold_us": 2.944,
+      "launch_overhead_batched_us": 1.8839,
+      "max_cv": 0.0007,
+      "nvidia_smi_before": {
+        "index": "0",
+        "clocks.sm": "1350",
+        "clocks.mem": "7000",
+        "temperature.gpu": "53",
+        "utilization.gpu": "0",
+        "power.draw": "63.61"
+      },
+      "nvidia_smi_after": {
+        "index": "0",
+        "clocks.sm": "1350",
+        "clocks.mem": "7000",
+        "temperature.gpu": "54",
+        "utilization.gpu": "99",
+        "power.draw": "64.68"
+      }
+    },
+    "ncu_base_clock": {
+      "dram_bw_gbs": 558.2406218767352,
+      "fp32_gflops": 11293.063410916397,
+      "fp64_gflops": 304.8969877848601,
+      "sm_clock_hz": 1355779000.0,
+      "kernels": {
+        "stream_triad": {
+          "ncu_time_ns": 1440800.0,
+          "sm_clock_hz": 1354469000.0,
+          "fp32_flops": 134217728.0,
+          "fp64_flops": 0.0,
+          "dram_bytes": 804313088.0
+        },
+        "fma_f32": {
+          "ncu_time_ns": 6466016.0,
+          "sm_clock_hz": 1355779000.0,
+          "fp32_flops": 73021128704.0,
+          "fp64_flops": 0.0,
+          "dram_bytes": 111616.0
+        },
+        "fma_f64": {
+          "ncu_time_ns": 7505440.0,
+          "sm_clock_hz": 1359761000.0,
+          "fp32_flops": 0.0,
+          "fp64_flops": 2288386048.0,
+          "dram_bytes": 950528.0
+        }
+      }
+    }
   }
 }

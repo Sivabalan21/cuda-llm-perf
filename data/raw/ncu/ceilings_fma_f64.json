@@ -1,0 +1,29 @@
+[
+  {
+    "kernel_name": "fma_f64(double *, int, double, double)",
+    "block_dim": "(256, 1, 1)",
+    "grid_dim": "(1088, 1, 1)",
+    "ncu_time_ns": 7505440.0,
+    "sm_clock_hz": 1359761000.0,
+    "fp32_flops": 0.0,
+    "fp64_flops": 2288386048.0,
+    "int_inst": 146784256.0,
+    "dram_read_bytes": 3776.0,
+    "dram_write_bytes": 946752.0,
+    "dram_bytes": 950528.0,
+    "arith_intensity": 2407.4893617021276,
+    "achieved_occupancy_pct": 90.126331,
+    "theoretical_occupancy_pct": 100.0,
+    "sm_throughput_pct": 82.537226,
+    "mem_throughput_pct": 0.020278,
+    "regs_per_thread": 25.0,
+    "block_size": 256.0,
+    "grid_size": 1088.0,
+    "waves_per_sm": 4.0,
+    "smem_per_block_bytes": 0.0,
+    "occ_limit_blocks": 16.0,
+    "occ_limit_registers": 8.0,
+    "occ_limit_shared_mem": 16.0,
+    "occ_limit_warps": 4.0
+  }
+]
