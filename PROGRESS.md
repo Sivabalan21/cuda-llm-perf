@@ -1,7 +1,8 @@
 # Progress log
 
 ## Current step
-**Step 4: DONE (2026-11-20).** Next: step 5 (extract the 5 coursework kernels + variants). Waiting for "go".
+**Step 5** (coursework kernels + variants): 10 programs in `kernels/novel/` with `meta.yaml`; `harness/build.py`,
+`harness/check_kernels.py`; 28 local tests pass (incl. the CPU prime reference vs known π(N)). **Waiting for the cuda2 run.**
 Week-1 exit criterion ("one kernel timed (CV < 5%) and profiled; ceilings stored") is met.
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).

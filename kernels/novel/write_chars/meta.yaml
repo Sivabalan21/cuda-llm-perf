@@ -1,0 +1,19 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: write_chars
+group: primes
+origin: own_coursework
+source: kernels/own_coursework/primenum.cu
+kernel_function: write_chars
+n_meaning: 'range: odd numbers up to n (bitmap of n/2 bits)'
+launch: grid = ceil(nwords / block), one thread per 32-bit bitmap word
+check_sizes:
+- 100000
+- 10000000
+- 300000000
+access_pattern: scattered
+uses_shared: false
+uses_atomics: none
+divergence: high
+precision: int
+bound_expected: memory_uncoalesced
+notes: variable-length byte writes at per-word offsets; offsets precomputed on host (thrust scan excluded).

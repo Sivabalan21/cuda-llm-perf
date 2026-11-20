@@ -1,0 +1,19 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: sieve_global
+group: primes
+origin: own_variant
+source: variant of primenum.cu sieve_segments
+kernel_function: sieve_segments_global
+n_meaning: 'range: odd numbers up to n (bitmap of n/2 bits)'
+launch: 'grid = ceil((n/2) / (8192*32)): one block per segment'
+check_sizes:
+- 100000
+- 10000000
+- 1000000000
+access_pattern: irregular
+uses_shared: false
+uses_atomics: global
+divergence: moderate
+precision: int
+bound_expected: latency_atomics
+notes: same algorithm, atomicOr directly on the global bitmap.

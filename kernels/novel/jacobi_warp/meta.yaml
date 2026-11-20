@@ -1,0 +1,19 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: jacobi_warp
+group: jacobi
+origin: own_coursework
+source: kernels/own_coursework/solve.cu
+kernel_function: jacobi_iteration
+n_meaning: number of unknowns; A is n x n floats (one Jacobi iteration)
+launch: 'grid = ceil(32 n / block): one warp per row'
+check_sizes:
+- 256
+- 2048
+- 8192
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: memory
+notes: warp reads a row contiguously; x_old re-read by every row (L2/L1 reuse); __shfl_down_sync reduction.

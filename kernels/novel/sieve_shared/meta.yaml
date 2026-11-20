@@ -1,0 +1,19 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: sieve_shared
+group: primes
+origin: own_coursework
+source: kernels/own_coursework/primenum.cu
+kernel_function: sieve_segments
+n_meaning: 'range: odd numbers up to n (bitmap of n/2 bits)'
+launch: 'grid = ceil((n/2) / (8192*32)): one block per 32 KB shared segment'
+check_sizes:
+- 100000
+- 10000000
+- 1000000000
+access_pattern: irregular
+uses_shared: true
+uses_atomics: shared
+divergence: moderate
+precision: int
+bound_expected: latency_atomics
+notes: atomicOr on shared memory; small primes block-cooperative, large primes one per thread (load imbalance).

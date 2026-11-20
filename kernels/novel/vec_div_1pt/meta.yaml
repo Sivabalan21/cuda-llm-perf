@@ -1,0 +1,19 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: vec_div_1pt
+group: vectors
+origin: own_variant
+source: variant of vectors.cu vecGPU
+kernel_function: vecGPU_1pt
+n_meaning: elements per vector (3 arrays of n floats)
+launch: grid = ceil(n / block), one element per thread
+check_sizes:
+- 65536
+- 4194304
+- 67108864
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory
+notes: no grid-stride loop; differs from vec_div only in work distribution.

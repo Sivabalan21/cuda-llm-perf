@@ -1,0 +1,19 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: vec_div
+group: vectors
+origin: own_coursework
+source: kernels/own_coursework/vectors.cu
+kernel_function: vecGPU
+n_meaning: elements per vector (3 arrays of n floats)
+launch: grid = 4096 blocks (assignment default), grid-stride loop
+check_sizes:
+- 65536
+- 4194304
+- 67108864
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory
+notes: IEEE fp32 division lowers to a multi-instruction sequence (reciprocal + Newton + fixup).

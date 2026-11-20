@@ -1,0 +1,19 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: jacobi_thread
+group: jacobi
+origin: own_variant
+source: variant of solve.cu jacobi_iteration
+kernel_function: jacobi_iteration_thread
+n_meaning: number of unknowns; A is n x n floats (one Jacobi iteration)
+launch: 'grid = ceil(n / block): one thread per row'
+check_sizes:
+- 256
+- 2048
+- 8192
+access_pattern: strided
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory
+notes: 'adjacent threads read addresses n floats apart: each warp load touches 32 sectors (uncoalesced).'
