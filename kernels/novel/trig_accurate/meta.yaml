@@ -1,0 +1,26 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: trig_accurate
+group: transcendental
+origin: own_new
+source: new kernel written for this project
+kernel_function: trig_accurate
+n_meaning: number of elements; x and y are n floats (8 n bytes)
+launch: grid = ceil(n / block), one thread per element
+check_sizes:
+- 1000
+- 1000000
+- 8388608
+sweep_sizes:
+- 131072
+- 524288
+- 2097152
+- 8388608
+- 33554432
+- 134217728
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: compute_fp32
+notes: 'per element 8 accurate expf (FFMA-based reduction + MUFU.EX2 + scaling) and 8 accurate sinf (Cody-Waite range reduction with several FFMAs + polynomial), roughly 250-350 FP32/INT instructions for 8 bytes of traffic. sinf also carries a never-taken Payne-Hanek slow path (args < 32), which may add local memory / register pressure. Twin of trig_fast. Verification samples 2^20 elements for n > 2^23.'

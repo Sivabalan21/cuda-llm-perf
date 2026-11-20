@@ -1,0 +1,26 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: transpose_tiled
+group: transpose
+origin: own_new
+source: new kernel written for this project
+kernel_function: transpose_tiled
+n_meaning: matrix side; in and out are n x n floats (8 n^2 bytes)
+launch: 'block = 32 x (B/32) threads (64->32x2 ... 1024->32x32), one 32x32 tile per block; grid = ceil(n/32) x ceil(n/32); each thread copies 32/(B/32) tile rows'
+check_sizes:
+- 100
+- 1000
+- 4096
+sweep_sizes:
+- 256
+- 512
+- 1024
+- 2048
+- 4096
+- 8192
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory
+notes: 'static smem 32x33 floats = 4224 B per block; padding removes bank conflicts on the column read; global loads and stores are both coalesced (128 B per warp row). Fewer threads per block = more rows per thread (more ILP, fewer resident warps).'

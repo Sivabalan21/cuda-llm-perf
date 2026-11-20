@@ -1,0 +1,26 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: trig_fast
+group: transcendental
+origin: own_new
+source: new kernel written for this project
+kernel_function: trig_fast
+n_meaning: number of elements; x and y are n floats (8 n bytes)
+launch: grid = ceil(n / block), one thread per element
+check_sizes:
+- 1000
+- 1000000
+- 8388608
+sweep_sizes:
+- 131072
+- 524288
+- 2097152
+- 8388608
+- 33554432
+- 134217728
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: compute_sfu
+notes: 'identical math to trig_accurate but with __expf / __sinf: per element 16 MUFU ops (8 EX2 + 8 SIN) plus ~30 FMUL/FFMA, for 8 bytes of traffic. SFU throughput is 16/clk/SM on Turing, so SFU time and DRAM time are of the same order; it may end up memory-bound. Verification samples 2^20 elements for n > 2^23.'

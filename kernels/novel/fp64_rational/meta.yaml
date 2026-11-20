@@ -1,0 +1,26 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: fp64_rational
+group: fp64
+origin: own_new
+source: new kernel written for this project
+kernel_function: fp64_rational
+n_meaning: number of elements; x and y are n doubles (16 n bytes)
+launch: grid = ceil(n / block), one thread per element
+check_sizes:
+- 1000
+- 100000
+- 4194304
+sweep_sizes:
+- 65536
+- 262144
+- 1048576
+- 4194304
+- 16777216
+- 67108864
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp64
+bound_expected: compute_fp64
+notes: 'per element 8 DFMA (two degree-4 Horner polynomials), 1 DMUL, 3 DADD-ish, and 3 IEEE double divisions (MUFU.RCP64H + DFMA Newton steps + rare slow-path call), about 40-50 FP64 ops vs 16 bytes; the 2080 Ti FP64 rate is 1/32 of FP32, so it should be compute-bound on FP64. The division slow path is never taken for these inputs (q >= 1.5).'

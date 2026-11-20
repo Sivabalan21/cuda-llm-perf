@@ -1,0 +1,26 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: sgemm_naive
+group: sgemm
+origin: own_new
+source: new kernel written for this project
+kernel_function: sgemm_naive
+n_meaning: matrix side; C = A B with A, B, C n x n floats (2 n^3 flops, 12 n^2 bytes compulsory)
+launch: 'one thread per C element, 2D block from --block: 64->8x8, 128->16x8, 256->16x16, 512->32x16, 1024->32x32 (x first); grid = ceil(n/bx) x ceil(n/by)'
+check_sizes:
+- 100
+- 500
+- 1024
+sweep_sizes:
+- 256
+- 416
+- 672
+- 1088
+- 1792
+- 3072
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory_cache
+notes: 'inner loop does 1 FMA per 2 loads (A row element broadcast within a warp row, B column element coalesced across x); n-fold reuse of A and B happens only through L1/L2, so it is limited by L1/L2 bandwidth, not by FP32 issue. Warp covers 32/bx rows, so bx changes the A access (1, 2 or 4 distinct rows per warp). Verification samples 4096 elements for n > 512.'

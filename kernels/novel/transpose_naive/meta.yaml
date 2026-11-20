@@ -1,0 +1,26 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: transpose_naive
+group: transpose
+origin: own_new
+source: new kernel written for this project
+kernel_function: transpose_naive
+n_meaning: matrix side; in and out are n x n floats (8 n^2 bytes)
+launch: 'one thread per element, 2D block from --block: 64->8x8, 128->16x8, 256->16x16, 512->32x16, 1024->32x32 (x first); grid = ceil(n/bx) x ceil(n/by)'
+check_sizes:
+- 100
+- 1000
+- 4096
+sweep_sizes:
+- 256
+- 512
+- 1024
+- 2048
+- 4096
+- 8192
+access_pattern: strided
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory
+notes: 'reads coalesced along a row (bx consecutive floats per warp row); writes go down a column with stride n floats, so each warp store touches up to 32 different 32-byte sectors (bx=8: 8 columns x 4 rows -> 16-byte pieces). Write efficiency, and thus runtime, depends on bx.'

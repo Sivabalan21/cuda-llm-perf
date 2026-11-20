@@ -1,0 +1,30 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: sgemm_tiled
+group: sgemm
+origin: own_new
+source: new kernel written for this project
+kernel_function: sgemm_tiled
+n_meaning: matrix side; C = A B with A, B, C n x n floats (2 n^3 flops, 12 n^2 bytes compulsory)
+launch: 'block = TILE x TILE with TILE = 8, 16, 32 for --block 64, 256, 1024; grid = ceil(n/TILE) x ceil(n/TILE); one C element per thread'
+check_sizes:
+- 100
+- 500
+- 1024
+sweep_sizes:
+- 256
+- 416
+- 672
+- 1088
+- 1792
+- 3072
+valid_blocks:
+- 64
+- 256
+- 1024
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: compute_fp32
+notes: 'static smem 2 TILE^2 floats (512 B / 2 KB / 8 KB); 2 __syncthreads per k-tile; inner loop is 2 shared loads per FMA (As row broadcast, Bs row conflict-free), so shared-memory bandwidth limits it well below FP32 peak. Global traffic ~ 2 n^3 / TILE floats through L2. TILE is a template parameter (fully unrolled inner loop). Verification samples 4096 elements for n > 512.'

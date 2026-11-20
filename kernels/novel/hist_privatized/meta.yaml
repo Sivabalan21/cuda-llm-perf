@@ -1,0 +1,26 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hist_privatized
+group: histogram
+origin: own_new
+source: new kernel written for this project
+kernel_function: hist_privatized
+n_meaning: number of input bytes (unsigned char, uniform 0..255); output 256 unsigned bins
+launch: 'grid = min(SMs x max active blocks per SM (occupancy API; 68 SMs on the 2080 Ti), ceil(n / block)); grid-stride loop over the input'
+check_sizes:
+- 1000
+- 1048577
+- 16777216
+sweep_sizes:
+- 1048576
+- 2424832
+- 5505024
+- 12648448
+- 29360128
+- 67108864
+access_pattern: coalesced
+uses_shared: true
+uses_atomics: shared
+divergence: low
+precision: int
+bound_expected: latency_atomics
+notes: 'per element one shared-memory atomicAdd on a 256-entry (1 KB) block-private histogram; afterwards one GLOBAL atomicAdd per non-empty bin per block (<= 256 x grid in total). Grid is one wave of resident blocks, so elements per thread = n / (grid x block). Bins are reset by a 1 KB cudaMemsetAsync inside the timed launch (negligible, keeps launches idempotent).'

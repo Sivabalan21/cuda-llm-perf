@@ -1,0 +1,26 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hist_atomic
+group: histogram
+origin: own_new
+source: new kernel written for this project
+kernel_function: hist_atomic
+n_meaning: number of input bytes (unsigned char, uniform 0..255); output 256 unsigned bins
+launch: grid = ceil(n / block), one thread per input byte
+check_sizes:
+- 1000
+- 1048577
+- 16777216
+sweep_sizes:
+- 1048576
+- 2424832
+- 5505024
+- 12648448
+- 29360128
+- 67108864
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: global
+divergence: none
+precision: int
+bound_expected: latency_atomics
+notes: 'n global atomicAdds onto only 256 addresses (uniform data, so ~n/256 per bin); throughput set by same-address atomic serialisation in L2, not by the n-byte coalesced read. Bins are reset by a 1 KB cudaMemsetAsync inside the timed launch (negligible, keeps launches idempotent).'
