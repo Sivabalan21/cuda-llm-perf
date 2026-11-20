@@ -121,6 +121,9 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
 - Course PDF rule: no software that isn't present or working on CIMS. LLM responses get cached in the repo so the evaluation reruns on CIMS without API keys.
 - ncu runs with `TMPDIR=/tmp/$USER`, `--clock-control base --cache-control all --csv --page raw`.
 - Open-model inference: Vast.ai; CIMS fallback on cuda2 device 1.
+- LoRA (RQ6) runs on **Vast.ai**, in the same Monday rental as the open model (2026-11-20). Reason: CIMS has no PyTorch
+  (no torch/conda module; system python has no torch), and a user-space torch install (~2–3 GB) would nearly fill the 4 GB quota.
+  The report and readme.txt say training ran off-CIMS (like the API models); the predictions are cached so the evaluation reruns on CIMS.
 - Own kernels: 5 from coursework + variants + ~5 new.
 
 ## Commands run
