@@ -1,8 +1,7 @@
 # Progress log
 
 ## Current step
-**Step 2** (timing harness): code written; 8 local tests pass (incl. the C++ stats test vs numpy quantiles).
-**Waiting for the cuda2 run** of `python harness/smoke_timing.py` (criterion: correct + label CV < 5% at 3 sizes).
+**Step 2: DONE (2026-11-20).** Next: step 3 (`harness/profile_ncu.py`). Waiting for "go".
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
 
@@ -50,7 +49,22 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   cuda2 setup: deploy key `~/.ssh/cllp_deploy` (host alias `github-cllp`, write access), clone at `~/cuda-llm-perf`.
   **Delete the deploy key on GitHub and on cuda2 when the course ends.**
 
+- **Step 2 done on cuda2** (log `logs/step2/smoke_timing_cuda2.jsonl`; GPU 0 idle, 1350 MHz, 53 °C before the run).
+  vecadd, block 256, 50 reps, all results correct:
+
+  | n | mode | batch | median µs | IQR µs | CV | GB/s | label |
+  |---|---|---|---|---|---|---|---|
+  | 65,536 | cold | 1 | 5.952 | 0.472 | 6.4% | 132 | |
+  | 65,536 | batched (warm L2) | 337 | 2.478 | 0.005 | 0.24% | 317 | ✔ |
+  | 1,048,576 | cold | 1 | 27.920 | 0.888 | 1.9% | 451 | ✔ |
+  | 16,777,216 | cold | 1 | 365.088 | 1.000 | 0.14% | 551 (89% of 616) | ✔ |
+
+  9/9 tests pass on cuda2.
+
 ## Open problems
+- **Tiny-kernel label policy (decide in step 8):** at n = 2^16, cold (5.95 µs) vs batched-warm (2.48 µs) differ by 2.4×.
+  Cold single launches include a fixed ~2–3 µs launch/event overhead plus DRAM fetches, so the choice of label changes
+  small-size numbers a lot. Both get recorded; the report must say which one is used.
 - Deadline: the course PDF puts the final submission on **2026-11-25** (presentations Dec 2/9). The 7-week plan does not fit.
   Decide at the Sat 11-21 checkpoint.
 - 4 GB home quota: HeCBench is a large repo, so use a sparse/shallow clone of only the selected programs.
