@@ -44,8 +44,7 @@ and for the Python decision (see Open problems).
 - Day-one verification on cuda2: GO on ncu. Log in `logs/day1/`.
 
 ## Open problems
-- **Python 3.9 on cuda2** but the plan requires 3.10+. Options: (a) user-space Miniforge or uv-managed Python 3.11 in `$HOME`
-  (~0.5–1 GB of the 4 GB quota), (b) check `module avail python`, (c) keep CIMS-side code 3.9-compatible. **Decision needed.**
+- **Python 3.9 on cuda2** but the plan requires 3.10+. Decided 2026-11-20 (see Decisions). Gets done in step 1.
 - 4 GB home quota: HeCBench is a large repo, so use a sparse/shallow clone of only the selected programs.
 - `/tmp` on cuda2 is 90% full, so keep ncu reports and large files out of /tmp (TMPDIR only holds the lock file and small temp files).
 - DRAM-write undercount from L2-resident dirty lines (−1.8% at 64 MiB). This gets worse at small sizes near L2 capacity.
@@ -54,6 +53,9 @@ and for the Python decision (see Open problems).
 ## Decisions
 - Measurement GPU: cuda2 RTX 2080 Ti, device 0 (sm_75).
 - Toolchain: `module load cuda-12.6` (nvcc 12.6.85, ncu 2024.3.2). cuda-13.0 is available but not used.
+- Python on cuda2 (2026-11-20): use a CIMS `python` module ≥3.10 if `module avail python` has one; otherwise a uv-managed
+  Python 3.11 + `.venv` in the project dir, with `UV_CACHE_DIR=/tmp/$USER/uv-cache` so the cache stays off the 4 GB home quota.
+  Not chosen: keeping code 3.9-compatible.
 - ncu runs with `TMPDIR=/tmp/$USER`, `--clock-control base --cache-control all --csv --page raw`.
 - Open-model inference: Vast.ai; CIMS fallback on cuda2 device 1.
 - Own kernels: 5 from coursework + variants + ~5 new.
