@@ -1,7 +1,10 @@
 # Progress log
 
 ## Current step
-**Step 5: DONE (2026-11-20).** Next: step 6 / 6b (more kernels). Waiting for "go". Saturday 11-21 checkpoint still applies.
+**Step 5: DONE (2026-11-20).** Next: step 6 / 6b (more kernels, using subagents). Waiting for "go".
+**Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
+kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
+Fallback if it slips: reduced scope, ~30–35 kernels.
 Week-1 exit criterion ("one kernel timed (CV < 5%) and profiled; ceilings stored") is met.
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
