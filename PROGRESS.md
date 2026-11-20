@@ -1,7 +1,8 @@
 # Progress log
 
 ## Current step
-**Step 3: DONE (2026-11-20).** Next: step 4 (empirical ceilings → `hw_spec.json`). Waiting for "go".
+**Step 4** (ceilings): `harness/ceilings/ceilings.cu` + `run_ceilings.py` written; 15 local tests pass (CUDA file not
+compiled locally, since the laptop has no nvcc). **Waiting for the cuda2 run.**
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
 
