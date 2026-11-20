@@ -1,0 +1,32 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_mandelbrot
+group: mandelbrot
+origin: hecbench
+source: HeCBench mandelbrot-cuda/mandel.hpp
+kernel_function: mandel
+n_meaning: image side N (N x N points, int32 iteration count per point = 4 N^2 bytes); max 100 iterations
+launch: 2D grid ceil(N/bx) x ceil(N/by) of 2D blocks (64->8x8, 128->16x8, 256->16x16, 512->32x16, 1024->32x32); threadIdx.x -> row i, threadIdx.y -> column j
+check_sizes:
+- 100
+- 1024
+- 2048
+sweep_sizes:
+- 512
+- 896
+- 1536
+- 2688
+- 4672
+- 8192
+access_pattern: strided
+uses_shared: false
+uses_atomics: none
+divergence: high
+precision: fp32
+bound_expected: compute (fp32, data-dependent iteration count 0..100, mean well below the max)
+notes: escape-time loop with early break; a large part of the domain [-1.5,0.5]x[-1,1] is inside the set and runs all 100 iterations; parameters read through a device pointer to a struct; stores strided (x index = row).
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/mandelbrot-cuda/mandel.hpp
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: MIT (Copyright 2019 Intel Corporation; SPDX header in mandel.hpp)
+modifications:
+- whitespace only - "__global__\nvoid mandel(" joined to one line; kernel, ComplexF and MandelParameters copied verbatim (host-only classes Mandel/MandelSerial/MandelParallel dropped)
+- square image rows = cols = n (upstream 1080 x 1920); max_iterations 100 as upstream

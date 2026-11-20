@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_jenkins_hash
+group: jenkins-hash
+origin: hecbench
+source: HeCBench jenkins-hash-cuda/main.cu
+kernel_function: jk3_hash_kernel
+n_meaning: number of keys; each key is a 64-byte record (0..60 bytes used) + length + initval in, 4 B hash out (76 B per key)
+launch: grid = ceil(n / block), one thread per key
+check_sizes:
+- 1000
+- 65536
+- 1990656
+sweep_sizes:
+- 8192
+- 24576
+- 73728
+- 221184
+- 663552
+- 1990656
+access_pattern: strided
+uses_shared: false
+uses_atomics: none
+divergence: high
+precision: int
+bound_expected: memory (64 B record per thread, read as 12 B uint3 chunks strided 64 B across the warp) with a sizeable integer ALU part (up to 4 mix rounds + final)
+notes: number of mix() rounds = ceil(len/12) - 1 with len uniform in 0..60, so lanes of a warp run 0..4 rounds; switch on the remainder length in mixRemainder; add/xor/rotate only.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/jenkins-hash-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause (lookup3 hash by Bob Jenkins is public domain)
+modifications:
+- whitespace only - "jk3_hash_kernel (" became "jk3_hash_kernel(" so the declaration matches "__global__ void jk3_hash_kernel("; kernel, mixRemainder and the rot/mix/final macros unchanged (long explanatory comments of mix/final shortened)
+- the macros are defined after all header includes and undefined again at the end of the file ("final" is also a C++ identifier)
+- keys are random 64-byte records (upstream copies the same 30-character string, reading past its end, into every record); lengths rand() % 61 and initvals i % 2 as upstream

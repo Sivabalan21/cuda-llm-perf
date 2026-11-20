@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_pnpoly
+group: pnpoly
+origin: hecbench
+source: HeCBench pnpoly-cuda/kernel.h
+kernel_function: pnpoly_base
+n_meaning: number of points tested against one fixed 600-vertex polygon (float2 in + int out = 12 B per point)
+launch: grid = ceil(n / block), one thread per point; every thread loops over all 600 edges
+check_sizes:
+- 1000
+- 65536
+- 1048576
+sweep_sizes:
+- 65536
+- 196608
+- 589824
+- 1769472
+- 5308416
+- 15925248
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: moderate
+precision: fp32
+bound_expected: compute (600 edges x (IEEE fp32 division + compares + FMA) per point; vertex reads are warp-uniform L1 hits)
+notes: crossing-number test; the division is computed for every edge, the crossing update is a data-dependent branch; polygon (4.8 KB) is self-intersecting (random angles on the unit circle), points ~ N(0,1).
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/pnpoly-cuda/kernel.h
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: Apache-2.0 (HeCBench pnpoly-cuda/LICENSE; author Ben van Werkhoven)
+modifications:
+- whitespace only - "__global__\nvoid pnpoly_base(" joined to one line; kernel body unchanged; VERTICES = 600 as in upstream main.cu
+- the tiled pnpoly_opt<tile_size> variants are not extracted (pnpoly_base is the plain one-point-per-thread kernel)
+- n points instead of the fixed 2e7; points and vertices drawn from the same distributions as upstream (std::default_random_engine + normal(0,1)), but the polygon uses its own generator (seed 321) so it does not change with n

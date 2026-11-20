@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_laplace3d
+group: laplace3d
+origin: hecbench
+source: HeCBench laplace3d-cuda/kernel.h
+kernel_function: laplace3d
+n_meaning: grid side N of the N x N x N fp32 grid (in + out = 8 N^3 bytes)
+launch: 2D grid ceil(N/bx) x ceil(N/by) of 2D blocks (64->8x8, 128->16x8, 256->16x16, 512->32x16, 1024->32x32); each thread marches over all N z-planes (kernel templated on bx, by)
+check_sizes:
+- 16
+- 64
+- 256
+sweep_sizes:
+- 48
+- 80
+- 128
+- 208
+- 320
+- 512
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: memory (each plane read once into shared memory; halo overhead 2(bx+by+2)/(bx*by) extra loads, x-halos uncoalesced)
+notes: 3-plane rolling buffer in shared memory, 2 __syncthreads per z-plane; boundary cells copied (Dirichlet); upstream block is 32x8, the project mapping uses 16x16 for 256 threads; parallelism = only N^2 threads (z is serial).
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/laplace3d-cuda/kernel.h
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- the compile-time "#define BLOCK_X 32" and "#define BLOCK_Y 8" were removed and the kernel became template <int BLOCK_X, int BLOCK_Y>; the JOFF/KOFF macros and the body are unchanged (they now expand to the template parameters)
+- one Jacobi iteration is timed (upstream loops REPEAT times swapping u1/u2); cubic grid NX = NY = NZ = n, pitch = NX
+- input uniform random in [0, 1) (upstream sets boundary 1, interior 0)

@@ -1,0 +1,32 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_spmv_csr
+group: simpleSpmv
+origin: hecbench
+source: HeCBench simpleSpmv-cuda/kernels.cu
+kernel_function: mv_csr
+n_meaning: rows of a square random sparse matrix with 16..48 (mean 32) nonzeros per row, CSR with 64-bit indices (~400 B per row incl. x and y)
+launch: grid = ceil(n / block), one thread per row (scalar CSR)
+check_sizes:
+- 1000
+- 65536
+- 497664
+sweep_sizes:
+- 2048
+- 6144
+- 18432
+- 55296
+- 165888
+- 497664
+access_pattern: irregular
+uses_shared: false
+uses_atomics: none
+divergence: moderate
+precision: fp32
+bound_expected: memory (uncoalesced per-thread streams of 12 B per nonzero + random 4 B gathers of x; x is L2-resident at these sizes)
+notes: each thread reads a contiguous run of its row's values / col_indices, so a warp touches 32 separate runs; row lengths vary 16..48 -> loop-trip divergence; size_t index arithmetic.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/simpleSpmv-cuda/kernels.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause (Copyright (c) 2020-2021 HPCAS Lab, UNC Charlotte; HeCBench simpleSpmv-cuda/LICENSE)
+modifications:
+- none to the kernel (copied verbatim, REAL = float as in mv.h)
+- matrix generated directly in CSR with 16..48 random sorted columns per row (upstream builds a dense num_rows^2 matrix with nnz random nonzeros, about 1600 per row in its default run, and converts it); values in [1, 2) as upstream

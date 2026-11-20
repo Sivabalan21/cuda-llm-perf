@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_heat2d
+group: heat2d
+origin: hecbench
+source: HeCBench heat2d-cuda/main.cu
+kernel_function: dev_lapl_iter
+n_meaning: side length L of the periodic L x L fp32 grid (in + out = 8 L^2 bytes); multiple of 32
+launch: 1D grid = L*L / block, one thread per site (as upstream, no tail)
+check_sizes:
+- 32
+- 320
+- 4096
+sweep_sizes:
+- 320
+- 576
+- 1024
+- 1824
+- 3264
+- 5792
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory (5-point stencil, neighbours reused through L1/L2); integer % and / for the periodic indices add ALU work
+notes: 1D thread index decomposed with i % L and i / L (L is a runtime value -> real integer division); periodic wrap-around with modulo on every access; 6 flops per site.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/heat2d-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- whitespace only - "__global__ void\ndev_lapl_iter(" joined to one line; kernel body unchanged
+- one iteration is timed (upstream loops niter times swapping in/out); square grid Lx = Ly = n
+- input uniform random in [0, 1) (upstream sets random lines of 1.0 in an otherwise uninitialised buffer)

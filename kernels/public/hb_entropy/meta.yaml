@@ -1,0 +1,38 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_entropy
+group: entropy
+origin: hecbench
+source: HeCBench entropy-cuda/main.cu
+kernel_function: entropy_opt
+n_meaning: image side N (N x N pixels, 1 B in + 4 B float out = 5 N^2 bytes); pixel values 0..15
+launch: 2D grid ceil(N/bx) x ceil(N/by) of 2D blocks (64->8x8, 128->16x8, 256->16x16, 512->32x16); kernel templated on bx, by
+check_sizes:
+- 100
+- 1024
+- 4032
+sweep_sizes:
+- 448
+- 768
+- 1344
+- 2304
+- 4032
+- 7040
+access_pattern: irregular
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: mixed
+bound_expected: shared-memory / latency bound (25 neighbour byte loads, 16 + 25 shared read-modify-writes at data-dependent rows of sd_count, 16 dependent logTable gathers per pixel)
+notes: 5x5 window of char loads (overlapping, served by L1); per-thread histogram column in shared memory (16 x bx*by ints, 32 KB at 512 threads) -> occupancy limited by shared memory; data-indexed shared and global (logTable) accesses; __log2f intrinsic.
+valid_blocks:
+- 64
+- 128
+- 256
+- 512
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/entropy-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: MIT (Copyright (c) 2013-2020 Michael Rose and contributors; HeCBench entropy-cuda/LICENSE)
+modifications:
+- none to the kernel (copied verbatim; upstream already templates it on the 2D block size, instantiated 16x16 there)
+- the baseline kernel "entropy" of the same file is not extracted (its 0 * log2(0) terms give NaN; upstream only verifies entropy_opt)
+- square image width = height = n; pixels from a splitmix64 RNG (r % 16 as upstream rand() % 16); logTable as upstream

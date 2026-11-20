@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_lombscargle
+group: lombscargle
+origin: hecbench
+source: HeCBench lombscargle-cuda/main.cu
+kernel_function: lombscargle
+n_meaning: number of frequencies (float in + float out = 8 B each); the signal has a fixed 1000 samples (x, y = 8 KB)
+launch: grid = ceil(n / block), grid-stride loop (one iteration per thread at this grid size)
+check_sizes:
+- 1000
+- 16384
+- 65536
+sweep_sizes:
+- 65536
+- 172032
+- 458752
+- 1212416
+- 3211264
+- 8388608
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: compute (1000 accurate sincosf + 5 FMA per frequency; samples are warp-uniform broadcast loads)
+notes: arguments freq*x reach ~314 rad (sincosf fast Cody-Waite reduction path, below the Payne-Hanek threshold); per-frequency atan2f, a second sincosf and two divisions at the end.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/lombscargle-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: Apache-2.0 (Copyright (c) 2019-2020 NVIDIA CORPORATION; header in main.cu)
+modifications:
+- whitespace only - "__global__ void       \nlombscargle(" joined to "__global__ void lombscargle("; kernel body unchanged
+- grid = ceil(n / block) instead of upstream's (n+255)/256*256 blocks (which launches 256x more blocks than needed; the extra blocks exit immediately)
+- freqs_shape = n (upstream fixed 100000); x_shape 1000 and the signal / frequency definitions as upstream

@@ -1,0 +1,32 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_haversine
+group: haversine
+origin: hecbench
+source: HeCBench haversine-cuda/distance.cu
+kernel_function: compute_haversine_distance
+n_meaning: number of point pairs (double4 in + double out = 40 B per pair)
+launch: grid = ceil(n / block), one thread per pair
+check_sizes:
+- 1000
+- 65536
+- 1990656
+sweep_sizes:
+- 24576
+- 73728
+- 221184
+- 663552
+- 1990656
+- 5971968
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: low
+precision: fp64
+bound_expected: compute_fp64 (sin x2-4, cos x2, sqrt, asin in double; the 2080 Ti runs FP64 at 1/32 of FP32)
+notes: FP64 library calls (sin/cos/asin) have internal range-reduction branches (mostly uniform for these inputs); 32 B loaded per thread as one double4.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/haversine-cuda/distance.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: Apache-2.0 (Copyright (c) 2020 NVIDIA CORPORATION; HeCBench haversine-cuda/LICENSE)
+modifications:
+- none to the kernel (copied verbatim); DEGREE_TO_RADIAN / RADIAN_TO_DEGREE / EARTH_RADIUS_KM macros copied from distance.h
+- inputs are random (lat, lon) points paired with 6 random reference points (upstream reads 2^21 city locations from a file and pairs them with 6 reference cities)

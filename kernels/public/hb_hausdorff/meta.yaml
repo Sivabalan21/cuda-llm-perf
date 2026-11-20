@@ -1,0 +1,34 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_hausdorff
+group: hausdorff
+origin: hecbench
+source: HeCBench hausdorff-cuda/main.cu
+kernel_function: computeDistance
+n_meaning: number of points in set A (float2, 8 B each); set B is fixed at 512 points (4 KB)
+launch: grid = ceil(n / block), one thread per A point; every thread scans all 512 B points
+check_sizes:
+- 1000
+- 65536
+- 1048576
+sweep_sizes:
+- 65536
+- 172032
+- 458752
+- 1212416
+- 3211264
+- 8388608
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: global
+divergence: low
+precision: fp32
+bound_expected: compute (512 squared distances + fminf per point; B reads are warp-uniform L1 broadcasts)
+notes: all threads fold into ONE float via an atomicCAS max loop. The output is reset to 0.0f with a 4-byte cudaMemsetAsync inside the timed launch (as upstream, which resets before every iteration), so every timed launch does the same contended CAS work; the memset adds ~1-2 us.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/hausdorff-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- whitespace only - "__global__\nvoid computeDistance(" joined to one line
+- in the kernel, std::numeric_limits<float>::max() was replaced by FLT_MAX and std::min(t, d) by fminf(t, d) (upstream needs --expt-relaxed-constexpr for these host constexpr functions in device code; the project build flags do not have it)
+- hd and atomic_max helpers copied verbatim (the CUDA_VERSION >= 12080 branch is inactive with CUDA 12.6)
+- one directed distance (A to B) per launch with |B| fixed at 512 (upstream launches A->B and B->A with 100000 points each and resets the output before every iteration); points uniform in the unit square as upstream, B from its own RNG so it does not change with n

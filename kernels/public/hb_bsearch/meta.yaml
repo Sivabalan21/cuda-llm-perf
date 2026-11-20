@@ -1,0 +1,32 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_bsearch
+group: bsearch
+origin: hecbench
+source: HeCBench bsearch-cuda/main.cu
+kernel_function: kernel_BS
+n_meaning: sorted float array length n; 2n random keys searched (4n + 8n + 16n = 28 B per n)
+launch: grid = ceil(2n / block), one thread per key
+check_sizes:
+- 1000
+- 1048576
+- 7962624
+sweep_sizes:
+- 32768
+- 98304
+- 294912
+- 884736
+- 2654208
+- 7962624
+access_pattern: random
+uses_shared: false
+uses_atomics: none
+divergence: low
+precision: mixed
+bound_expected: latency (about log2(n) dependent random loads per key; the top levels of the implicit search tree stay in L1/L2, the deep levels miss once the array exceeds L2)
+notes: fp32 compares, 64-bit (size_t) index arithmetic and 8 B result per key; iteration count is floor/ceil(log2(n-1)) for every key, so little divergence, but lanes diverge in address.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/bsearch-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- whitespace only - "template <typename T>\n__global__ void\nkernel_BS (" became "template <typename T>\n__global__ void kernel_BS("; kernel body unchanged, instantiated for Real_t = float as upstream
+- keys from a splitmix64 RNG (r % (n-1) as upstream rand() % N); n limited to 2^24 so that a[i] = i is exact in fp32

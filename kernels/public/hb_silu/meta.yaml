@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_silu
+group: silu
+origin: hecbench
+source: HeCBench silu-cuda/main.cu
+kernel_function: silu_forward_kernel2
+n_meaning: number of floats (in + out = 8 B per element)
+launch: grid = ceil((n/4) / block) (at least 1), one float4 per thread
+check_sizes:
+- 1001
+- 1048576
+- 33554432
+sweep_sizes:
+- 131072
+- 393216
+- 1179648
+- 3538944
+- 10616832
+- 33554432
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory (128-bit loads/stores; 4 expf + 4 IEEE fp32 divisions per thread)
+notes: elementwise activation; vectorised float4 path plus a scalar tail loop (only active when n % 4 != 0, never in the sweep).
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/silu-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- whitespace only - "__global__\nvoid silu_forward_kernel2(" joined to one line; kernel body unchanged
+- grid clamped to at least 1 block (upstream ceil_div(N/4, block) is 0 for N < 4)
+- inputs uniform in [-1, 1) from a splitmix64 RNG (upstream make_random_float with rand())

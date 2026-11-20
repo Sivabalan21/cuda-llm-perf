@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_conv1d
+group: convolution1D
+origin: hecbench
+source: HeCBench convolution1D-cuda/main.cu
+kernel_function: conv1d_tiled
+n_meaning: input length (fp32 in + out, 8 B per element); must be a multiple of 1024
+launch: grid = n / block, one thread per output; dynamic shared memory (block + 9) floats
+check_sizes:
+- 1024
+- 1048576
+- 33554432
+sweep_sizes:
+- 131072
+- 393216
+- 1179648
+- 3538944
+- 10616832
+- 33554432
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: memory
+notes: mask width 9 read from __constant__ memory (uniform across the warp -> broadcast); 4 left-halo and 4 right-halo loads per block are done by the last/first 4 threads.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/convolution1D-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- whitespace only - "__global__\nvoid conv1d_tiled(" joined to one line; kernel body unchanged (instantiated for T = float)
+- only the FP32 instantiation with mask width 9 is benchmarked (upstream loops over FP64/FP32/INT16 and mask widths 3..9)
+- inputs from a splitmix64 RNG (r % 256 as upstream rand() % 256); mask all ones as upstream

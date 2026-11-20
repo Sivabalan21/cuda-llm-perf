@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_stencil1d
+group: stencil1d
+origin: hecbench
+source: HeCBench stencil1d-cuda/stencil_1d.cu
+kernel_function: stencil_1d
+n_meaning: array length (int32 in + out, 8 B per element); must be a multiple of 1024
+launch: grid = n / block, one thread per element; shared tile of block + 14 ints (kernel templated on block size)
+check_sizes:
+- 1024
+- 1048576
+- 33554432
+sweep_sizes:
+- 131072
+- 393216
+- 1179648
+- 3538944
+- 10616832
+- 33554432
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: int
+bound_expected: memory
+notes: radius-7 stencil (15 shared loads + 14 integer adds per output); only the first 7 threads of each block load the halo; no bounds checks (n must be a multiple of the block size).
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/stencil1d-cuda/stencil_1d.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- the compile-time BLOCK_SIZE macro (256) became a template parameter (template <int BLOCK_SIZE>) so the shared tile follows --block; host dispatches on 64/128/256/512/1024
+- whitespace only - "__global__\nvoid stencil_1d(" joined to one line
+- input values are random ints in [0, 1000) (upstream a[i] = i, whose 15-term sums overflow int for large n); array padded by RADIUS elements as upstream

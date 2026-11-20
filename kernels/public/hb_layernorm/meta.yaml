@@ -1,0 +1,32 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_layernorm
+group: layernorm
+origin: hecbench
+source: HeCBench layernorm-cuda/main.cu
+kernel_function: layernorm_forward_kernel1
+n_meaning: number of rows (B*T); each row has C=768 floats (in + out = 6144 B per row, plus mean/rstd)
+launch: grid = ceil(32n / block), one warp per row (as upstream)
+check_sizes:
+- 100
+- 4096
+- 31104
+sweep_sizes:
+- 128
+- 384
+- 1152
+- 3456
+- 10368
+- 31104
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory (row read 3x, the 2nd and 3rd reads mostly from L1/L2; output streamed with __stcs)
+notes: cooperative_groups thread_block_tile<32> + cg::reduce (warp shuffles); C=768 = 24 warp-widths exactly; weight/bias (6 KB) shared by all rows.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/layernorm-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: MIT (Copyright (c) 2024 Andrej Karpathy; HeCBench layernorm-cuda/LICENSE)
+modifications:
+- none to the kernel (copied verbatim)
+- C fixed at the upstream default 768; inputs, weight and bias uniform in [-1, 1) from a splitmix64 RNG (upstream uses rand())

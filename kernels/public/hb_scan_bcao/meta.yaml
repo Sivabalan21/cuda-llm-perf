@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_scan_bcao
+group: scan
+origin: hecbench
+source: HeCBench scan-cuda/main.cu
+kernel_function: scan_bcao
+n_meaning: total number of int32 elements (in + out, 8 B per element); must be a multiple of 2048
+launch: grid = 16 x SM count (1088 on the 2080 Ti), grid-stride over n/(2*block) segments; each block scans segments of 2*block ints (template N = 2*block)
+check_sizes:
+- 2048
+- 1048576
+- 33554432
+sweep_sizes:
+- 131072
+- 393216
+- 1179648
+- 3538944
+- 10616832
+- 33554432
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: moderate
+precision: int
+bound_expected: latency / synchronisation (2*log2(2*block) barriers per segment with few active threads in the late steps); memory at large n
+notes: Blelloch up-sweep/down-sweep in shared memory with OFFSET padding against bank conflicts; segment length (and so the result) depends on the block size; 2*N ints of static shared memory (16 KB at block 1024).
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/scan-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- whitespace only - "scan_bcao (" became "scan_bcao(" so the declaration matches "__global__ void scan_bcao("
+- kernel body unchanged; instantiated for T = int and N = 2 * --block (upstream instantiates N = 128..2048, threads = N/2, for char/short/int/long)
+- inputs from a splitmix64 RNG (r % 5 + 1 as upstream rand() % 5 + 1)

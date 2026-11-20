@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: hb_softmax_warp
+group: softmax
+origin: hecbench
+source: HeCBench softmax-cuda/main.cu
+kernel_function: softMax2
+n_meaning: number of rows (slices); each row has 784 floats (in + out = 6272 B per row)
+launch: grid = ceil(n / (block/32)), one warp per row (as upstream)
+check_sizes:
+- 100
+- 4096
+- 31104
+sweep_sizes:
+- 128
+- 384
+- 1152
+- 3456
+- 10368
+- 31104
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: memory (row read 3x, mostly L1/L2 hits after the first pass; written once)
+notes: cooperative_groups thread_block_tile<32> + cg::reduce (warp shuffles, no grid sync); 784 = 24.5 warp-widths so the last iteration of each row loop is half-masked.
+source_url: https://github.com/zjin-lcf/HeCBench/blob/4426c9fbdbb5e54b3776bf04a72774f8da4973b3/src/softmax-cuda/main.cu
+source_commit: 4426c9fbdbb5e54b3776bf04a72774f8da4973b3
+license: BSD-3-Clause
+modifications:
+- whitespace only - "__global__\nvoid softMax2 (" joined to "__global__ void softMax2(" so the declaration is on one line
+- kernel body unchanged; host launch uses --block instead of the BLOCK_SIZE macro (256)
+- inputs generated with a splitmix64 RNG (values (r % 13), as upstream rand() % 13); slice size fixed at the upstream default 784
