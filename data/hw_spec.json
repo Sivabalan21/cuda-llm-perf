@@ -1,0 +1,61 @@
+{
+  "recorded_at": "2026-11-20T00:30:09-05:00",
+  "host": "cuda2.cims.nyu.edu",
+  "os": "Linux-5.14.0-687.61.1.el9_8.x86_64-x86_64-with-glibc2.34",
+  "cuda_visible_devices": "0",
+  "toolchain": {
+    "nvcc": "12.6.85",
+    "nvcc_path": "/usr/local/stow/cuda-12.6/bin/nvcc",
+    "ncu": "2024.3.2.0",
+    "ncu_path": "/usr/local/stow/cuda-12.6/bin/ncu",
+    "python": "3.9.25",
+    "nvcc_flags": "-O3 -arch=sm_75"
+  },
+  "nvidia_smi": [
+    {
+      "index": "0",
+      "name": "NVIDIA GeForce RTX 2080 Ti",
+      "pci.bus_id": "00000000:83:00.0",
+      "driver_version": "595.104.02",
+      "vbios_version": "90.02.17.00.8B",
+      "memory.total": "11264",
+      "clocks.max.sm": "2160",
+      "clocks.max.memory": "7000",
+      "power.default_limit": "260.00"
+    },
+    {
+      "index": "1",
+      "name": "NVIDIA GeForce RTX 2080 Ti",
+      "pci.bus_id": "00000000:84:00.0",
+      "driver_version": "595.104.02",
+      "vbios_version": "90.02.17.00.8B",
+      "memory.total": "11264",
+      "clocks.max.sm": "2160",
+      "clocks.max.memory": "7000",
+      "power.default_limit": "260.00"
+    }
+  ],
+  "device": {
+    "name": "NVIDIA GeForce RTX 2080 Ti",
+    "compute_capability": "7.5",
+    "sm_count": 68,
+    "l2_bytes": 5767168,
+    "global_mem_bytes": 11347623936,
+    "smem_per_block_bytes": 49152,
+    "smem_per_block_optin_bytes": 65536,
+    "smem_per_sm_bytes": 65536,
+    "regs_per_sm": 65536,
+    "regs_per_block": 65536,
+    "max_threads_per_sm": 1024,
+    "max_threads_per_block": 1024,
+    "max_blocks_per_sm": 16,
+    "warp_size": 32,
+    "sm_clock_khz": 1635000,
+    "mem_clock_khz": 7000000,
+    "mem_bus_width_bits": 352,
+    "theoretical_dram_bw_gbs": 616.0,
+    "cuda_runtime_version": 12060,
+    "cuda_driver_api_version": 13020,
+    "pci_bus_id": 131
+  }
+}
