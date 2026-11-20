@@ -32,4 +32,4 @@ for m in ["numpy", "scipy", "pandas", "sklearn", "xgboost", "sympy", "matplotlib
     print(f"{m:12s} {getattr(mod, '__version__', 'ok')}")
 EOF
 du -sh "$ROOT/.venv"
-echo "OK: .venv ready"
+echo "OK: .venv ready. Now run:  source env/modules.sh   (activates .venv in this shell)"

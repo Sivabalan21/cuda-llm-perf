@@ -100,6 +100,9 @@ def collect():
 
 
 def main():
+    if sys.version_info < (3, 10):
+        sys.exit(f"ERROR: Python {platform.python_version()} is too old; the project venv is not active. "
+                 "Run 'source env/modules.sh' (after 'bash env/setup_venv.sh').")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--print", action="store_true", help="print the record, do not write the file")
     ap.add_argument("--out", type=Path, default=OUT, help=f"output JSON (default: {OUT.relative_to(ROOT)})")
