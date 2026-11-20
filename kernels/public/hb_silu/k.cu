@@ -54,11 +54,19 @@ int main(int argc, char** argv) {
   // double reference; expf (<= 2 ulp) + IEEE division: tolerance 1e-5 rel + 1e-7 abs
   auto verify = [&]() {
     CUDA_CHECK(cudaMemcpy(h_out.data(), d_out, N * sizeof(float), cudaMemcpyDeviceToHost));
+    uint64_t bad = 0;
     for (uint64_t i = 0; i < N; i++) {
       double xv = h_x[i];
-      if (!bench::close_rel(h_out[i], xv / (1.0 + std::exp(-xv)), 1e-5, 1e-7)) return false;
+      double want = xv / (1.0 + std::exp(-xv));
+      if (!bench::close_rel(h_out[i], want, 1e-5, 1e-7)) {
+        if (bad < 5)  // diagnostics for the step-8 probe failure
+          fprintf(stderr, "hb_silu mismatch i=%llu x=%.9g got=%.9g want=%.9g\n",
+                  (unsigned long long)i, h_x[i], h_out[i], want);
+        ++bad;
+      }
     }
-    return true;
+    if (bad) fprintf(stderr, "hb_silu: %llu of %llu elements wrong\n", (unsigned long long)bad, (unsigned long long)N);
+    return bad == 0;
   };
   int rc = bench::run("hb_silu", a, grid, launch, verify);
   cudaFree(d_x); cudaFree(d_out);

@@ -29,6 +29,18 @@ def test_done_keys_skips_truncated_lines(tmp_path):
     assert rs.done_keys(p) == {("a", 1, 64)}
 
 
+def test_done_keys_redo(tmp_path):
+    p = tmp_path / "t.jsonl"
+    recs = [{"kernel": "a", "n": 1, "block": 64, "status": "wrong"},
+            {"kernel": "b", "n": 1, "block": 64, "status": "ok"},
+            {"kernel": "c", "n": 1, "block": 64, "status": "wrong"},
+            {"kernel": "c", "n": 1, "block": 64, "status": "ok"}]        # re-measured: last record wins
+    p.write_text("".join(json.dumps(r) + "
+" for r in recs))
+    assert rs.done_keys(p, {"wrong"}) == {("b", 1, 64), ("c", 1, 64)}
+    assert rs.done_keys(p) == {("a", 1, 64), ("b", 1, 64), ("c", 1, 64)}
+
+
 def test_label_of():
     cold = {"mode": "cold", "cv": 0.2}
     bat = {"mode": "batched", "cv": 0.01}

@@ -21,6 +21,7 @@ visits configurations in the same order.
     python harness/run_sweep.py --run sweep1 --pass timing
     python harness/run_sweep.py --run sweep1 --pass ncu
     python harness/run_sweep.py --run sweep1 --pass timing --only vec_div --limit 5   # quick test
+    python harness/run_sweep.py --run sweep1 --pass timing --only hb_silu --redo wrong error   # re-measure
 Output: data/raw/sweep/<run>/timing.jsonl, ncu.jsonl (+ raw ncu CSVs in build/ncu_sweep/<run>/).
 """
 import argparse
@@ -59,17 +60,19 @@ def configs(names, seed):
     return out
 
 
-def done_keys(path):
+def done_keys(path, redo=()):
+    """Configurations already in the output (last record wins), minus those whose
+    status is in `redo` (they will be measured again; the new record supersedes)."""
     if not path.exists():
         return set()
-    keys = set()
+    last = {}
     for ln in path.read_text().splitlines():
         try:
             r = json.loads(ln)
-            keys.add((r["kernel"], r["n"], r["block"]))
+            last[(r["kernel"], r["n"], r["block"])] = r.get("status")
         except (json.JSONDecodeError, KeyError):
             continue  # a line cut off by an interruption
-    return keys
+    return {k for k, st in last.items() if st not in redo}
 
 
 def smi():
@@ -157,6 +160,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=None, help="stop after this many new configurations")
     ap.add_argument("--timeout", type=int, default=900, help="seconds per run")
     ap.add_argument("--retries", type=int, default=2, help="re-measurements when label CV > 5%%")
+    ap.add_argument("--redo", nargs="*", default=[], help="re-run configs whose status is one of these (e.g. wrong error)")
     args = ap.parse_args(argv)
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
 
@@ -168,7 +172,7 @@ def main(argv=None):
     out_dir = ROOT / "data" / "raw" / "sweep" / args.run
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{args.which}.jsonl"
-    done = done_keys(out_path)
+    done = done_keys(out_path, set(args.redo))
     todo = [c for c in todo_all if c not in done]
     if args.limit:
         todo = todo[:args.limit]
