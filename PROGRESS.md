@@ -1,7 +1,8 @@
 # Progress log
 
 ## Current step
-**Step 1: DONE (2026-11-20).** Next: step 2 (`harness/timing.cuh` + vector-add smoke test). Waiting for "go".
+**Step 2** (timing harness): code written; 8 local tests pass (incl. the C++ stats test vs numpy quantiles).
+**Waiting for the cuda2 run** of `python harness/smoke_timing.py` (criterion: correct + label CV < 5% at 3 sizes).
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
 
@@ -63,6 +64,9 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
 - Python on cuda2 (revised 2026-11-20): CIMS module `python-3.12` plus a project `.venv` with pinned `env/requirements.txt`,
   installed from PyPI on cuda2 (PyPI is reachable from cuda2). System python3 3.9 lacks pandas, sklearn, sympy, xgboost and pyarrow.
   Reason: the course PDF requires everything to work on CIMS, and this setup is created and run on CIMS. `xgboost-cpu` keeps the venv small.
+- Timing harness (step 2): `cold` mode = 1 launch per sample, L2 flushed (2×L2 memset) before each launch, outside the
+  timed region. If the cold median is < 10 µs, a `batched` mode also runs (B back-to-back launches, ~2 ms per batch, **warm L2**).
+  Both get recorded; the label policy for tiny configs is decided with real data in step 8. Note for the report: batched = warm cache.
 - Dataset files are CSV, not parquet (no pyarrow needed; ~2k rows).
 - Course PDF rule: no software that isn't present or working on CIMS. LLM responses get cached in the repo so the evaluation reruns on CIMS without API keys.
 - ncu runs with `TMPDIR=/tmp/$USER`, `--clock-control base --cache-control all --csv --page raw`.
