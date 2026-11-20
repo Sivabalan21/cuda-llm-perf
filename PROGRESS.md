@@ -1,9 +1,7 @@
 # Progress log
 
 ## Current step
-**Step 6/6b** (more kernels): 41 new programs written by 3 subagents and reviewed by me: 9 new (`kernels/novel/`),
-14 cuda-samples + 18 HeCBench (`kernels/public/`). PolyBench skipped (repo has no licence). 51 kernels in total.
-Not yet compiled. **Waiting for the cuda2 build + check run.**
+**Step 6/6b: DONE (2026-11-20).** 51 kernels build and are correct on cuda2. Next: step 7 (static features). Waiting for "go".
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
@@ -99,7 +97,18 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   | count_chars | 10^7 | 14.34 | 1.9% | |
   | write_chars | 10^7 | 190.46 | 1.4% | |
 
+- **Step 6/6b done on cuda2** (`logs/kernel_checks/check_cuda2.jsonl`): all 51 kernels compiled on the first build and
+  passed all 306 correctness runs (3 sizes + block extremes each). Every timing label has CV < 5% (cold, or batched where
+  cold < 10 µs: cs_black_scholes, cs_fwt_radix4, hb_heat2d). 41 kernels were written by 3 subagents and reviewed by me
+  (review fix: hb_hausdorff now resets its atomic-max output before every launch). Composition: 10 coursework + variants,
+  9 own_new, 14 cuda-samples @ 0ec046d5, 18 HeCBench @ 4426c9fb. PolyBench was skipped (the repo has no licence grant).
+  Contrast pairs seen in the middle-size timings: reduce0→reduce6 47→15 µs; hist_atomic vs hist_privatized 207 vs 14 µs (15×);
+  softmax thread-per-row vs warp-per-row 746 vs 106 µs (7×); trig accurate vs fast 43 vs 21 µs; jacobi thread vs warp 11×.
+
 ## Open problems
+- Sweep-time risk at the largest sizes (extrapolated from middle-size timings, NOT measured): cs_recursive_gaussian
+  (1.75 ms at 1024 → ~450 ms at 16384), cs_nbody (~200 ms at 131072?), hb_lombscargle (~100 ms). Probe the largest sizes
+  before the sweep (step 8) and shrink them if needed.
 - **Tiny-kernel label policy (decide in step 8):** at n = 2^16, cold (5.95 µs) vs batched-warm (2.48 µs) differ by 2.4×.
   Cold single launches include a fixed ~2–3 µs launch/event overhead plus DRAM fetches, so the choice of label changes
   small-size numbers a lot. Both get recorded; the report must say which one is used.
