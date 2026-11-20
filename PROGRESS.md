@@ -12,9 +12,9 @@ every sweep config verifies, so a recurrence is marked `wrong`). Smoke run (8 ti
 **Step 9: DONE (2026-11-20)** (laptop only): `eval/splits.py` writes `data/splits.json`; `eval/metrics.py` holds the metrics;
 `tests/test_eval.py` has 21 tests; the full suite gives 113 passed, 3 skipped. On cuda2's pinned venv, test_eval also passes (21/21).
 **Step 10: DONE on the laptop (2026-11-20)**: `models/baselines.py` (B0–B5), `results/baselines/{table.md,metrics.json,preds_*.csv}`,
-`tests/test_baselines.py` (11 tests; full suite 124 passed, 3 skipped). To do: rerun on cuda2 after sweep2 finishes,
-to confirm the results reproduce with the CIMS venv.
-sweep2 (timing-only repeat for drift) was started on cuda2 on 2026-11-20, in the afternoon.
+`tests/test_baselines.py` (11 tests; full suite 124 passed, 3 skipped). **Rerun on cuda2: the committed results are the
+CIMS ones** (B0–B2 identical; XGBoost differs slightly by platform, see step 10).
+sweep2 (timing-only repeat) finished 2026-11-20 at 13:30: **drift median 1.001, p5 0.994, p95 1.019** (n=1488).
 **Step 11: DONE for the cheap tier (2026-11-20)**: `llm/` (clients, cache, ledger, context, prompts, parse, run_llm), with
 `tests/test_llm.py` (51 tests; full suite 175 passed, 3 skipped). 7 free Gemini calls made; all returned valid JSON.
 Frontier tier (needs an Anthropic key and a budget OK) and open tier (Vast.ai, Monday) are still to be checked.
@@ -190,7 +190,15 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   | B4 XGBoost static + ncu counts | 0.157 (1.82×) / 0.98 / **5.9%** | 0.182 | **0.025** | 0.296 |
   | B5 log-log extrapolation (same kernel) | — | — | — | **0.051** |
 
-  Full table: `results/baselines/table.md`. Findings:
+  **Official numbers = the cuda2 rerun** (commit be3015d, `results/baselines/table.md`). B0/B1/B2/B5 are bit-identical to the
+  laptop. XGBoost (same xgboost 2.1.1; laptop numpy 2.3 / Windows vs CIMS numpy 1.26 / Linux) differs slightly. CIMS values:
+  - group_kfold: B3 0.551, B4 0.160 (regret 5.1%);
+  - novel: B3 0.496, B4 0.179;
+  - random_kfold: B3 0.034, B4 0.025;
+  - size_extrap: B3 0.616, B4 0.314.
+
+  The laptop table above differs in the third decimal for B3/B4; the conclusions are unchanged. Report the CIMS table.
+  Findings:
   - **Leakage gap:** B3 is 0.037 on the random split but 0.562 on the grouped split (15×), the same effect Braun et al. report.
     B4 shows the same gap (0.025 vs 0.157).
   - **Best grouped baseline:** B2, the calibrated roofline (1.64×). Its fitted parameters are stable across folds:
@@ -239,6 +247,8 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
     - Sanity check only (3 kernels, K=1, not a result): direct_zero median |log10| 0.39–0.46 per kernel; vec_div
       hybrid counted IEEE division as ~20 FLOPs/element.
   - Ledger so far: 7 calls, 18.8k input / 10.1k output tokens, $0.02 nominal (free tier, **$0 billed**).
+  - **CIMS cache check:** on cuda2 (no API key there), the same run printed `ok (cached)` for all 3 kernels. The prompts
+    rendered on CIMS are byte-identical to the laptop's, so the cached responses replay on CIMS.
 
 ## Open problems
 - hb_silu failed verification once in the probe (n=33554432) but passed every rerun and all 30 sweep1 configs. Cause unknown;
