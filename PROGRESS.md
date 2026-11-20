@@ -1,8 +1,8 @@
 # Progress log
 
 ## Current step
-**Step 4** (ceilings): `harness/ceilings/ceilings.cu` + `run_ceilings.py` written; 15 local tests pass (CUDA file not
-compiled locally, since the laptop has no nvcc). **Waiting for the cuda2 run.**
+**Step 4: DONE (2026-11-20).** Next: step 5 (extract the 5 coursework kernels + variants). Waiting for "go".
+Week-1 exit criterion ("one kernel timed (CV < 5%) and profiled; ceilings stored") is met.
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
 
@@ -66,6 +66,21 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   fp32_flops = 16,777,216 (= n, exact); DRAM read 134,282,304 B (8n + 0.05%); DRAM write 66,002,080 B (4n − 1.65%,
   dirty lines left in L2); ncu time 360.5 µs at base clock 1.343 GHz vs. event label 365.1 µs (step 2), within 1.3%;
   achieved occupancy 88.1% (theoretical 100%); memory throughput 86% of peak. 14/14 tests pass on cuda2.
+
+- **Step 4 done on cuda2** (`data/hw_spec.json["ceilings"]`, `logs/step4/ceilings_cuda2.jsonl`, `data/raw/ncu/ceilings_*`):
+
+  | ceiling | label conditions (events) | ncu base clock | theoretical |
+  |---|---|---|---|
+  | DRAM BW | **557.3 GB/s** (triad; copy 544) | 558.2 GB/s | 616 GB/s → 90.5% |
+  | FP32 | **11,318 GFLOP/s** | 11,293 | 11,750 at 1350 MHz → 96% |
+  | FP64 | **304.1 GFLOP/s** (= FP32/37) | 304.9 | 367 at 1350 MHz → 83% |
+  | launch overhead | 2.94 µs cold (CV 17%), 1.88 µs batched | — | — |
+
+  All benchmark CVs ≤ 0.07%. ncu FLOP counts match the hand-counted FLOPs (fma_f32 ratio 1.00009, triad 1.00000).
+  **Finding: device 0 runs at ~1350 MHz even without the profiler.** nvidia-smi showed 1350 MHz before and after (99% util),
+  and label-condition FP32 equals 96% of the 1350 MHz peak (it would be 75% at the 1635 MHz boost). Label and ncu conditions
+  therefore run at the same clock, which also explains event ≈ ncu time (365 vs 360 µs in steps 2/3). To confirm, run `nvidia-smi -q -d CLOCK -i 0`
+  (applications/locked clocks) at the next session.
 
 ## Open problems
 - **Tiny-kernel label policy (decide in step 8):** at n = 2^16, cold (5.95 µs) vs batched-warm (2.48 µs) differ by 2.4×.
