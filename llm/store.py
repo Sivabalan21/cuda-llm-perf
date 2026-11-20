@@ -54,7 +54,7 @@ class Cache:
         pp = self.root / "prompts" / f"{psha}.txt"
         pp.parent.mkdir(parents=True, exist_ok=True)
         if not pp.exists():
-            pp.write_text(request["prompt"], encoding="utf-8")
+            pp.write_text(request["prompt"], encoding="utf-8", newline="\n")
         req = {k: v for k, v in request.items() if k != "prompt"}
         req["prompt_sha256"] = psha
         rec = {"key": key, "request": req, "response": response,
@@ -62,7 +62,7 @@ class Cache:
         p = self.path(model_id, key)
         p.parent.mkdir(parents=True, exist_ok=True)
         tmp = p.with_suffix(".tmp")
-        tmp.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
         tmp.replace(p)
         return rec
 
@@ -98,7 +98,7 @@ class Ledger:
     def add(self, **rec):
         rec.setdefault("ts", dt.datetime.now().astimezone().isoformat(timespec="seconds"))
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a", encoding="utf-8") as f:
+        with self.path.open("a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     def check(self, cfg, est_cost, allow_spend, budget):

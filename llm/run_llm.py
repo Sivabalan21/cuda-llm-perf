@@ -167,7 +167,7 @@ def main(argv=None):
     client = CL.make_client(cfg)
     ledger, cache = ST.Ledger(), ST.Cache()
     preds = {}
-    with (out / "samples.jsonl").open("a", encoding="utf-8") as f:
+    with (out / "samples.jsonl").open("a", encoding="utf-8", newline="\n") as f:
         for name in names:
             ctx = CX.context(name)
             system, prompt = render(args.strategy, ctx)
