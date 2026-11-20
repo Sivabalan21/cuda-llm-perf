@@ -15,8 +15,10 @@ import static_features as sf  # noqa: E402
     ("sgemm_tiled<16>(const float *, const float *, float *, int)", "sgemm_tiled<16>"),   # ncu style
     ("vecGPU(const float *, const float *, float *, int)", "vecGPU"),
     ("void vecGPU(float const*, float const*, float*, int)", "vecGPU"),
-    ("void reduce6<int, 256u, true>(int*, int*, unsigned int)", "reduce6<int,256,true>"),
-    ("reduce6<int, (unsigned int)256, (bool)1>(int *, int *, unsigned int)", "reduce6<int,256,true>"),
+    ("void reduce6<int, 256u, true>(int*, int*, unsigned int)", "reduce6<int,256,1>"),
+    ("reduce6<int, (unsigned int)256, (bool)1>(int *, int *, unsigned int)", "reduce6<int,256,1>"),
+    ("reduce6<int, 64U, 0>(int *, int *, unsigned int)", "reduce6<int,64,0>"),
+    ("void reduce6<int, 64u, false>(int*, int*, unsigned int)", "reduce6<int,64,0>"),
     ("void laplace3d<32, 8>(int, int, int, float const*, float*)", "laplace3d<32,8>"),
     ("k(float *, int)", "k"),
 ])
@@ -106,3 +108,14 @@ def test_occupancy_limits():
     assert occ.occupancy(256, 0, 48 * 1024).blocks_per_sm == 1  # 48 KB smem -> one block per SM
     assert occ.occupancy(64, 0).blocks_per_sm == 16            # block limit
     assert occ.occupancy(128, 128).limit_regs == 4             # 128 regs: 4096/warp -> 16 warps -> 4 blocks of 4
+
+
+def test_allocated_regs():
+    assert [occ.allocated_regs(r) for r in (8, 10, 14, 16, 17, 40)] == [16, 16, 16, 16, 17, 40]
+
+
+def test_occupancy_step7_mismatches_resolved():
+    # cuda2 step 7: sieve_shared (32768 B smem, block 64) -> ncu 2 blocks/SM;
+    # transpose_tiled (4224 B smem, block 64) -> ncu 15 blocks/SM
+    assert occ.occupancy(64, 16, 32768).blocks_per_sm == 2
+    assert occ.occupancy(64, 16, 4224).blocks_per_sm == 15

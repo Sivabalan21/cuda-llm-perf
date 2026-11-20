@@ -30,6 +30,9 @@ def test_to_number():
     assert pn.to_number("") is None and pn.to_number("n/a") is None
     assert pn.to_number("132.98", "Mbyte") == pytest.approx(132.98e6)
     assert pn.to_number("245.28", "us") == pytest.approx(245280)
+    assert pn.to_number("32.768", "Kbyte/block") == pytest.approx(32768)   # ncu auto-scaled smem (step 7 bug)
+    assert pn.to_number("4,224", "byte/block") == 4224
+    assert pn.to_number("16", "register/thread") == 16
 
 
 def test_parse_day1_csv():

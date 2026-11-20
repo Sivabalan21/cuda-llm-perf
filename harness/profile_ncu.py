@@ -71,6 +71,18 @@ def ncu_import_cmd(report):
     return ["ncu", "--import", str(report), "--csv", "--page", "raw"]
 
 
+def unit_scale(unit):
+    """Scale factor to base units. Handles compound units such as 'Kbyte/block'
+    (ncu auto-scales launch__shared_mem_* to Kbyte/block once >= 1000 bytes)."""
+    u = unit.strip()
+    head = u.split("/")[0]
+    if head in UNIT_SCALE:
+        return UNIT_SCALE[head]
+    if len(head) > 1 and head[0] in "KMGT" and head[1:] in ("byte", "inst", "warp", "cycle", "thread", "block"):
+        return {"K": 1e3, "M": 1e6, "G": 1e9, "T": 1e12}[head[0]]
+    return 1
+
+
 def to_number(s, unit=""):
     """'1,635,000' -> 1635000.0; '' / 'n/a' -> None; scaled to base units."""
     s = s.strip().replace(",", "")
@@ -80,7 +92,7 @@ def to_number(s, unit=""):
         v = float(s)
     except ValueError:
         return None
-    return v * UNIT_SCALE.get(unit.strip(), 1)
+    return v * unit_scale(unit)
 
 
 def parse_raw_csv(text):

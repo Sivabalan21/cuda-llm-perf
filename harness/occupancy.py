@@ -21,6 +21,12 @@ MAX_REGS_PER_THREAD = 255
 SMEM_PER_SM = 65536
 SMEM_ALLOC_UNIT = 256
 WARP_SIZE = 32
+MIN_REGS_PER_THREAD = 16  # observed on cuda2 (step 7): ptxas 8-14 registers -> ncu reports 16 allocated
+
+
+def allocated_regs(ptxas_regs):
+    """Registers actually allocated per thread for a ptxas count (Turing allocates at least 16)."""
+    return max(int(ptxas_regs), MIN_REGS_PER_THREAD) if ptxas_regs else MIN_REGS_PER_THREAD
 
 
 @dataclass

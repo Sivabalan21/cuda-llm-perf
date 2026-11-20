@@ -80,9 +80,11 @@ def function_key(demangled):
             last_space = i
     head = head[last_space + 1:]
     head = re.sub(r"\s+", "", head)
-    head = head.replace("(bool)1", "true").replace("(bool)0", "false")
+    head = head.replace("(bool)1", "1").replace("(bool)0", "0")
+    head = re.sub(r"(?<=[<,])true(?=[,>])", "1", head)    # ncu prints bool template args as 0/1,
+    head = re.sub(r"(?<=[<,])false(?=[,>])", "0", head)   # cu++filt as false/true
     head = re.sub(r"\((?:unsigned)?(?:int|long|char|short)\)", "", head)   # '(int)16' -> '16'
-    head = re.sub(r"(?<=\d)u(?=[,>])", "", head)                           # '256u' -> '256'
+    head = re.sub(r"(?<=\d)[uU](?=[,>])", "", head)                        # '256u' / '64U' -> '256'
     return head
 
 
@@ -176,6 +178,8 @@ def collect(names):
             key = function_key(dem.get(mangled, mangled))
             row = {"program": name, "function_key": key, "mangled": mangled}
             row.update(ptx.get(mangled, {}))
+            if "regs" in row:
+                row["regs_alloc"] = occ.allocated_regs(row["regs"])
             row.update(families(sass.get(mangled, Counter())))
             rows.append(row)
             sass_all[f"{name}::{key}"] = dict(sorted(sass.get(mangled, Counter()).items()))
@@ -218,7 +222,7 @@ def validate(names, rows):
                              f["occ_limit_warps"])
             out.append({
                 "program": name, "block": blk, "function_key": key, "key_found_in_static": bool(st),
-                "ptxas_regs": st.get("regs"), "ncu_regs": f["regs_per_thread"],
+                "ptxas_regs": st.get("regs"), "regs_alloc": st.get("regs_alloc"), "ncu_regs": f["regs_per_thread"],
                 "ptxas_smem": st.get("smem_static"), "ncu_smem": f["smem_per_block_bytes"],
                 "calc_blocks_per_sm": calc.blocks_per_sm, "ncu_blocks_per_sm": ncu_blocks,
                 "calc_waves": round(occ.waves(f["grid_size"], calc.blocks_per_sm), 3), "ncu_waves": f["waves_per_sm"],
@@ -229,13 +233,14 @@ def validate(names, rows):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("names", nargs="*", help="programs (default: all)")
+    ap.add_argument("names", nargs="*", help="programs to VALIDATE (default: all); the table always covers all")
     ap.add_argument("--validate", action="store_true", help="compare occupancy.py with ncu launch stats (needs GPU)")
     args = ap.parse_args(argv)
-    names = args.names or B.kernel_names()
-    rows, sass_all = collect(names)
+    all_names = B.kernel_names()
+    names = args.names or all_names
+    rows, sass_all = collect(all_names)
     write(rows, sass_all)
-    print(f"wrote {OUT_DIR.relative_to(ROOT)}/functions.csv ({len(rows)} functions from {len(names)} programs)")
+    print(f"wrote {OUT_DIR.relative_to(ROOT)}/functions.csv ({len(rows)} functions from {len(all_names)} programs)")
     spills = [r for r in rows if r.get("spill_stores") or r.get("spill_loads")]
     print(f"functions with register spills: {[(r['program'], r['function_key']) for r in spills] or 'none'}")
     if not args.validate:
@@ -246,10 +251,11 @@ def main(argv=None):
     errs = [r for r in res if "error" in r]
     ok = [r for r in res if r.get("match")]
     bad = [r for r in res if "error" not in r and not r.get("match")]
-    reg_diff = [r for r in res if "error" not in r and r["ptxas_regs"] != r["ncu_regs"]]
+    reg_diff = [r for r in res if "error" not in r and r["ptxas_regs"] is not None
+                and occ.allocated_regs(r["ptxas_regs"]) != r["ncu_regs"]]
     print(f"validation: {len(ok)} match, {len(bad)} mismatch, {len(errs)} ncu errors "
-          f"(saved {LOG_DIR.relative_to(ROOT)}/occupancy_validation.json)")
-    print(f"ptxas vs ncu register count differs in {len(reg_diff)} of {len(res) - len(errs)} launches")
+          f"(saved {LOG_DIR.relative_to(ROOT)}/occupancy_validation{suffix}.json)")
+    print(f"allocated registers (max(ptxas, 16)) differ from ncu in {len(reg_diff)} of {len(res) - len(errs)} launches")
     for r in bad[:15]:
         print("  MISMATCH", {k: r[k] for k in ("program", "block", "function_key", "key_found_in_static",
                                                "ptxas_regs", "ncu_regs", "calc_blocks_per_sm", "ncu_blocks_per_sm")})
