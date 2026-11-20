@@ -1,0 +1,3052 @@
+nohup: ignoring input
+=== Fri Nov 20 10:07:55 AM EST 2026 overnight sweep1 (full) on cuda2.cims.nyu.edu
+Fri Nov 20 10:07:55 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.104.02             Driver Version: 595.104.02     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 2080 Ti     On  |   00000000:83:00.0 Off |                  N/A |
+|  0%   53C    P0             63W /  260W |       1MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA GeForce RTX 2080 Ti     On  |   00000000:84:00.0 Off |                  N/A |
+|  0%   30C    P8             16W /  260W |       1MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+[10:07:55] timing pass, run sweep1: 1488 configs, 0 already done, 1488 to do (seed 597)
+[1/1488 eta 25 min] trig_fast n=33554432 b=512: ok 626.30 us cv 0.001
+[2/1488 eta 19 min] fp64_rational n=65536 b=128: ok 20.21 us cv 0.024
+[3/1488 eta 19 min] write_chars n=16777216 b=1024: ok 325.55 us cv 0.009
+[4/1488 eta 18 min] hb_haversine n=24576 b=1024: ok 95.63 us cv 0.006
+[5/1488 eta 17 min] sieve_global n=16777216 b=64: ok 782.90 us cv 0.003
+[6/1488 eta 17 min] sgemm_naive n=256 b=64: ok 70.51 us cv 0.008
+[7/1488 eta 16 min] hb_scan_bcao n=393216 b=512: ok 20.13 us cv 0.025
+[8/1488 eta 16 min] sgemm_naive n=416 b=64: ok 267.46 us cv 0.005
+[9/1488 eta 52 min] write_chars n=1073741824 b=256: ok 17509.36 us cv 0.006
+[10/1488 eta 50 min] hb_mandelbrot n=2688 b=128: ok 508.86 us cv 0.001
+[11/1488 eta 47 min] jacobi_thread n=512 b=1024: ok 218.43 us cv 0.004
+[12/1488 eta 44 min] transpose_tiled n=2048 b=64: ok 86.67 us cv 0.010
+[13/1488 eta 44 min] hb_haversine n=5971968 b=64: ok 7280.88 us cv 0.013
+[14/1488 eta 47 min] write_chars n=268435456 b=256: ok 4567.98 us cv 0.016
+[15/1488 eta 45 min] transpose_tiled n=2048 b=256: ok 68.32 us cv 0.009
+[16/1488 eta 43 min] hb_laplace3d n=128 b=256: ok 142.26 us cv 0.007
+[17/1488 eta 41 min] cs_reduce3 n=262144 b=256: ok 5.10 us cv 0.001
+[18/1488 eta 40 min] cs_conv_rows n=512 b=256: ok 15.14 us cv 0.036
+[19/1488 eta 43 min] vec_div n=67108864 b=128: ok 1502.62 us cv 0.001
+[20/1488 eta 41 min] vec_mul n=65536 b=512: ok 12.29 us cv 0.024
+[21/1488 eta 40 min] hb_bsearch n=884736 b=1024: ok 639.20 us cv 0.001
+[22/1488 eta 39 min] hb_spmv_csr n=6144 b=512: ok 34.82 us cv 0.011
+[23/1488 eta 38 min] fp64_rational n=65536 b=1024: ok 20.32 us cv 0.024
+[24/1488 eta 38 min] cs_fdtd3d n=256 b=512: ok 625.79 us cv 0.002
+[25/1488 eta 37 min] hb_laplace3d n=208 b=128: ok 288.77 us cv 0.003
+[26/1488 eta 36 min] vec_mul n=1048576 b=1024: ok 40.62 us cv 0.012
+[27/1488 eta 35 min] cs_reduce6 n=16777216 b=256: ok 128.75 us cv 0.006
+[28/1488 eta 35 min] jacobi_warp n=1024 b=512: ok 15.39 us cv 0.035
+[29/1488 eta 34 min] cs_scalar_prod n=128 b=64: ok 18.50 us cv 0.021
+[30/1488 eta 34 min] jacobi_warp n=8192 b=1024: ok 472.77 us cv 0.002
+[31/1488 eta 34 min] hist_privatized n=2424832 b=128: ok 28.67 us cv 0.010
+[32/1488 eta 33 min] transpose_naive n=1024 b=128: ok 26.18 us cv 0.024
+[33/1488 eta 33 min] cs_scan_shared n=33554432 b=128: ok 494.56 us cv 0.001
+[34/1488 eta 35 min] hb_lombscargle n=8388608 b=512: ok 40214.32 us cv 0.009
+[35/1488 eta 35 min] jacobi_thread n=1024 b=64: ok 64.50 us cv 0.008
+[36/1488 eta 35 min] cs_reduce2 n=67108864 b=512: ok 2008.78 us cv 0.006
+[37/1488 eta 35 min] hb_stencil1d n=10616832 b=64: ok 225.86 us cv 0.002
+[38/1488 eta 36 min] hb_mandelbrot n=8192 b=256: ok 4422.56 us cv 0.019
+[39/1488 eta 37 min] hb_lombscargle n=458752 b=256: ok 2370.00 us cv 0.013
+[40/1488 eta 36 min] cs_scalar_prod n=2048 b=64: ok 197.52 us cv 0.005
+[41/1488 eta 36 min] trig_fast n=2097152 b=512: ok 43.73 us cv 0.013
+[42/1488 eta 36 min] hist_atomic n=5505024 b=512: ok 2130.21 us cv 0.007
+[43/1488 eta 35 min] transpose_naive n=256 b=1024: ok 6.44 us cv 0.001
+[44/1488 eta 35 min] hb_silu n=3538944 b=1024: ok 55.68 us cv 0.009
+[45/1488 eta 37 min] cs_reduce0 n=268435456 b=128: ok 8573.86 us cv 0.008
+[46/1488 eta 38 min] cs_fdtd3d n=384 b=256: ok 1840.90 us cv 0.006
+[47/1488 eta 38 min] cs_conv_cols n=4096 b=256: ok 481.28 us cv 0.001
+[48/1488 eta 38 min] hb_haversine n=24576 b=64: ok 38.56 us cv 0.015
+[49/1488 eta 37 min] cs_scan_shared n=33554432 b=512: ok 493.95 us cv 0.001
+[50/1488 eta 37 min] hb_jenkins_hash n=1990656 b=512: ok 295.02 us cv 0.002
+[51/1488 eta 37 min] cs_black_scholes n=65536 b=1024: ok 4.34 us cv 0.001
+[52/1488 eta 37 min] hb_lombscargle n=3211264 b=1024: ok 15536.61 us cv 0.006
+[53/1488 eta 37 min] hb_hausdorff n=1212416 b=512: ok 893.70 us cv 0.002
+[54/1488 eta 37 min] fp64_rational n=262144 b=128: ok 59.23 us cv 0.008
+[55/1488 eta 36 min] cs_reduce3 n=4194304 b=256: ok 54.43 us cv 0.009
+[56/1488 eta 36 min] trig_fast n=524288 b=64: ok 13.49 us cv 0.040
+[57/1488 eta 36 min] vec_div n=65536 b=64: ok 5.36 us cv 0.001
+[58/1488 eta 36 min] hb_mandelbrot n=4672 b=64: ok 1500.78 us cv 0.002
+[59/1488 eta 35 min] cs_scalar_prod n=512 b=64: ok 57.34 us cv 0.007
+[60/1488 eta 35 min] cs_reduce3 n=262144 b=512: ok 5.50 us cv 0.001
+[61/1488 eta 37 min] cs_reduce6 n=268435456 b=64: ok 1867.76 us cv 0.001
+[62/1488 eta 37 min] hb_spmv_csr n=165888 b=512: ok 389.12 us cv 0.004
+[63/1488 eta 36 min] hb_layernorm n=10368 b=1024: ok 229.38 us cv 0.005
+[64/1488 eta 36 min] cs_reduce3 n=67108864 b=512: ok 891.22 us cv 0.001
+[65/1488 eta 38 min] cs_reduce3 n=268435456 b=256: ok 2940.94 us cv 0.000
+[66/1488 eta 39 min] cs_fwt_radix4 n=134217728 b=256: ok 1963.76 us cv 0.000
+[67/1488 eta 40 min] cs_black_scholes n=16777216 b=512: ok 610.48 us cv 0.001
+[68/1488 eta 39 min] hb_jenkins_hash n=663552 b=512: ok 108.77 us cv 0.006
+[69/1488 eta 39 min] hb_conv1d n=1179648 b=512: ok 36.96 us cv 0.013
+[70/1488 eta 38 min] hb_entropy n=768 b=256: ok 71.14 us cv 0.007
+[71/1488 eta 39 min] trig_accurate n=8388608 b=1024: ok 395.20 us cv 0.001
+[72/1488 eta 38 min] hb_softmax n=10368 b=256: ok 1301.04 us cv 0.003
+[73/1488 eta 38 min] hb_heat2d n=320 b=256: ok 3.73 us cv 0.001
+[74/1488 eta 38 min] hb_stencil1d n=393216 b=1024: ok 14.46 us cv 0.024
+[75/1488 eta 37 min] hb_bsearch n=32768 b=64: ok 20.32 us cv 0.022
+[76/1488 eta 37 min] hb_stencil1d n=393216 b=128: ok 12.88 us cv 0.039
+[77/1488 eta 37 min] trig_fast n=524288 b=1024: ok 16.82 us cv 0.026
+[78/1488 eta 38 min] sieve_shared n=1073741824 b=64: ok 15215.30 us cv 0.006
+[79/1488 eta 37 min] hb_haversine n=73728 b=512: ok 132.67 us cv 0.005
+[80/1488 eta 37 min] jacobi_warp n=512 b=512: ok 3.95 us cv 0.002
+[81/1488 eta 37 min] hist_atomic n=29360128 b=128: ok 11135.74 us cv 0.008
+[82/1488 eta 37 min] hist_privatized n=1048576 b=256: ok 16.14 us cv 0.026
+[83/1488 eta 38 min] sieve_global n=1073741824 b=128: ok 29708.19 us cv 0.013
+[84/1488 eta 39 min] hb_pnpoly n=15925248 b=512: ok 18956.24 us cv 0.006
+[85/1488 eta 38 min] hb_layernorm n=384 b=1024: ok 20.78 us cv 0.030
+[86/1488 eta 38 min] vec_fdividef n=262144 b=1024: ok 25.76 us cv 0.021
+[87/1488 eta 38 min] sgemm_naive n=256 b=1024: ok 34.46 us cv 0.014
+[88/1488 eta 37 min] jacobi_warp n=512 b=256: ok 4.38 us cv 0.001
+[89/1488 eta 37 min] cs_fwt_radix4 n=524288 b=1024: ok 12.13 us cv 0.026
+[90/1488 eta 37 min] cs_conv_rows n=4096 b=256: ok 477.07 us cv 0.002
+[91/1488 eta 37 min] cs_scan_shared n=524288 b=1024: ok 14.46 us cv 0.033
+[92/1488 eta 36 min] sieve_global n=67108864 b=256: ok 1402.80 us cv 0.004
+[93/1488 eta 36 min] hb_scan_bcao n=1179648 b=512: ok 49.02 us cv 0.008
+[94/1488 eta 36 min] hist_privatized n=2424832 b=64: ok 39.34 us cv 0.016
+[95/1488 eta 36 min] sgemm_tiled n=416 b=256: ok 115.18 us cv 0.005
+[96/1488 eta 35 min] hb_mandelbrot n=1536 b=256: ok 178.16 us cv 0.003
+[97/1488 eta 35 min] write_chars n=16777216 b=64: ok 309.58 us cv 0.008
+[98/1488 eta 35 min] cs_conv_rows n=4096 b=64: ok 479.25 us cv 0.001
+[99/1488 eta 35 min] cs_recursive_gaussian n=4096 b=128: ok 7170.05 us cv 0.015
+[100/1488 eta 35 min] hb_jenkins_hash n=1990656 b=256: ok 297.10 us cv 0.005
+[101/1488 eta 35 min] hb_conv1d n=10616832 b=1024: ok 333.82 us cv 0.002
+[102/1488 eta 35 min] hb_conv1d n=393216 b=128: ok 14.93 us cv 0.034
+[103/1488 eta 34 min] fp64_rational n=1048576 b=1024: ok 238.74 us cv 0.002
+[104/1488 eta 34 min] transpose_tiled n=256 b=256: ok 3.26 us cv 0.001
+[105/1488 eta 34 min] hb_softmax n=1152 b=128: ok 411.44 us cv 0.006
+[106/1488 eta 34 min] hb_softmax n=128 b=128: ok 370.69 us cv 0.005
+[107/1488 eta 33 min] hb_haversine n=73728 b=64: ok 109.54 us cv 0.021
+[108/1488 eta 33 min] cs_reduce3 n=67108864 b=1024: ok 1235.04 us cv 0.000
+[109/1488 eta 33 min] vec_mul n=65536 b=64: ok 5.30 us cv 0.001
+[110/1488 eta 33 min] cs_nbody n=16384 b=256: ok 841.60 us cv 0.001
+[111/1488 eta 33 min] trig_accurate n=134217728 b=64: ok 4750.61 us cv 0.018
+[112/1488 eta 33 min] cs_reduce1 n=4194304 b=1024: ok 204.35 us cv 0.003
+[113/1488 eta 33 min] jacobi_thread n=512 b=128: ok 63.50 us cv 0.012
+[114/1488 eta 33 min] hb_conv1d n=33554432 b=256: ok 879.86 us cv 0.001
+[115/1488 eta 32 min] hb_layernorm n=1152 b=512: ok 27.73 us cv 0.023
+[116/1488 eta 32 min] hb_scan_bcao n=1179648 b=128: ok 43.01 us cv 0.004
+[117/1488 eta 32 min] count_chars n=1048576 b=512: ok 4.66 us cv 0.001
+[118/1488 eta 32 min] hb_spmv_csr n=6144 b=1024: ok 68.72 us cv 0.009
+[119/1488 eta 32 min] jacobi_thread n=8192 b=256: ok 1852.50 us cv 0.017
+[120/1488 eta 32 min] count_chars n=16777216 b=1024: ok 23.30 us cv 0.028
+[121/1488 eta 32 min] fp64_rational n=16777216 b=512: ok 3442.26 us cv 0.014
+[122/1488 eta 32 min] jacobi_thread n=4096 b=512: ok 1836.80 us cv 0.005
+[123/1488 eta 33 min] cs_black_scholes n=67108864 b=64: ok 2426.58 us cv 0.001
+[124/1488 eta 33 min] fp64_rational n=4194304 b=1024: ok 910.03 us cv 0.001
+[125/1488 eta 33 min] hb_jenkins_hash n=24576 b=1024: ok 12.80 us cv 0.037
+[126/1488 eta 33 min] cs_reduce3 n=16777216 b=128: ok 175.02 us cv 0.004
+[127/1488 eta 33 min] cs_reduce2 n=4194304 b=1024: ok 174.10 us cv 0.001
+[128/1488 eta 33 min] vec_div_1pt n=262144 b=1024: ok 10.70 us cv 0.044
+[129/1488 eta 32 min] hb_stencil1d n=131072 b=1024: ok 4.57 us cv 0.001
+[130/1488 eta 32 min] cs_fdtd3d n=64 b=512: ok 71.41 us cv 0.006
+[131/1488 eta 33 min] cs_black_scholes n=16777216 b=256: ok 610.42 us cv 0.001
+[132/1488 eta 33 min] trig_fast n=8388608 b=128: ok 137.44 us cv 0.003
+[133/1488 eta 33 min] count_chars n=4194304 b=64: ok 6.92 us cv 0.001
+[134/1488 eta 32 min] fp64_rational n=4194304 b=128: ok 864.02 us cv 0.000
+[135/1488 eta 32 min] cs_scalar_prod n=8192 b=128: ok 503.70 us cv 0.003
+[136/1488 eta 32 min] transpose_tiled n=512 b=256: ok 3.97 us cv 0.001
+[137/1488 eta 32 min] vec_fdividef n=1048576 b=1024: ok 40.70 us cv 0.011
+[138/1488 eta 32 min] hist_privatized n=67108864 b=64: ok 462.43 us cv 0.004
+[139/1488 eta 32 min] sieve_shared n=16777216 b=1024: ok 177.79 us cv 0.002
+[140/1488 eta 32 min] hb_laplace3d n=320 b=128: ok 1057.60 us cv 0.003
+[141/1488 eta 32 min] cs_conv_cols n=8192 b=256: ok 1906.69 us cv 0.001
+[142/1488 eta 32 min] hb_spmv_csr n=497664 b=128: ok 1134.61 us cv 0.002
+[143/1488 eta 32 min] hb_softmax n=31104 b=1024: ok 13669.33 us cv 0.003
+[144/1488 eta 32 min] hb_hausdorff n=458752 b=64: ok 350.48 us cv 0.011
+[145/1488 eta 32 min] hb_jenkins_hash n=663552 b=256: ok 108.99 us cv 0.007
+[146/1488 eta 32 min] hb_bsearch n=294912 b=64: ok 168.03 us cv 0.004
+[147/1488 eta 31 min] hist_atomic n=1048576 b=128: ok 409.15 us cv 0.001
+[148/1488 eta 31 min] cs_conv_cols n=1024 b=256: ok 39.39 us cv 0.014
+[149/1488 eta 31 min] hb_hausdorff n=1212416 b=128: ok 891.06 us cv 0.004
+[150/1488 eta 31 min] trig_fast n=8388608 b=256: ok 141.30 us cv 0.002
+[151/1488 eta 32 min] cs_fwt_radix4 n=134217728 b=512: ok 1964.03 us cv 0.000
+[152/1488 eta 33 min] jacobi_warp n=16384 b=64: ok 1847.36 us cv 0.001
+[153/1488 eta 32 min] vec_mul n=4194304 b=1024: ok 97.20 us cv 0.006
+[154/1488 eta 32 min] hb_silu n=131072 b=128: ok 2.92 us cv 0.002
+[155/1488 eta 32 min] count_chars n=268435456 b=128: ok 244.11 us cv 0.002
+[156/1488 eta 32 min] cs_reduce0 n=67108864 b=512: ok 3217.41 us cv 0.014
+[157/1488 eta 32 min] jacobi_warp n=8192 b=512: ok 472.85 us cv 0.001
+[158/1488 eta 32 min] hb_conv1d n=3538944 b=512: ok 102.30 us cv 0.006
+[159/1488 eta 32 min] hb_softmax n=3456 b=512: ok 1555.73 us cv 0.001
+[160/1488 eta 32 min] cs_scan_shared n=131072 b=512: ok 3.57 us cv 0.002
+[161/1488 eta 32 min] hb_mandelbrot n=2688 b=1024: ok 746.14 us cv 0.002
+[162/1488 eta 32 min] sgemm_naive n=1792 b=128: ok 12777.36 us cv 0.010
+[163/1488 eta 32 min] hb_softmax n=1152 b=64: ok 272.30 us cv 0.024
+[164/1488 eta 32 min] transpose_tiled n=4096 b=1024: ok 323.26 us cv 0.002
+[165/1488 eta 32 min] cs_nbody n=16384 b=128: ok 952.32 us cv 0.001
+[166/1488 eta 31 min] vec_fdividef n=65536 b=128: ok 5.34 us cv 0.001
+[167/1488 eta 31 min] vec_div_1pt n=1048576 b=256: ok 27.90 us cv 0.020
+[168/1488 eta 31 min] sgemm_naive n=1792 b=1024: ok 9106.53 us cv 0.012
+[169/1488 eta 31 min] jacobi_thread n=8192 b=64: ok 1729.76 us cv 0.001
+[170/1488 eta 32 min] cs_conv_rows n=16384 b=1024: ok 7307.87 us cv 0.005
+[171/1488 eta 32 min] hb_conv1d n=33554432 b=64: ok 815.10 us cv 0.002
+[172/1488 eta 32 min] hist_atomic n=2424832 b=64: ok 942.02 us cv 0.001
+[173/1488 eta 32 min] hb_bsearch n=294912 b=128: ok 167.90 us cv 0.004
+[174/1488 eta 32 min] cs_reduce0 n=1048576 b=256: ok 46.93 us cv 0.005
+[175/1488 eta 32 min] hb_pnpoly n=589824 b=256: ok 768.70 us cv 0.001
+[176/1488 eta 32 min] hb_stencil1d n=131072 b=256: ok 4.36 us cv 0.001
+[177/1488 eta 32 min] hist_atomic n=1048576 b=1024: ok 409.22 us cv 0.001
+[178/1488 eta 32 min] sieve_global n=268435456 b=128: ok 6124.77 us cv 0.009
+[179/1488 eta 32 min] cs_conv_rows n=512 b=64: ok 14.48 us cv 0.023
+[180/1488 eta 32 min] cs_scan_shared n=33554432 b=1024: ok 496.18 us cv 0.001
+[181/1488 eta 31 min] hb_mandelbrot n=1536 b=128: ok 174.75 us cv 0.004
+[182/1488 eta 31 min] hb_conv1d n=131072 b=1024: ok 4.86 us cv 0.001
+[183/1488 eta 31 min] vec_fdividef n=65536 b=256: ok 6.21 us cv 0.001
+[184/1488 eta 31 min] hb_layernorm n=384 b=512: ok 18.43 us cv 0.025
+[185/1488 eta 31 min] sgemm_tiled n=1088 b=256: ok 1830.91 us cv 0.001
+[186/1488 eta 31 min] vec_div n=67108864 b=1024: ok 1456.83 us cv 0.000
+[187/1488 eta 31 min] hb_spmv_csr n=2048 b=1024: ok 60.43 us cv 0.009
+[188/1488 eta 31 min] write_chars n=1048576 b=256: ok 26.21 us cv 0.020
+[189/1488 eta 31 min] sgemm_naive n=256 b=512: ok 36.59 us cv 0.014
+[190/1488 eta 31 min] hb_conv1d n=33554432 b=128: ok 862.05 us cv 0.002
+[191/1488 eta 31 min] trig_accurate n=8388608 b=128: ok 315.92 us cv 0.002
+[192/1488 eta 31 min] sieve_global n=1048576 b=64: ok 585.73 us cv 0.001
+[193/1488 eta 31 min] hb_pnpoly n=1769472 b=64: ok 2228.42 us cv 0.013
+[194/1488 eta 31 min] cs_fwt_radix4 n=8388608 b=512: ok 126.64 us cv 0.003
+[195/1488 eta 31 min] hb_haversine n=663552 b=256: ok 845.60 us cv 0.001
+[196/1488 eta 31 min] hb_scan_bcao n=1179648 b=256: ok 43.68 us cv 0.012
+[197/1488 eta 30 min] hb_stencil1d n=131072 b=512: ok 4.48 us cv 0.001
+[198/1488 eta 30 min] transpose_naive n=512 b=256: ok 10.02 us cv 0.039
+[199/1488 eta 30 min] cs_recursive_gaussian n=2048 b=1024: ok 4759.70 us cv 0.011
+[200/1488 eta 31 min] cs_conv_cols n=16384 b=1024: ok 8402.93 us cv 0.009
+[201/1488 eta 31 min] hb_spmv_csr n=2048 b=128: ok 14.03 us cv 0.038
+[202/1488 eta 31 min] cs_fwt_radix4 n=2097152 b=128: ok 34.64 us cv 0.011
+[203/1488 eta 31 min] hb_conv1d n=33554432 b=512: ok 924.85 us cv 0.002
+[204/1488 eta 31 min] cs_reduce6 n=16777216 b=128: ok 127.63 us cv 0.006
+[205/1488 eta 31 min] sieve_shared n=268435456 b=128: ok 2072.59 us cv 0.002
+[206/1488 eta 31 min] hb_scan_bcao n=131072 b=64: ok 6.67 us cv 0.001
+[207/1488 eta 31 min] hb_hausdorff n=1212416 b=64: ok 891.10 us cv 0.004
+[208/1488 eta 30 min] hb_laplace3d n=208 b=256: ok 294.29 us cv 0.008
+[209/1488 eta 30 min] vec_div n=1048576 b=1024: ok 40.96 us cv 0.008
+[210/1488 eta 30 min] transpose_tiled n=2048 b=512: ok 69.73 us cv 0.005
+[211/1488 eta 30 min] hb_softmax_warp n=10368 b=1024: ok 257.90 us cv 0.003
+[212/1488 eta 30 min] trig_fast n=134217728 b=256: ok 2168.83 us cv 0.004
+[213/1488 eta 30 min] vec_div n=1048576 b=64: ok 28.80 us cv 0.013
+[214/1488 eta 30 min] hb_softmax_warp n=1152 b=1024: ok 37.12 us cv 0.016
+[215/1488 eta 30 min] cs_fwt_radix4 n=8388608 b=256: ok 126.67 us cv 0.004
+[216/1488 eta 30 min] hb_jenkins_hash n=24576 b=512: ok 12.26 us cv 0.021
+[217/1488 eta 30 min] transpose_tiled n=1024 b=128: ok 21.98 us cv 0.027
+[218/1488 eta 29 min] sieve_shared n=16777216 b=128: ok 412.32 us cv 0.002
+[219/1488 eta 29 min] hb_entropy n=4032 b=256: ok 1642.29 us cv 0.000
+[220/1488 eta 29 min] cs_recursive_gaussian n=512 b=512: ok 847.87 us cv 0.001
+[221/1488 eta 29 min] hb_pnpoly n=196608 b=1024: ok 281.14 us cv 0.002
+[222/1488 eta 29 min] transpose_tiled n=1024 b=512: ok 22.03 us cv 0.024
+[223/1488 eta 29 min] vec_div n=16777216 b=128: ok 370.54 us cv 0.001
+[224/1488 eta 29 min] hb_scan_bcao n=131072 b=512: ok 10.42 us cv 0.037
+[225/1488 eta 29 min] write_chars n=16777216 b=128: ok 313.04 us cv 0.006
+[226/1488 eta 29 min] cs_nbody n=131072 b=64: ok 55430.14 us cv 0.000
+[227/1488 eta 29 min] count_chars n=4194304 b=512: ok 6.48 us cv 0.001
+[228/1488 eta 29 min] vec_div n=262144 b=512: ok 16.59 us cv 0.025
+[229/1488 eta 30 min] cs_fdtd3d n=512 b=256: ok 4747.28 us cv 0.036
+[230/1488 eta 29 min] transpose_tiled n=256 b=128: ok 4.49 us cv 0.001
+[231/1488 eta 29 min] vec_fdividef n=1048576 b=64: ok 28.74 us cv 0.012
+[232/1488 eta 29 min] trig_accurate n=2097152 b=128: ok 83.97 us cv 0.003
+[233/1488 eta 29 min] sgemm_naive n=1792 b=512: ok 9826.34 us cv 0.013
+[234/1488 eta 29 min] cs_nbody n=4096 b=64: ok 376.43 us cv 0.002
+[235/1488 eta 29 min] hb_bsearch n=32768 b=256: ok 20.83 us cv 0.023
+[236/1488 eta 29 min] cs_reduce3 n=67108864 b=256: ok 763.84 us cv 0.001
+[237/1488 eta 29 min] hist_atomic n=2424832 b=128: ok 940.93 us cv 0.001
+[238/1488 eta 29 min] hb_haversine n=5971968 b=1024: ok 7282.69 us cv 0.015
+[239/1488 eta 29 min] hb_mandelbrot n=896 b=512: ok 81.07 us cv 0.009
+[240/1488 eta 29 min] cs_nbody n=8192 b=128: ok 303.25 us cv 0.002
+[241/1488 eta 29 min] jacobi_thread n=1024 b=256: ok 236.94 us cv 0.004
+[242/1488 eta 29 min] hb_heat2d n=320 b=512: ok 3.90 us cv 0.001
+[243/1488 eta 29 min] cs_reduce6 n=268435456 b=128: ok 1869.70 us cv 0.001
+[244/1488 eta 29 min] hb_softmax n=3456 b=128: ok 444.30 us cv 0.007
+[245/1488 eta 29 min] transpose_naive n=2048 b=64: ok 70.43 us cv 0.008
+[246/1488 eta 29 min] hb_conv1d n=3538944 b=128: ok 95.82 us cv 0.009
+[247/1488 eta 29 min] cs_scalar_prod n=8192 b=256: ok 476.86 us cv 0.002
+[248/1488 eta 29 min] fp64_rational n=4194304 b=64: ok 863.58 us cv 0.001
+[249/1488 eta 29 min] cs_fwt_radix4 n=134217728 b=128: ok 1964.03 us cv 0.000
+[250/1488 eta 29 min] cs_reduce1 n=16777216 b=1024: ok 796.67 us cv 0.001
+[251/1488 eta 29 min] cs_reduce1 n=268435456 b=64: ok 7315.31 us cv 0.013
+[252/1488 eta 29 min] write_chars n=268435456 b=64: ok 4638.06 us cv 0.015
+[253/1488 eta 29 min] hb_bsearch n=98304 b=1024: ok 61.41 us cv 0.006
+[254/1488 eta 29 min] cs_reduce2 n=16777216 b=128: ok 390.16 us cv 0.001
+[255/1488 eta 30 min] cs_conv_cols n=16384 b=512: ok 7700.19 us cv 0.010
+[256/1488 eta 30 min] cs_scan_shared n=524288 b=64: ok 12.03 us cv 0.032
+[257/1488 eta 30 min] hb_bsearch n=2654208 b=128: ok 3189.81 us cv 0.001
+[258/1488 eta 30 min] sgemm_naive n=672 b=256: ok 698.37 us cv 0.001
+[259/1488 eta 30 min] cs_black_scholes n=1048576 b=64: ok 43.07 us cv 0.009
+[260/1488 eta 30 min] hb_mandelbrot n=512 b=1024: ok 38.53 us cv 0.016
+[261/1488 eta 29 min] hb_conv1d n=33554432 b=1024: ok 1036.62 us cv 0.001
+[262/1488 eta 29 min] vec_div n=4194304 b=1024: ok 98.30 us cv 0.004
+[263/1488 eta 30 min] cs_scalar_prod n=32768 b=512: ok 1859.94 us cv 0.002
+[264/1488 eta 32 min] sgemm_naive n=3072 b=64: unstable 137954.55 us cv 0.051
+[265/1488 eta 31 min] hb_softmax_warp n=384 b=512: ok 17.82 us cv 0.034
+[266/1488 eta 31 min] cs_recursive_gaussian n=2048 b=512: ok 3978.58 us cv 0.018
+[267/1488 eta 31 min] trig_accurate n=524288 b=128: ok 25.07 us cv 0.019
+[268/1488 eta 31 min] sgemm_naive n=416 b=1024: ok 140.59 us cv 0.004
+[269/1488 eta 31 min] hb_jenkins_hash n=221184 b=512: ok 47.10 us cv 0.011
+[270/1488 eta 31 min] cs_scan_shared n=2097152 b=64: ok 34.82 us cv 0.012
+[271/1488 eta 31 min] hb_softmax_warp n=3456 b=256: ok 89.94 us cv 0.005
+[272/1488 eta 31 min] cs_fwt_radix4 n=2097152 b=512: ok 34.72 us cv 0.010
+[273/1488 eta 31 min] count_chars n=67108864 b=512: ok 67.30 us cv 0.007
+[274/1488 eta 31 min] sieve_shared n=67108864 b=1024: ok 414.46 us cv 0.018
+[275/1488 eta 31 min] hb_bsearch n=884736 b=64: ok 536.58 us cv 0.001
+[276/1488 eta 30 min] hist_privatized n=1048576 b=1024: ok 13.12 us cv 0.044
+[277/1488 eta 30 min] transpose_naive n=256 b=256: ok 3.01 us cv 0.001
+[278/1488 eta 30 min] hb_hausdorff n=65536 b=256: ok 67.09 us cv 0.041
+[279/1488 eta 30 min] hb_lombscargle n=172032 b=512: ok 941.17 us cv 0.001
+[280/1488 eta 30 min] transpose_naive n=8192 b=64: ok 1488.99 us cv 0.002
+[281/1488 eta 30 min] hb_layernorm n=10368 b=128: ok 192.10 us cv 0.012
+[282/1488 eta 30 min] cs_fdtd3d n=384 b=128: ok 1985.31 us cv 0.006
+[283/1488 eta 30 min] count_chars n=268435456 b=64: ok 243.65 us cv 0.002
+[284/1488 eta 30 min] cs_reduce6 n=262144 b=64: ok 3.71 us cv 0.002
+[285/1488 eta 30 min] transpose_tiled n=8192 b=1024: ok 1464.32 us cv 0.002
+[286/1488 eta 30 min] cs_conv_cols n=8192 b=512: ok 1996.38 us cv 0.001
+[287/1488 eta 30 min] jacobi_thread n=1024 b=512: ok 436.50 us cv 0.003
+[288/1488 eta 30 min] hb_bsearch n=294912 b=1024: ok 198.69 us cv 0.002
+[289/1488 eta 30 min] cs_reduce1 n=67108864 b=64: ok 1888.02 us cv 0.000
+[290/1488 eta 30 min] hb_silu n=3538944 b=64: ok 55.63 us cv 0.006
+[291/1488 eta 30 min] hb_jenkins_hash n=73728 b=1024: ok 26.51 us cv 0.032
+[292/1488 eta 30 min] hb_mandelbrot n=512 b=512: ok 32.91 us cv 0.019
+[293/1488 eta 30 min] hb_jenkins_hash n=24576 b=256: ok 11.79 us cv 0.040
+[294/1488 eta 30 min] cs_reduce0 n=16777216 b=1024: ok 1124.67 us cv 0.000
+[295/1488 eta 30 min] sieve_shared n=4194304 b=256: ok 229.38 us cv 0.001
+[296/1488 eta 30 min] cs_reduce0 n=262144 b=128: ok 14.11 us cv 0.028
+[297/1488 eta 29 min] cs_nbody n=8192 b=64: ok 786.43 us cv 0.002
+[298/1488 eta 29 min] sgemm_naive n=672 b=128: ok 700.29 us cv 0.001
+[299/1488 eta 29 min] hist_privatized n=29360128 b=256: ok 200.70 us cv 0.005
+[300/1488 eta 29 min] hb_laplace3d n=512 b=64: ok 6110.75 us cv 0.049
+[301/1488 eta 29 min] vec_fdividef n=4194304 b=64: ok 96.48 us cv 0.004
+[302/1488 eta 29 min] hb_mandelbrot n=512 b=256: ok 28.66 us cv 0.018
+[303/1488 eta 29 min] hb_softmax_warp n=128 b=1024: ok 21.89 us cv 0.026
+[304/1488 eta 29 min] hb_entropy n=7040 b=512: ok 4739.07 us cv 0.017
+[305/1488 eta 29 min] transpose_naive n=8192 b=256: ok 1569.36 us cv 0.002
+[306/1488 eta 29 min] cs_scan_shared n=134217728 b=128: ok 1965.66 us cv 0.000
+[307/1488 eta 29 min] cs_nbody n=4096 b=1024: ok 819.20 us cv 0.001
+[308/1488 eta 30 min] hb_bsearch n=7962624 b=128: ok 26726.45 us cv 0.001
+[309/1488 eta 30 min] cs_fwt_radix4 n=134217728 b=64: ok 1964.16 us cv 0.000
+[310/1488 eta 30 min] write_chars n=268435456 b=128: ok 4649.55 us cv 0.014
+[311/1488 eta 30 min] cs_fdtd3d n=256 b=256: ok 611.90 us cv 0.006
+[312/1488 eta 30 min] hb_haversine n=24576 b=128: ok 39.42 us cv 0.013
+[313/1488 eta 30 min] cs_reduce0 n=67108864 b=64: ok 1953.79 us cv 0.016
+[314/1488 eta 30 min] trig_accurate n=131072 b=64: ok 7.52 us cv 0.001
+[315/1488 eta 30 min] cs_scalar_prod n=128 b=256: ok 15.82 us cv 0.032
+[316/1488 eta 30 min] count_chars n=268435456 b=512: ok 257.65 us cv 0.002
+[317/1488 eta 30 min] cs_conv_cols n=16384 b=128: ok 5107.58 us cv 0.016
+[318/1488 eta 30 min] trig_fast n=134217728 b=1024: ok 3076.50 us cv 0.013
+[319/1488 eta 30 min] trig_accurate n=134217728 b=1024: ok 6037.97 us cv 0.015
+[320/1488 eta 30 min] cs_fwt_radix4 n=524288 b=256: ok 11.62 us cv 0.043
+[321/1488 eta 30 min] cs_nbody n=4096 b=256: ok 215.04 us cv 0.002
+[322/1488 eta 30 min] hb_silu n=10616832 b=128: ok 159.30 us cv 0.003
+[323/1488 eta 30 min] jacobi_thread n=2048 b=1024: ok 2107.39 us cv 0.002
+[324/1488 eta 30 min] transpose_naive n=1024 b=256: ok 26.19 us cv 0.021
+[325/1488 eta 30 min] fp64_rational n=1048576 b=512: ok 224.34 us cv 0.003
+[326/1488 eta 30 min] fp64_rational n=16777216 b=128: ok 3450.59 us cv 0.015
+[327/1488 eta 29 min] cs_scan_shared n=2097152 b=1024: ok 36.93 us cv 0.011
+[328/1488 eta 29 min] hb_stencil1d n=10616832 b=256: ok 214.50 us cv 0.003
+[329/1488 eta 29 min] trig_fast n=524288 b=512: ok 14.43 us cv 0.023
+[330/1488 eta 29 min] cs_reduce0 n=1048576 b=64: ok 36.83 us cv 0.005
+[331/1488 eta 29 min] hb_haversine n=663552 b=1024: ok 868.96 us cv 0.001
+[332/1488 eta 29 min] hb_bsearch n=2654208 b=512: ok 3235.30 us cv 0.006
+[333/1488 eta 29 min] hb_bsearch n=7962624 b=256: ok 27133.26 us cv 0.001
+[334/1488 eta 29 min] sgemm_naive n=1088 b=1024: ok 2071.70 us cv 0.001
+[335/1488 eta 29 min] hb_haversine n=5971968 b=512: ok 7305.22 us cv 0.013
+[336/1488 eta 29 min] cs_fwt_radix4 n=33554432 b=1024: ok 494.27 us cv 0.001
+[337/1488 eta 29 min] hb_softmax_warp n=31104 b=256: ok 604.67 us cv 0.003
+[338/1488 eta 29 min] hb_silu n=10616832 b=256: ok 159.15 us cv 0.003
+[339/1488 eta 29 min] cs_scan_shared n=8388608 b=64: ok 126.78 us cv 0.004
+[340/1488 eta 29 min] sgemm_naive n=672 b=512: ok 524.29 us cv 0.001
+[341/1488 eta 29 min] hb_spmv_csr n=18432 b=256: ok 53.04 us cv 0.009
+[342/1488 eta 29 min] sgemm_naive n=1088 b=128: ok 2965.66 us cv 0.017
+[343/1488 eta 29 min] hb_pnpoly n=5308416 b=1024: ok 6390.82 us cv 0.019
+[344/1488 eta 29 min] hb_silu n=3538944 b=512: ok 55.58 us cv 0.009
+[345/1488 eta 29 min] hb_pnpoly n=1769472 b=128: ok 2232.32 us cv 0.011
+[346/1488 eta 29 min] hb_scan_bcao n=1179648 b=64: ok 45.23 us cv 0.010
+[347/1488 eta 29 min] hb_haversine n=1990656 b=256: ok 2508.27 us cv 0.005
+[348/1488 eta 29 min] hb_scan_bcao n=393216 b=128: ok 16.85 us cv 0.033
+[349/1488 eta 29 min] hb_bsearch n=98304 b=512: ok 56.38 us cv 0.011
+[350/1488 eta 29 min] hb_silu n=1179648 b=1024: ok 21.52 us cv 0.027
+[351/1488 eta 29 min] sieve_global n=1073741824 b=64: ok 80341.18 us cv 0.020
+[352/1488 eta 29 min] hb_jenkins_hash n=221184 b=64: ok 47.10 us cv 0.012
+[353/1488 eta 29 min] hb_softmax n=384 b=512: ok 1067.81 us cv 0.002
+[354/1488 eta 29 min] hist_privatized n=12648448 b=256: ok 92.05 us cv 0.008
+[355/1488 eta 29 min] hb_haversine n=221184 b=128: ok 284.91 us cv 0.002
+[356/1488 eta 29 min] transpose_tiled n=256 b=64: ok 12.29 us cv 0.041
+[357/1488 eta 29 min] cs_conv_rows n=8192 b=1024: ok 1929.20 us cv 0.004
+[358/1488 eta 29 min] trig_fast n=131072 b=64: ok 3.93 us cv 0.001
+[359/1488 eta 29 min] cs_scalar_prod n=8192 b=64: ok 772.51 us cv 0.004
+[360/1488 eta 29 min] trig_fast n=2097152 b=1024: ok 53.22 us cv 0.003
+[361/1488 eta 28 min] sgemm_tiled n=416 b=64: ok 173.52 us cv 0.004
+[362/1488 eta 28 min] hb_mandelbrot n=2688 b=512: ok 630.78 us cv 0.001
+[363/1488 eta 28 min] vec_div_1pt n=1048576 b=1024: ok 28.24 us cv 0.020
+[364/1488 eta 28 min] vec_div n=1048576 b=256: ok 28.34 us cv 0.017
+[365/1488 eta 28 min] hb_lombscargle n=65536 b=512: ok 398.50 us cv 0.002
+[366/1488 eta 28 min] hb_softmax_warp n=128 b=256: ok 12.48 us cv 0.034
+[367/1488 eta 28 min] cs_reduce3 n=1048576 b=64: ok 16.38 us cv 0.014
+[368/1488 eta 28 min] cs_reduce3 n=16777216 b=256: ok 196.70 us cv 0.001
+[369/1488 eta 28 min] hist_privatized n=29360128 b=512: ok 200.70 us cv 0.005
+[370/1488 eta 28 min] hb_softmax_warp n=384 b=128: ok 14.46 us cv 0.025
+[371/1488 eta 28 min] hb_silu n=393216 b=128: ok 4.15 us cv 0.001
+[372/1488 eta 28 min] vec_fdividef n=1048576 b=128: ok 28.43 us cv 0.016
+[373/1488 eta 28 min] cs_conv_cols n=4096 b=512: ok 510.14 us cv 0.002
+[374/1488 eta 28 min] jacobi_thread n=8192 b=512: ok 3754.29 us cv 0.035
+[375/1488 eta 28 min] hist_atomic n=29360128 b=512: ok 11134.05 us cv 0.008
+[376/1488 eta 28 min] cs_recursive_gaussian n=4096 b=1024: ok 9577.68 us cv 0.024
+[377/1488 eta 28 min] hb_lombscargle n=458752 b=64: ok 2405.25 us cv 0.014
+[378/1488 eta 28 min] cs_recursive_gaussian n=8192 b=256: ok 15431.22 us cv 0.012
+[379/1488 eta 28 min] hb_scan_bcao n=33554432 b=256: ok 1110.32 us cv 0.001
+[380/1488 eta 28 min] hb_haversine n=1990656 b=64: ok 2508.27 us cv 0.008
+[381/1488 eta 28 min] hb_layernorm n=1152 b=1024: ok 28.67 us cv 0.020
+[382/1488 eta 28 min] cs_reduce1 n=4194304 b=256: ok 141.28 us cv 0.002
+[383/1488 eta 28 min] cs_reduce2 n=268435456 b=512: ok 7802.88 us cv 0.000
+[384/1488 eta 28 min] hb_bsearch n=98304 b=256: ok 57.02 us cv 0.016
+[385/1488 eta 28 min] cs_nbody n=65536 b=512: ok 12309.20 us cv 0.022
+[386/1488 eta 28 min] vec_mul n=16777216 b=512: ok 366.72 us cv 0.001
+[387/1488 eta 28 min] cs_scalar_prod n=2048 b=256: ok 129.58 us cv 0.004
+[388/1488 eta 28 min] transpose_tiled n=4096 b=128: ok 270.34 us cv 0.011
+[389/1488 eta 28 min] trig_fast n=33554432 b=128: ok 532.48 us cv 0.001
+[390/1488 eta 28 min] trig_accurate n=134217728 b=512: ok 5435.39 us cv 0.014
+[391/1488 eta 28 min] cs_reduce0 n=16777216 b=512: ok 813.55 us cv 0.001
+[392/1488 eta 28 min] hb_lombscargle n=8388608 b=128: ok 40592.75 us cv 0.008
+[393/1488 eta 28 min] trig_accurate n=33554432 b=128: ok 1242.64 us cv 0.001
+[394/1488 eta 28 min] write_chars n=4194304 b=64: ok 87.44 us cv 0.019
+[395/1488 eta 28 min] hb_layernorm n=10368 b=256: ok 195.25 us cv 0.011
+[396/1488 eta 28 min] cs_conv_cols n=16384 b=256: ok 7384.93 us cv 0.008
+[397/1488 eta 28 min] sgemm_naive n=3072 b=1024: ok 45582.34 us cv 0.000
+[398/1488 eta 28 min] cs_conv_cols n=512 b=256: ok 14.59 us cv 0.030
+[399/1488 eta 28 min] cs_reduce0 n=268435456 b=64: ok 7510.66 us cv 0.006
+[400/1488 eta 28 min] vec_fdividef n=67108864 b=1024: ok 1452.53 us cv 0.000
+[401/1488 eta 28 min] fp64_rational n=262144 b=1024: ok 64.14 us cv 0.007
+[402/1488 eta 28 min] hb_mandelbrot n=2688 b=64: ok 511.22 us cv 0.003
+[403/1488 eta 28 min] hb_heat2d n=3264 b=256: ok 194.40 us cv 0.002
+[404/1488 eta 28 min] cs_fdtd3d n=64 b=128: ok 43.30 us cv 0.015
+[405/1488 eta 28 min] cs_reduce1 n=16777216 b=512: ok 625.66 us cv 0.001
+[406/1488 eta 28 min] vec_div_1pt n=65536 b=256: ok 2.55 us cv 0.002
+[407/1488 eta 28 min] hist_atomic n=12648448 b=128: ok 4886.80 us cv 0.008
+[408/1488 eta 28 min] vec_fdividef n=16777216 b=256: ok 368.96 us cv 0.001
+[409/1488 eta 28 min] cs_fdtd3d n=32 b=128: ok 22.99 us cv 0.024
+[410/1488 eta 28 min] hb_entropy n=1344 b=256: ok 191.18 us cv 0.003
+[411/1488 eta 28 min] hb_softmax n=384 b=64: ok 293.68 us cv 0.011
+[412/1488 eta 28 min] cs_black_scholes n=67108864 b=128: ok 2426.56 us cv 0.001
+[413/1488 eta 28 min] hb_laplace3d n=320 b=1024: ok 1174.45 us cv 0.006
+[414/1488 eta 28 min] hb_pnpoly n=589824 b=1024: ok 792.54 us cv 0.001
+[415/1488 eta 28 min] sieve_shared n=268435456 b=512: ok 1259.74 us cv 0.001
+[416/1488 eta 28 min] trig_accurate n=131072 b=512: ok 10.24 us cv 0.014
+[417/1488 eta 28 min] sgemm_tiled n=1088 b=64: ok 2861.18 us cv 0.015
+[418/1488 eta 28 min] sieve_shared n=4194304 b=64: ok 660.74 us cv 0.001
+[419/1488 eta 28 min] hb_silu n=33554432 b=512: ok 493.95 us cv 0.001
+[420/1488 eta 27 min] hb_haversine n=24576 b=512: ok 48.98 us cv 0.008
+[421/1488 eta 28 min] cs_recursive_gaussian n=16384 b=128: ok 33719.97 us cv 0.000
+[422/1488 eta 28 min] cs_reduce2 n=262144 b=64: ok 10.90 us cv 0.047
+[423/1488 eta 28 min] transpose_naive n=512 b=64: ok 5.37 us cv 0.001
+[424/1488 eta 28 min] hb_silu n=393216 b=1024: ok 10.24 us cv 0.034
+[425/1488 eta 28 min] jacobi_warp n=4096 b=256: ok 128.62 us cv 0.005
+[426/1488 eta 28 min] hb_stencil1d n=33554432 b=256: ok 663.55 us cv 0.001
+[427/1488 eta 28 min] hist_atomic n=67108864 b=256: ok 25444.35 us cv 0.004
+[428/1488 eta 29 min] write_chars n=1073741824 b=512: ok 17051.17 us cv 0.005
+[429/1488 eta 29 min] cs_fdtd3d n=512 b=128: ok 5660.96 us cv 0.018
+[430/1488 eta 29 min] vec_div_1pt n=262144 b=128: ok 10.54 us cv 0.040
+[431/1488 eta 29 min] transpose_tiled n=512 b=512: ok 4.23 us cv 0.001
+[432/1488 eta 29 min] hb_laplace3d n=128 b=64: ok 131.07 us cv 0.004
+[433/1488 eta 29 min] cs_conv_rows n=8192 b=256: ok 1873.92 us cv 0.001
+[434/1488 eta 29 min] hb_hausdorff n=1212416 b=1024: ok 907.26 us cv 0.001
+[435/1488 eta 29 min] hb_mandelbrot n=4672 b=512: ok 1868.99 us cv 0.001
+[436/1488 eta 28 min] hb_laplace3d n=208 b=64: ok 324.83 us cv 0.013
+[437/1488 eta 28 min] count_chars n=4194304 b=128: ok 6.90 us cv 0.001
+[438/1488 eta 28 min] cs_recursive_gaussian n=512 b=256: ok 791.09 us cv 0.002
+[439/1488 eta 28 min] cs_nbody n=4096 b=512: ok 403.57 us cv 0.001
+[440/1488 eta 28 min] vec_div n=262144 b=64: ok 10.88 us cv 0.050
+[441/1488 eta 28 min] write_chars n=4194304 b=1024: ok 91.98 us cv 0.005
+[442/1488 eta 28 min] hb_scan_bcao n=3538944 b=1024: ok 174.30 us cv 0.002
+[443/1488 eta 28 min] hb_softmax_warp n=3456 b=64: ok 88.62 us cv 0.008
+[444/1488 eta 28 min] hb_haversine n=221184 b=256: ok 285.78 us cv 0.002
+[445/1488 eta 28 min] sieve_global n=268435456 b=512: ok 5205.84 us cv 0.018
+[446/1488 eta 28 min] cs_reduce3 n=4194304 b=64: ok 49.15 us cv 0.007
+[447/1488 eta 28 min] hb_hausdorff n=3211264 b=128: ok 2325.52 us cv 0.012
+[448/1488 eta 28 min] hb_entropy n=768 b=512: ok 65.39 us cv 0.007
+[449/1488 eta 28 min] hb_spmv_csr n=497664 b=512: ok 1330.64 us cv 0.003
+[450/1488 eta 28 min] trig_accurate n=8388608 b=512: ok 357.20 us cv 0.002
+[451/1488 eta 28 min] hb_layernorm n=1152 b=256: ok 27.15 us cv 0.025
+[452/1488 eta 28 min] hb_silu n=3538944 b=128: ok 55.55 us cv 0.007
+[453/1488 eta 28 min] hb_lombscargle n=458752 b=512: ok 2425.20 us cv 0.004
+[454/1488 eta 28 min] hb_scan_bcao n=3538944 b=256: ok 121.33 us cv 0.005
+[455/1488 eta 27 min] hb_jenkins_hash n=8192 b=512: ok 6.00 us cv 0.001
+[456/1488 eta 27 min] hb_laplace3d n=128 b=128: ok 134.37 us cv 0.005
+[457/1488 eta 27 min] jacobi_thread n=512 b=256: ok 115.49 us cv 0.006
+[458/1488 eta 27 min] vec_div n=1048576 b=512: ok 31.15 us cv 0.016
+[459/1488 eta 27 min] jacobi_thread n=4096 b=1024: ok 4365.50 us cv 0.021
+[460/1488 eta 27 min] hb_conv1d n=3538944 b=1024: ok 114.61 us cv 0.004
+[461/1488 eta 27 min] hb_scan_bcao n=10616832 b=128: ok 348.16 us cv 0.001
+[462/1488 eta 27 min] hb_hausdorff n=8388608 b=256: ok 5844.98 us cv 0.017
+[463/1488 eta 27 min] vec_fdividef n=1048576 b=512: ok 31.09 us cv 0.016
+[464/1488 eta 27 min] trig_fast n=8388608 b=64: ok 140.85 us cv 0.004
+[465/1488 eta 27 min] cs_reduce6 n=4194304 b=128: ok 41.04 us cv 0.008
+[466/1488 eta 27 min] sieve_global n=4194304 b=512: ok 266.24 us cv 0.008
+[467/1488 eta 27 min] hb_jenkins_hash n=1990656 b=64: ok 300.19 us cv 0.006
+[468/1488 eta 27 min] vec_mul n=67108864 b=128: ok 1493.17 us cv 0.001
+[469/1488 eta 27 min] hb_lombscargle n=8388608 b=64: ok 40501.31 us cv 0.000
+[470/1488 eta 27 min] cs_reduce2 n=16777216 b=256: ok 435.81 us cv 0.001
+[471/1488 eta 27 min] hb_jenkins_hash n=1990656 b=128: ok 300.96 us cv 0.007
+[472/1488 eta 27 min] sgemm_tiled n=416 b=1024: ok 119.39 us cv 0.006
+[473/1488 eta 27 min] hb_spmv_csr n=2048 b=64: ok 12.22 us cv 0.029
+[474/1488 eta 27 min] hb_stencil1d n=1179648 b=128: ok 28.83 us cv 0.014
+[475/1488 eta 27 min] hb_hausdorff n=458752 b=512: ok 354.13 us cv 0.010
+[476/1488 eta 27 min] hb_haversine n=221184 b=64: ok 284.67 us cv 0.003
+[477/1488 eta 27 min] hb_haversine n=663552 b=64: ok 839.33 us cv 0.002
+[478/1488 eta 27 min] hb_silu n=33554432 b=1024: ok 494.08 us cv 0.001
+[479/1488 eta 27 min] hb_jenkins_hash n=8192 b=64: ok 4.88 us cv 0.001
+[480/1488 eta 27 min] write_chars n=67108864 b=64: ok 1176.64 us cv 0.003
+[481/1488 eta 27 min] hb_entropy n=7040 b=64: ok 7079.94 us cv 0.013
+[482/1488 eta 27 min] cs_recursive_gaussian n=2048 b=64: ok 3554.88 us cv 0.014
+[483/1488 eta 27 min] hist_privatized n=2424832 b=256: ok 24.42 us cv 0.015
+[484/1488 eta 26 min] hb_softmax_warp n=10368 b=64: ok 241.94 us cv 0.004
+[485/1488 eta 26 min] sieve_global n=268435456 b=256: ok 5297.31 us cv 0.014
+[486/1488 eta 26 min] sgemm_naive n=416 b=128: ok 174.42 us cv 0.005
+[487/1488 eta 26 min] jacobi_warp n=1024 b=1024: ok 15.87 us cv 0.033
+[488/1488 eta 26 min] hist_privatized n=67108864 b=1024: ok 446.00 us cv 0.004
+[489/1488 eta 26 min] transpose_naive n=2048 b=128: ok 89.86 us cv 0.006
+[490/1488 eta 26 min] hb_silu n=10616832 b=512: ok 159.18 us cv 0.003
+[491/1488 eta 26 min] hb_silu n=10616832 b=1024: ok 159.36 us cv 0.003
+[492/1488 eta 26 min] hist_privatized n=12648448 b=1024: ok 90.11 us cv 0.007
+[493/1488 eta 26 min] cs_reduce2 n=4194304 b=64: ok 102.69 us cv 0.004
+[494/1488 eta 26 min] fp64_rational n=16777216 b=1024: ok 3606.06 us cv 0.014
+[495/1488 eta 26 min] vec_div_1pt n=4194304 b=512: ok 94.93 us cv 0.006
+[496/1488 eta 26 min] cs_nbody n=32768 b=512: ok 3254.34 us cv 0.033
+[497/1488 eta 26 min] count_chars n=1073741824 b=64: ok 948.58 us cv 0.000
+[498/1488 eta 26 min] jacobi_warp n=16384 b=512: ok 1857.47 us cv 0.001
+[499/1488 eta 26 min] hb_bsearch n=884736 b=128: ok 537.36 us cv 0.002
+[500/1488 eta 26 min] vec_div n=16777216 b=256: ok 368.78 us cv 0.001
+[501/1488 eta 26 min] jacobi_warp n=2048 b=128: ok 41.90 us cv 0.015
+[502/1488 eta 26 min] hb_lombscargle n=458752 b=1024: ok 2398.43 us cv 0.011
+[503/1488 eta 26 min] hb_softmax n=384 b=1024: ok 1066.99 us cv 0.002
+[504/1488 eta 26 min] hb_mandelbrot n=2688 b=256: ok 517.81 us cv 0.001
+[505/1488 eta 26 min] hb_lombscargle n=172032 b=128: ok 947.09 us cv 0.001
+[506/1488 eta 26 min] hb_laplace3d n=320 b=512: ok 1025.26 us cv 0.007
+[507/1488 eta 26 min] vec_mul n=262144 b=128: unstable 11.52 us cv 0.053
+[508/1488 eta 26 min] transpose_naive n=8192 b=512: ok 3588.13 us cv 0.017
+[509/1488 eta 26 min] cs_fwt_radix4 n=131072 b=256: ok 2.55 us cv 0.002
+[510/1488 eta 26 min] cs_scan_shared n=2097152 b=512: ok 34.86 us cv 0.011
+[511/1488 eta 26 min] cs_fwt_radix4 n=8388608 b=128: ok 126.61 us cv 0.004
+[512/1488 eta 26 min] cs_reduce0 n=4194304 b=256: ok 169.98 us cv 0.001
+[513/1488 eta 26 min] cs_reduce1 n=1048576 b=1024: ok 56.61 us cv 0.011
+[514/1488 eta 25 min] cs_conv_cols n=2048 b=512: ok 137.07 us cv 0.006
+[515/1488 eta 25 min] hb_jenkins_hash n=1990656 b=1024: ok 330.90 us cv 0.006
+[516/1488 eta 26 min] sieve_global n=1073741824 b=256: ok 20965.84 us cv 0.004
+[517/1488 eta 26 min] cs_recursive_gaussian n=8192 b=1024: ok 19708.83 us cv 0.001
+[518/1488 eta 26 min] cs_reduce6 n=4194304 b=64: ok 41.38 us cv 0.014
+[519/1488 eta 26 min] vec_mul n=1048576 b=128: ok 28.54 us cv 0.015
+[520/1488 eta 25 min] hb_haversine n=663552 b=128: ok 841.90 us cv 0.001
+[521/1488 eta 25 min] cs_recursive_gaussian n=2048 b=128: ok 3642.30 us cv 0.026
+[522/1488 eta 25 min] cs_reduce1 n=4194304 b=64: ok 123.07 us cv 0.003
+[523/1488 eta 25 min] hb_haversine n=1990656 b=1024: ok 2529.02 us cv 0.001
+[524/1488 eta 25 min] jacobi_thread n=1024 b=128: ok 124.93 us cv 0.008
+[525/1488 eta 25 min] vec_fdividef n=4194304 b=128: ok 96.29 us cv 0.003
+[526/1488 eta 25 min] hb_layernorm n=128 b=64: ok 15.57 us cv 0.034
+[527/1488 eta 25 min] cs_fwt_radix4 n=2097152 b=64: ok 34.61 us cv 0.010
+[528/1488 eta 25 min] fp64_rational n=65536 b=256: ok 20.22 us cv 0.021
+[529/1488 eta 25 min] cs_fdtd3d n=512 b=512: ok 4780.96 us cv 0.023
+[530/1488 eta 25 min] vec_mul n=67108864 b=64: ok 1581.42 us cv 0.003
+[531/1488 eta 25 min] jacobi_warp n=1024 b=128: ok 15.20 us cv 0.040
+[532/1488 eta 25 min] cs_reduce0 n=1048576 b=512: ok 57.34 us cv 0.002
+[533/1488 eta 25 min] transpose_naive n=4096 b=256: ok 340.02 us cv 0.002
+[534/1488 eta 25 min] write_chars n=4194304 b=512: ok 91.50 us cv 0.007
+[535/1488 eta 25 min] cs_black_scholes n=262144 b=256: ok 14.40 us cv 0.020
+[536/1488 eta 25 min] hb_stencil1d n=3538944 b=1024: ok 91.39 us cv 0.006
+[537/1488 eta 25 min] trig_fast n=33554432 b=1024: ok 774.96 us cv 0.001
+[538/1488 eta 25 min] vec_div n=67108864 b=64: ok 1583.39 us cv 0.003
+[539/1488 eta 25 min] fp64_rational n=262144 b=512: ok 61.09 us cv 0.008
+[540/1488 eta 25 min] sgemm_naive n=3072 b=128: ok 70645.58 us cv 0.003
+[541/1488 eta 25 min] count_chars n=67108864 b=256: ok 65.07 us cv 0.008
+[542/1488 eta 25 min] hb_jenkins_hash n=221184 b=256: ok 47.10 us cv 0.013
+[543/1488 eta 25 min] sieve_shared n=268435456 b=256: ok 1484.80 us cv 0.002
+[544/1488 eta 25 min] hb_silu n=3538944 b=256: ok 55.38 us cv 0.008
+[545/1488 eta 25 min] trig_accurate n=131072 b=128: ok 7.40 us cv 0.001
+[546/1488 eta 25 min] vec_div_1pt n=16777216 b=512: ok 365.07 us cv 0.001
+[547/1488 eta 25 min] hb_pnpoly n=589824 b=512: ok 774.10 us cv 0.001
+[548/1488 eta 25 min] hist_privatized n=29360128 b=128: ok 202.54 us cv 0.004
+[549/1488 eta 25 min] cs_reduce0 n=67108864 b=128: ok 2222.18 us cv 0.000
+[550/1488 eta 25 min] hist_atomic n=67108864 b=64: ok 25452.45 us cv 0.000
+[551/1488 eta 24 min] hb_stencil1d n=10616832 b=128: ok 217.49 us cv 0.002
+[552/1488 eta 24 min] vec_div n=1048576 b=128: ok 28.64 us cv 0.013
+[553/1488 eta 24 min] hb_mandelbrot n=8192 b=64: ok 4437.09 us cv 0.019
+[554/1488 eta 25 min] cs_scalar_prod n=32768 b=256: ok 1853.46 us cv 0.001
+[555/1488 eta 25 min] cs_reduce6 n=67108864 b=512: ok 480.80 us cv 0.004
+[556/1488 eta 25 min] hb_haversine n=73728 b=256: ok 111.87 us cv 0.005
+[557/1488 eta 24 min] hb_laplace3d n=80 b=64: ok 71.78 us cv 0.006
+[558/1488 eta 24 min] hb_lombscargle n=1212416 b=512: ok 5843.39 us cv 0.025
+[559/1488 eta 24 min] transpose_tiled n=8192 b=256: ok 1491.14 us cv 0.002
+[560/1488 eta 24 min] hb_softmax n=3456 b=64: ok 363.31 us cv 0.021
+[561/1488 eta 24 min] vec_div n=262144 b=128: ok 11.70 us cv 0.045
+[562/1488 eta 25 min] cs_black_scholes n=67108864 b=512: ok 2426.88 us cv 0.001
+[563/1488 eta 25 min] transpose_naive n=4096 b=1024: ok 868.54 us cv 0.001
+[564/1488 eta 24 min] hist_privatized n=2424832 b=1024: ok 21.71 us cv 0.025
+[565/1488 eta 24 min] cs_reduce3 n=1048576 b=1024: ok 26.19 us cv 0.019
+[566/1488 eta 24 min] trig_accurate n=524288 b=1024: ok 30.72 us cv 0.011
+[567/1488 eta 24 min] fp64_rational n=67108864 b=128: ok 13367.94 us cv 0.000
+[568/1488 eta 24 min] hb_spmv_csr n=55296 b=128: ok 123.39 us cv 0.009
+[569/1488 eta 24 min] sieve_global n=4194304 b=64: ok 669.15 us cv 0.001
+[570/1488 eta 24 min] vec_div n=65536 b=256: ok 6.25 us cv 0.001
+[571/1488 eta 24 min] cs_scan_shared n=524288 b=512: ok 12.16 us cv 0.030
+[572/1488 eta 24 min] cs_reduce2 n=67108864 b=128: ok 1540.05 us cv 0.000
+[573/1488 eta 24 min] hb_entropy n=2304 b=512: ok 532.48 us cv 0.001
+[574/1488 eta 24 min] sieve_shared n=1073741824 b=256: ok 5665.58 us cv 0.016
+[575/1488 eta 24 min] sgemm_naive n=1088 b=512: ok 2141.50 us cv 0.001
+[576/1488 eta 24 min] cs_fdtd3d n=64 b=256: ok 52.96 us cv 0.010
+[577/1488 eta 24 min] hb_scan_bcao n=393216 b=256: ok 17.97 us cv 0.027
+[578/1488 eta 24 min] vec_div n=4194304 b=512: ok 95.68 us cv 0.005
+[579/1488 eta 24 min] hb_heat2d n=1024 b=512: ok 27.10 us cv 0.018
+[580/1488 eta 24 min] trig_accurate n=8388608 b=256: ok 319.66 us cv 0.001
+[581/1488 eta 24 min] sieve_global n=16777216 b=1024: ok 337.92 us cv 0.009
+[582/1488 eta 24 min] fp64_rational n=4194304 b=256: ok 867.23 us cv 0.001
+[583/1488 eta 24 min] hb_haversine n=5971968 b=128: ok 7277.62 us cv 0.014
+[584/1488 eta 24 min] cs_black_scholes n=4194304 b=128: ok 156.58 us cv 0.003
+[585/1488 eta 24 min] hb_entropy n=1344 b=64: ok 243.71 us cv 0.002
+[586/1488 eta 24 min] cs_nbody n=8192 b=256: ok 428.88 us cv 0.002
+[587/1488 eta 24 min] count_chars n=4194304 b=256: ok 7.04 us cv 0.001
+[588/1488 eta 24 min] trig_accurate n=524288 b=512: ok 28.06 us cv 0.018
+[589/1488 eta 23 min] hb_bsearch n=32768 b=128: ok 20.48 us cv 0.013
+[590/1488 eta 23 min] trig_accurate n=33554432 b=64: ok 1246.96 us cv 0.000
+[591/1488 eta 24 min] jacobi_thread n=16384 b=64: ok 6557.70 us cv 0.001
+[592/1488 eta 24 min] hb_spmv_csr n=18432 b=1024: ok 90.06 us cv 0.008
+[593/1488 eta 23 min] fp64_rational n=4194304 b=512: ok 871.25 us cv 0.001
+[594/1488 eta 23 min] vec_div n=67108864 b=512: ok 1460.38 us cv 0.000
+[595/1488 eta 23 min] sgemm_tiled n=672 b=64: ok 687.57 us cv 0.001
+[596/1488 eta 23 min] cs_scan_shared n=134217728 b=256: ok 1967.14 us cv 0.001
+[597/1488 eta 23 min] cs_fwt_radix4 n=8388608 b=64: ok 126.75 us cv 0.004
+[598/1488 eta 23 min] cs_conv_rows n=4096 b=512: ok 484.40 us cv 0.002
+[599/1488 eta 23 min] hb_silu n=1179648 b=128: ok 21.20 us cv 0.027
+[600/1488 eta 23 min] cs_conv_rows n=1024 b=1024: ok 45.90 us cv 0.015
+[601/1488 eta 23 min] cs_reduce6 n=67108864 b=128: ok 475.14 us cv 0.002
+[602/1488 eta 23 min] hb_stencil1d n=33554432 b=1024: ok 820.91 us cv 0.001
+[603/1488 eta 23 min] cs_nbody n=131072 b=256: ok 47476.73 us cv 0.006
+[604/1488 eta 23 min] vec_mul n=67108864 b=512: ok 1458.18 us cv 0.000
+[605/1488 eta 23 min] cs_fwt_radix4 n=131072 b=1024: ok 2.80 us cv 0.001
+[606/1488 eta 23 min] jacobi_thread n=512 b=64: ok 34.58 us cv 0.016
+[607/1488 eta 23 min] cs_recursive_gaussian n=512 b=64: ok 743.28 us cv 0.001
+[608/1488 eta 23 min] hb_heat2d n=3264 b=128: ok 186.37 us cv 0.003
+[609/1488 eta 23 min] hb_softmax n=10368 b=64: ok 840.40 us cv 0.004
+[610/1488 eta 23 min] vec_fdividef n=67108864 b=128: ok 1490.94 us cv 0.001
+[611/1488 eta 23 min] cs_conv_cols n=1024 b=1024: ok 45.17 us cv 0.013
+[612/1488 eta 23 min] fp64_rational n=1048576 b=128: ok 220.22 us cv 0.003
+[613/1488 eta 23 min] hb_heat2d n=1824 b=64: ok 63.39 us cv 0.007
+[614/1488 eta 23 min] hb_stencil1d n=3538944 b=64: ok 79.14 us cv 0.007
+[615/1488 eta 23 min] hb_haversine n=221184 b=512: ok 305.06 us cv 0.001
+[616/1488 eta 23 min] cs_reduce0 n=262144 b=1024: ok 23.38 us cv 0.024
+[617/1488 eta 23 min] sieve_shared n=67108864 b=256: ok 386.51 us cv 0.002
+[618/1488 eta 23 min] trig_accurate n=131072 b=1024: ok 10.66 us cv 0.042
+[619/1488 eta 23 min] cs_reduce0 n=67108864 b=1024: ok 4342.48 us cv 0.015
+[620/1488 eta 23 min] hb_laplace3d n=208 b=1024: ok 350.34 us cv 0.010
+[621/1488 eta 23 min] vec_mul n=4194304 b=128: ok 96.37 us cv 0.004
+[622/1488 eta 23 min] sgemm_tiled n=672 b=1024: ok 426.21 us cv 0.003
+[623/1488 eta 22 min] transpose_naive n=256 b=128: ok 3.23 us cv 0.002
+[624/1488 eta 22 min] cs_conv_cols n=8192 b=1024: ok 2131.44 us cv 0.005
+[625/1488 eta 22 min] cs_reduce1 n=67108864 b=256: ok 2168.83 us cv 0.009
+[626/1488 eta 22 min] hb_haversine n=1990656 b=512: ok 2506.75 us cv 0.010
+[627/1488 eta 22 min] sgemm_tiled n=3072 b=1024: ok 36920.78 us cv 0.000
+[628/1488 eta 22 min] hb_scan_bcao n=33554432 b=1024: ok 1457.26 us cv 0.001
+[629/1488 eta 22 min] hb_laplace3d n=512 b=512: ok 3394.34 us cv 0.013
+[630/1488 eta 22 min] hb_hausdorff n=8388608 b=512: ok 5845.23 us cv 0.016
+[631/1488 eta 22 min] hb_heat2d n=5792 b=128: ok 567.30 us cv 0.001
+[632/1488 eta 22 min] cs_reduce1 n=16777216 b=128: ok 497.10 us cv 0.001
+[633/1488 eta 22 min] fp64_rational n=67108864 b=512: ok 13344.77 us cv 0.008
+[634/1488 eta 22 min] cs_scalar_prod n=512 b=256: ok 42.80 us cv 0.010
+[635/1488 eta 22 min] vec_div_1pt n=16777216 b=128: ok 365.09 us cv 0.001
+[636/1488 eta 22 min] vec_div_1pt n=4194304 b=64: ok 95.02 us cv 0.006
+[637/1488 eta 22 min] fp64_rational n=1048576 b=256: ok 220.64 us cv 0.002
+[638/1488 eta 22 min] hb_mandelbrot n=8192 b=128: ok 4351.97 us cv 0.019
+[639/1488 eta 22 min] cs_reduce3 n=67108864 b=64: ok 679.15 us cv 0.001
+[640/1488 eta 22 min] cs_reduce3 n=1048576 b=512: ok 20.03 us cv 0.025
+[641/1488 eta 22 min] hb_spmv_csr n=18432 b=64: ok 42.64 us cv 0.015
+[642/1488 eta 22 min] cs_scalar_prod n=32 b=256: ok 5.33 us cv 0.001
+[643/1488 eta 22 min] hb_heat2d n=1824 b=128: ok 62.14 us cv 0.010
+[644/1488 eta 22 min] jacobi_thread n=4096 b=256: ok 938.67 us cv 0.004
+[645/1488 eta 22 min] jacobi_warp n=512 b=1024: ok 4.81 us cv 0.001
+[646/1488 eta 22 min] vec_mul n=4194304 b=64: ok 96.62 us cv 0.004
+[647/1488 eta 22 min] hb_hausdorff n=8388608 b=1024: ok 5882.14 us cv 0.015
+[648/1488 eta 22 min] hb_hausdorff n=3211264 b=1024: ok 2351.57 us cv 0.002
+[649/1488 eta 22 min] hb_pnpoly n=65536 b=256: ok 109.98 us cv 0.005
+[650/1488 eta 22 min] count_chars n=1048576 b=256: ok 4.33 us cv 0.001
+[651/1488 eta 22 min] cs_reduce3 n=268435456 b=128: ok 2615.84 us cv 0.006
+[652/1488 eta 22 min] hb_silu n=10616832 b=64: ok 159.42 us cv 0.004
+[653/1488 eta 22 min] hb_heat2d n=1024 b=64: ok 23.73 us cv 0.024
+[654/1488 eta 22 min] hb_heat2d n=1824 b=512: ok 73.98 us cv 0.006
+[655/1488 eta 22 min] count_chars n=16777216 b=256: ok 20.58 us cv 0.015
+[656/1488 eta 22 min] sgemm_naive n=256 b=128: ok 45.79 us cv 0.014
+[657/1488 eta 22 min] hist_privatized n=1048576 b=64: ok 32.10 us cv 0.018
+[658/1488 eta 22 min] hb_entropy n=4032 b=128: ok 1657.15 us cv 0.000
+[659/1488 eta 22 min] cs_fwt_radix4 n=524288 b=64: ok 11.57 us cv 0.050
+[660/1488 eta 22 min] cs_reduce2 n=67108864 b=64: ok 1555.26 us cv 0.000
+[661/1488 eta 22 min] hb_entropy n=7040 b=128: ok 5371.90 us cv 0.015
+[662/1488 eta 22 min] hb_laplace3d n=48 b=256: ok 49.15 us cv 0.010
+[663/1488 eta 22 min] cs_conv_rows n=16384 b=512: ok 7233.54 us cv 0.013
+[664/1488 eta 22 min] vec_div_1pt n=1048576 b=64: ok 28.34 us cv 0.019
+[665/1488 eta 22 min] vec_div n=4194304 b=128: ok 96.46 us cv 0.004
+[666/1488 eta 22 min] fp64_rational n=262144 b=256: ok 60.40 us cv 0.010
+[667/1488 eta 22 min] cs_scan_shared n=134217728 b=64: ok 1964.72 us cv 0.000
+[668/1488 eta 22 min] sieve_global n=1073741824 b=512: ok 20848.85 us cv 0.005
+[669/1488 eta 22 min] vec_div n=4194304 b=256: ok 95.97 us cv 0.005
+[670/1488 eta 22 min] sgemm_tiled n=672 b=256: ok 446.00 us cv 0.002
+[671/1488 eta 22 min] hb_layernorm n=128 b=512: ok 17.50 us cv 0.034
+[672/1488 eta 22 min] cs_black_scholes n=1048576 b=256: ok 43.14 us cv 0.008
+[673/1488 eta 21 min] hb_jenkins_hash n=24576 b=128: ok 11.71 us cv 0.046
+[674/1488 eta 21 min] hb_heat2d n=320 b=1024: ok 4.72 us cv 0.001
+[675/1488 eta 21 min] transpose_naive n=2048 b=512: ok 212.30 us cv 0.003
+[676/1488 eta 21 min] hb_bsearch n=7962624 b=512: ok 28174.16 us cv 0.002
+[677/1488 eta 21 min] hb_softmax_warp n=31104 b=512: ok 622.88 us cv 0.004
+[678/1488 eta 21 min] hist_privatized n=67108864 b=512: ok 450.14 us cv 0.003
+[679/1488 eta 21 min] cs_conv_cols n=4096 b=1024: ok 536.06 us cv 0.004
+[680/1488 eta 21 min] trig_fast n=524288 b=128: ok 13.10 us cv 0.045
+[681/1488 eta 21 min] hb_lombscargle n=8388608 b=256: ok 40299.42 us cv 0.000
+[682/1488 eta 21 min] hist_atomic n=67108864 b=128: ok 25448.06 us cv 0.003
+[683/1488 eta 21 min] hb_spmv_csr n=497664 b=1024: ok 2262.77 us cv 0.006
+[684/1488 eta 21 min] cs_reduce3 n=262144 b=1024: ok 10.54 us cv 0.040
+[685/1488 eta 21 min] hb_silu n=33554432 b=256: ok 494.05 us cv 0.001
+[686/1488 eta 21 min] hb_stencil1d n=1179648 b=64: ok 29.58 us cv 0.020
+[687/1488 eta 21 min] fp64_rational n=65536 b=64: ok 18.78 us cv 0.024
+[688/1488 eta 21 min] hist_privatized n=2424832 b=512: ok 22.29 us cv 0.019
+[689/1488 eta 21 min] hb_softmax_warp n=128 b=64: ok 11.73 us cv 0.043
+[690/1488 eta 21 min] hb_softmax_warp n=31104 b=128: ok 623.26 us cv 0.004
+[691/1488 eta 21 min] hb_layernorm n=128 b=1024: ok 20.35 us cv 0.025
+[692/1488 eta 21 min] sgemm_tiled n=1088 b=1024: ok 1734.93 us cv 0.011
+[693/1488 eta 21 min] cs_fwt_radix4 n=2097152 b=256: ok 34.72 us cv 0.011
+[694/1488 eta 21 min] hist_atomic n=12648448 b=256: ok 4800.50 us cv 0.010
+[695/1488 eta 21 min] vec_div n=4194304 b=64: ok 96.74 us cv 0.006
+[696/1488 eta 21 min] hb_softmax_warp n=1152 b=64: ok 31.63 us cv 0.020
+[697/1488 eta 21 min] cs_black_scholes n=16777216 b=1024: ok 610.58 us cv 0.001
+[698/1488 eta 21 min] sieve_shared n=67108864 b=128: ok 523.18 us cv 0.001
+[699/1488 eta 21 min] sieve_global n=67108864 b=128: ok 1444.46 us cv 0.008
+[700/1488 eta 21 min] hb_lombscargle n=1212416 b=64: ok 5920.03 us cv 0.018
+[701/1488 eta 21 min] vec_div_1pt n=67108864 b=1024: ok 1443.90 us cv 0.000
+[702/1488 eta 21 min] hb_pnpoly n=65536 b=64: ok 112.91 us cv 0.004
+[703/1488 eta 21 min] count_chars n=1073741824 b=256: ok 966.66 us cv 0.000
+[704/1488 eta 21 min] fp64_rational n=1048576 b=64: ok 220.16 us cv 0.003
+[705/1488 eta 21 min] hb_haversine n=24576 b=256: ok 49.15 us cv 0.007
+[706/1488 eta 21 min] hb_entropy n=448 b=64: ok 31.25 us cv 0.016
+[707/1488 eta 21 min] cs_scalar_prod n=32 b=1024: ok 5.14 us cv 0.001
+[708/1488 eta 20 min] vec_mul n=1048576 b=64: ok 28.70 us cv 0.009
+[709/1488 eta 20 min] hb_layernorm n=128 b=128: ok 15.68 us cv 0.034
+[710/1488 eta 20 min] hb_softmax n=10368 b=128: ok 1000.78 us cv 0.003
+[711/1488 eta 20 min] cs_nbody n=131072 b=1024: ok 49948.98 us cv 0.004
+[712/1488 eta 20 min] cs_reduce1 n=262144 b=256: ok 13.41 us cv 0.044
+[713/1488 eta 20 min] hb_layernorm n=31104 b=256: ok 493.31 us cv 0.006
+[714/1488 eta 20 min] hb_softmax n=3456 b=256: ok 740.00 us cv 0.003
+[715/1488 eta 20 min] cs_reduce1 n=262144 b=1024: ok 18.02 us cv 0.029
+[716/1488 eta 20 min] cs_nbody n=16384 b=1024: ok 3270.54 us cv 0.032
+[717/1488 eta 20 min] hb_lombscargle n=1212416 b=256: ok 5937.23 us cv 0.016
+[718/1488 eta 20 min] fp64_rational n=65536 b=512: ok 20.22 us cv 0.026
+[719/1488 eta 20 min] hist_atomic n=29360128 b=1024: ok 11134.24 us cv 0.008
+[720/1488 eta 20 min] cs_black_scholes n=262144 b=512: ok 14.67 us cv 0.031
+[721/1488 eta 20 min] count_chars n=67108864 b=64: ok 64.02 us cv 0.008
+[722/1488 eta 20 min] cs_reduce0 n=67108864 b=256: ok 2607.78 us cv 0.013
+[723/1488 eta 20 min] hb_softmax n=128 b=1024: ok 370.67 us cv 0.004
+[724/1488 eta 20 min] hb_conv1d n=393216 b=64: ok 14.56 us cv 0.026
+[725/1488 eta 20 min] sgemm_naive n=3072 b=512: ok 49865.52 us cv 0.000
+[726/1488 eta 20 min] sieve_global n=4194304 b=256: ok 296.96 us cv 0.003
+[727/1488 eta 20 min] hb_scan_bcao n=10616832 b=64: ok 369.62 us cv 0.002
+[728/1488 eta 20 min] sieve_global n=4194304 b=1024: ok 280.34 us cv 0.012
+[729/1488 eta 20 min] hb_softmax n=384 b=256: ok 669.70 us cv 0.005
+[730/1488 eta 20 min] jacobi_warp n=2048 b=512: ok 41.98 us cv 0.013
+[731/1488 eta 20 min] hb_scan_bcao n=131072 b=128: ok 6.82 us cv 0.001
+[732/1488 eta 20 min] hb_haversine n=221184 b=1024: ok 348.10 us cv 0.001
+[733/1488 eta 20 min] hb_mandelbrot n=4672 b=128: ok 1497.06 us cv 0.000
+[734/1488 eta 20 min] sgemm_naive n=1088 b=64: ok 4460.56 us cv 0.018
+[735/1488 eta 20 min] hb_laplace3d n=128 b=1024: ok 198.75 us cv 0.002
+[736/1488 eta 20 min] sieve_global n=67108864 b=512: ok 1410.91 us cv 0.004
+[737/1488 eta 19 min] hb_spmv_csr n=55296 b=512: ok 147.20 us cv 0.007
+[738/1488 eta 19 min] hb_lombscargle n=65536 b=256: ok 420.56 us cv 0.002
+[739/1488 eta 19 min] cs_conv_cols n=512 b=1024: ok 16.03 us cv 0.027
+[740/1488 eta 19 min] hb_pnpoly n=589824 b=64: ok 768.72 us cv 0.001
+[741/1488 eta 19 min] cs_reduce2 n=16777216 b=1024: ok 675.84 us cv 0.001
+[742/1488 eta 19 min] trig_fast n=2097152 b=128: ok 38.48 us cv 0.013
+[743/1488 eta 19 min] sgemm_naive n=672 b=64: ok 1093.28 us cv 0.002
+[744/1488 eta 19 min] cs_scan_shared n=2097152 b=128: ok 34.75 us cv 0.008
+[745/1488 eta 19 min] hb_scan_bcao n=3538944 b=64: ok 126.38 us cv 0.005
+[746/1488 eta 19 min] trig_fast n=131072 b=1024: ok 4.48 us cv 0.001
+[747/1488 eta 19 min] sieve_shared n=4194304 b=1024: ok 179.06 us cv 0.003
+[748/1488 eta 19 min] trig_fast n=134217728 b=512: ok 2484.13 us cv 0.011
+[749/1488 eta 19 min] sieve_shared n=4194304 b=128: ok 376.11 us cv 0.002
+[750/1488 eta 19 min] cs_conv_rows n=2048 b=64: ok 127.26 us cv 0.005
+[751/1488 eta 19 min] hb_bsearch n=2654208 b=1024: ok 3605.57 us cv 0.013
+[752/1488 eta 19 min] hb_bsearch n=98304 b=128: ok 57.34 us cv 0.012
+[753/1488 eta 19 min] hist_privatized n=67108864 b=256: ok 459.50 us cv 0.003
+[754/1488 eta 19 min] cs_reduce6 n=262144 b=512: ok 3.54 us cv 0.002
+[755/1488 eta 19 min] hb_spmv_csr n=55296 b=64: ok 122.38 us cv 0.011
+[756/1488 eta 19 min] write_chars n=67108864 b=1024: ok 1150.90 us cv 0.003
+[757/1488 eta 19 min] cs_scalar_prod n=128 b=512: ok 16.08 us cv 0.030
+[758/1488 eta 19 min] sieve_global n=67108864 b=64: ok 1625.06 us cv 0.013
+[759/1488 eta 19 min] hb_layernorm n=3456 b=128: ok 75.68 us cv 0.012
+[760/1488 eta 19 min] transpose_tiled n=512 b=64: ok 14.32 us cv 0.030
+[761/1488 eta 19 min] hb_heat2d n=576 b=64: ok 11.06 us cv 0.041
+[762/1488 eta 19 min] cs_reduce6 n=1048576 b=64: ok 14.56 us cv 0.029
+[763/1488 eta 19 min] trig_fast n=33554432 b=256: ok 547.20 us cv 0.001
+[764/1488 eta 18 min] vec_div n=65536 b=1024: ok 21.57 us cv 0.023
+[765/1488 eta 18 min] hb_softmax n=10368 b=1024: ok 3430.94 us cv 0.032
+[766/1488 eta 18 min] hb_lombscargle n=172032 b=1024: ok 1029.82 us cv 0.001
+[767/1488 eta 19 min] cs_recursive_gaussian n=16384 b=256: ok 33611.97 us cv 0.000
+[768/1488 eta 19 min] cs_scalar_prod n=32768 b=1024: ok 1933.42 us cv 0.009
+[769/1488 eta 19 min] sieve_global n=1048576 b=512: ok 227.04 us cv 0.005
+[770/1488 eta 19 min] vec_mul n=4194304 b=512: ok 95.15 us cv 0.006
+[771/1488 eta 19 min] hb_softmax_warp n=128 b=128: ok 11.94 us cv 0.042
+[772/1488 eta 19 min] hist_atomic n=67108864 b=512: ok 25442.54 us cv 0.002
+[773/1488 eta 19 min] cs_reduce3 n=16777216 b=1024: ok 315.42 us cv 0.001
+[774/1488 eta 19 min] sieve_shared n=1073741824 b=128: ok 8405.47 us cv 0.013
+[775/1488 eta 19 min] cs_reduce6 n=16777216 b=512: ok 128.50 us cv 0.005
+[776/1488 eta 19 min] transpose_tiled n=8192 b=128: ok 1511.52 us cv 0.002
+[777/1488 eta 19 min] hb_scan_bcao n=10616832 b=512: ok 387.07 us cv 0.002
+[778/1488 eta 18 min] hb_softmax_warp n=1152 b=512: ok 33.38 us cv 0.017
+[779/1488 eta 18 min] hb_heat2d n=1824 b=256: ok 64.99 us cv 0.008
+[780/1488 eta 18 min] cs_scalar_prod n=8192 b=512: ok 479.46 us cv 0.004
+[781/1488 eta 18 min] vec_fdividef n=16777216 b=1024: ok 366.53 us cv 0.001
+[782/1488 eta 18 min] sieve_shared n=1073741824 b=1024: ok 6558.19 us cv 0.013
+[783/1488 eta 18 min] count_chars n=1048576 b=64: ok 4.28 us cv 0.001
+[784/1488 eta 18 min] hb_laplace3d n=512 b=256: ok 3736.58 us cv 0.018
+[785/1488 eta 18 min] hb_spmv_csr n=497664 b=64: ok 1140.74 us cv 0.002
+[786/1488 eta 18 min] cs_conv_rows n=1024 b=512: ok 43.10 us cv 0.015
+[787/1488 eta 18 min] transpose_naive n=1024 b=64: ok 21.95 us cv 0.024
+[788/1488 eta 18 min] trig_fast n=131072 b=512: ok 4.12 us cv 0.002
+[789/1488 eta 18 min] vec_div_1pt n=1048576 b=128: ok 27.74 us cv 0.019
+[790/1488 eta 18 min] hb_heat2d n=576 b=1024: ok 14.02 us cv 0.030
+[791/1488 eta 18 min] sieve_global n=1048576 b=256: ok 245.70 us cv 0.005
+[792/1488 eta 18 min] cs_reduce0 n=16777216 b=128: ok 561.90 us cv 0.001
+[793/1488 eta 18 min] write_chars n=1048576 b=512: ok 29.09 us cv 0.016
+[794/1488 eta 18 min] sgemm_naive n=1792 b=256: ok 12981.79 us cv 0.010
+[795/1488 eta 18 min] vec_fdividef n=262144 b=256: ok 12.82 us cv 0.044
+[796/1488 eta 18 min] sieve_global n=16777216 b=128: ok 493.42 us cv 0.011
+[797/1488 eta 18 min] cs_scan_shared n=8388608 b=1024: ok 129.02 us cv 0.002
+[798/1488 eta 18 min] trig_fast n=131072 b=256: ok 3.84 us cv 0.001
+[799/1488 eta 18 min] hb_scan_bcao n=131072 b=256: ok 7.22 us cv 0.002
+[800/1488 eta 18 min] jacobi_thread n=2048 b=128: ok 247.06 us cv 0.006
+[801/1488 eta 18 min] hb_laplace3d n=320 b=256: ok 1064.38 us cv 0.004
+[802/1488 eta 18 min] cs_nbody n=16384 b=512: ok 1654.70 us cv 0.001
+[803/1488 eta 18 min] vec_fdividef n=262144 b=128: ok 11.54 us cv 0.045
+[804/1488 eta 18 min] sgemm_naive n=672 b=1024: ok 506.85 us cv 0.001
+[805/1488 eta 18 min] cs_fdtd3d n=128 b=256: ok 118.75 us cv 0.009
+[806/1488 eta 18 min] cs_reduce0 n=268435456 b=512: ok 12481.39 us cv 0.000
+[807/1488 eta 18 min] hb_softmax n=10368 b=512: ok 1635.86 us cv 0.001
+[808/1488 eta 18 min] cs_reduce0 n=4194304 b=512: ok 210.05 us cv 0.003
+[809/1488 eta 18 min] cs_reduce6 n=268435456 b=512: ok 2268.94 us cv 0.006
+[810/1488 eta 18 min] cs_reduce1 n=262144 b=128: ok 12.42 us cv 0.031
+[811/1488 eta 18 min] hb_stencil1d n=10616832 b=512: ok 232.06 us cv 0.002
+[812/1488 eta 17 min] hb_hausdorff n=1212416 b=256: ok 895.07 us cv 0.004
+[813/1488 eta 17 min] cs_fwt_radix4 n=131072 b=64: ok 2.75 us cv 0.001
+[814/1488 eta 17 min] hist_privatized n=1048576 b=512: ok 14.11 us cv 0.029
+[815/1488 eta 17 min] hist_atomic n=12648448 b=1024: ok 4800.26 us cv 0.010
+[816/1488 eta 17 min] hb_spmv_csr n=6144 b=128: ok 19.15 us cv 0.032
+[817/1488 eta 17 min] write_chars n=1073741824 b=1024: ok 17074.11 us cv 0.005
+[818/1488 eta 17 min] jacobi_warp n=2048 b=1024: ok 42.83 us cv 0.011
+[819/1488 eta 17 min] hb_softmax_warp n=1152 b=128: ok 31.76 us cv 0.018
+[820/1488 eta 17 min] cs_scalar_prod n=128 b=1024: ok 18.77 us cv 0.029
+[821/1488 eta 17 min] hb_haversine n=73728 b=128: ok 110.35 us cv 0.030
+[822/1488 eta 17 min] vec_mul n=1048576 b=512: ok 31.10 us cv 0.017
+[823/1488 eta 17 min] cs_reduce2 n=16777216 b=512: ok 508.35 us cv 0.001
+[824/1488 eta 17 min] transpose_naive n=512 b=1024: ok 19.06 us cv 0.028
+[825/1488 eta 17 min] cs_reduce2 n=67108864 b=256: ok 1732.27 us cv 0.000
+[826/1488 eta 17 min] sieve_shared n=1073741824 b=512: ok 4750.56 us cv 0.015
+[827/1488 eta 17 min] vec_mul n=262144 b=1024: ok 25.47 us cv 0.023
+[828/1488 eta 17 min] cs_scalar_prod n=32 b=512: ok 5.01 us cv 0.001
+[829/1488 eta 17 min] transpose_naive n=2048 b=1024: ok 218.40 us cv 0.005
+[830/1488 eta 17 min] cs_fdtd3d n=32 b=256: ok 29.18 us cv 0.019
+[831/1488 eta 17 min] sgemm_naive n=3072 b=256: ok 65162.81 us cv 0.005
+[832/1488 eta 17 min] hb_conv1d n=131072 b=512: ok 4.58 us cv 0.001
+[833/1488 eta 17 min] transpose_tiled n=8192 b=512: ok 1453.66 us cv 0.002
+[834/1488 eta 17 min] hb_hausdorff n=65536 b=64: ok 69.63 us cv 0.044
+[835/1488 eta 17 min] count_chars n=67108864 b=128: ok 63.89 us cv 0.008
+[836/1488 eta 17 min] cs_nbody n=32768 b=128: ok 3530.14 us cv 0.032
+[837/1488 eta 17 min] cs_reduce1 n=268435456 b=128: ok 7630.85 us cv 0.000
+[838/1488 eta 17 min] hist_atomic n=5505024 b=128: ok 2132.10 us cv 0.001
+[839/1488 eta 17 min] hb_softmax n=31104 b=256: ok 9453.07 us cv 0.009
+[840/1488 eta 17 min] sieve_shared n=1048576 b=1024: ok 135.01 us cv 0.003
+[841/1488 eta 17 min] cs_recursive_gaussian n=512 b=1024: ok 848.03 us cv 0.002
+[842/1488 eta 17 min] hb_silu n=131072 b=256: ok 2.94 us cv 0.001
+[843/1488 eta 17 min] cs_reduce6 n=1048576 b=256: ok 14.51 us cv 0.032
+[844/1488 eta 17 min] hb_jenkins_hash n=8192 b=256: ok 4.97 us cv 0.001
+[845/1488 eta 17 min] cs_reduce0 n=16777216 b=256: ok 655.18 us cv 0.001
+[846/1488 eta 17 min] write_chars n=4194304 b=128: ok 90.24 us cv 0.010
+[847/1488 eta 17 min] hb_bsearch n=884736 b=256: ok 527.31 us cv 0.001
+[848/1488 eta 17 min] vec_div_1pt n=65536 b=512: ok 2.51 us cv 0.001
+[849/1488 eta 16 min] cs_scan_shared n=8388608 b=128: ok 126.69 us cv 0.003
+[850/1488 eta 16 min] hb_haversine n=1990656 b=128: ok 2494.83 us cv 0.006
+[851/1488 eta 16 min] hb_stencil1d n=33554432 b=512: ok 720.75 us cv 0.001
+[852/1488 eta 17 min] cs_recursive_gaussian n=16384 b=512: ok 35888.46 us cv 0.000
+[853/1488 eta 17 min] hb_hausdorff n=3211264 b=256: ok 2336.80 us cv 0.002
+[854/1488 eta 17 min] jacobi_thread n=8192 b=128: ok 1773.57 us cv 0.029
+[855/1488 eta 17 min] hb_laplace3d n=48 b=512: ok 58.69 us cv 0.010
+[856/1488 eta 17 min] vec_div n=262144 b=1024: ok 25.89 us cv 0.020
+[857/1488 eta 17 min] cs_nbody n=8192 b=512: ok 825.07 us cv 0.001
+[858/1488 eta 17 min] cs_recursive_gaussian n=8192 b=128: ok 14985.58 us cv 0.012
+[859/1488 eta 17 min] count_chars n=1073741824 b=1024: ok 1156.91 us cv 0.001
+[860/1488 eta 17 min] jacobi_warp n=16384 b=1024: ok 1845.25 us cv 0.000
+[861/1488 eta 17 min] hist_privatized n=12648448 b=128: ok 95.66 us cv 0.006
+[862/1488 eta 17 min] cs_fwt_radix4 n=33554432 b=128: ok 493.79 us cv 0.001
+[863/1488 eta 17 min] hist_privatized n=5505024 b=512: ok 46.67 us cv 0.011
+[864/1488 eta 17 min] sgemm_tiled n=3072 b=64: ok 65295.20 us cv 0.002
+[865/1488 eta 16 min] hb_bsearch n=32768 b=1024: ok 21.46 us cv 0.024
+[866/1488 eta 16 min] cs_scalar_prod n=512 b=1024: ok 47.02 us cv 0.013
+[867/1488 eta 16 min] cs_reduce1 n=268435456 b=512: ok 9660.06 us cv 0.010
+[868/1488 eta 16 min] vec_div_1pt n=262144 b=256: ok 10.46 us cv 0.039
+[869/1488 eta 16 min] vec_div n=67108864 b=256: ok 1475.86 us cv 0.001
+[870/1488 eta 16 min] cs_fdtd3d n=128 b=512: ok 154.19 us cv 0.005
+[871/1488 eta 16 min] count_chars n=268435456 b=256: ok 248.46 us cv 0.002
+[872/1488 eta 16 min] hb_heat2d n=1024 b=1024: ok 34.13 us cv 0.015
+[873/1488 eta 16 min] hb_heat2d n=1024 b=256: ok 23.90 us cv 0.025
+[874/1488 eta 16 min] hb_silu n=131072 b=64: ok 3.00 us cv 0.002
+[875/1488 eta 16 min] cs_reduce2 n=262144 b=512: ok 12.90 us cv 0.042
+[876/1488 eta 16 min] transpose_tiled n=512 b=1024: ok 5.58 us cv 0.001
+[877/1488 eta 16 min] transpose_tiled n=256 b=512: ok 2.77 us cv 0.001
+[878/1488 eta 16 min] hb_pnpoly n=5308416 b=128: ok 6378.77 us cv 0.016
+[879/1488 eta 16 min] write_chars n=4194304 b=256: ok 94.32 us cv 0.005
+[880/1488 eta 16 min] cs_reduce6 n=1048576 b=128: ok 14.46 us cv 0.031
+[881/1488 eta 16 min] hb_softmax_warp n=31104 b=1024: ok 700.43 us cv 0.005
+[882/1488 eta 16 min] vec_fdividef n=4194304 b=256: ok 95.90 us cv 0.005
+[883/1488 eta 16 min] cs_reduce3 n=268435456 b=1024: ok 4787.50 us cv 0.015
+[884/1488 eta 16 min] cs_black_scholes n=4194304 b=256: ok 156.69 us cv 0.004
+[885/1488 eta 16 min] trig_fast n=8388608 b=1024: ok 197.55 us cv 0.003
+[886/1488 eta 16 min] hb_softmax_warp n=384 b=256: ok 13.60 us cv 0.045
+[887/1488 eta 16 min] cs_reduce1 n=262144 b=64: ok 12.29 us cv 0.028
+[888/1488 eta 16 min] sieve_shared n=268435456 b=1024: ok 1685.39 us cv 0.001
+[889/1488 eta 16 min] write_chars n=1073741824 b=128: ok 17863.92 us cv 0.006
+[890/1488 eta 16 min] hb_jenkins_hash n=8192 b=1024: ok 11.41 us cv 0.048
+[891/1488 eta 16 min] sgemm_tiled n=1792 b=1024: ok 7421.76 us cv 0.014
+[892/1488 eta 16 min] hb_entropy n=2304 b=128: ok 597.26 us cv 0.001
+[893/1488 eta 16 min] cs_reduce6 n=268435456 b=256: ok 2176.98 us cv 0.005
+[894/1488 eta 16 min] cs_reduce0 n=262144 b=256: ok 15.84 us cv 0.036
+[895/1488 eta 16 min] hb_lombscargle n=65536 b=64: ok 432.74 us cv 0.001
+[896/1488 eta 16 min] hb_heat2d n=5792 b=256: ok 595.89 us cv 0.001
+[897/1488 eta 16 min] cs_reduce0 n=262144 b=64: ok 12.99 us cv 0.043
+[898/1488 eta 16 min] fp64_rational n=16777216 b=64: ok 3451.76 us cv 0.015
+[899/1488 eta 16 min] count_chars n=268435456 b=1024: ok 296.83 us cv 0.002
+[900/1488 eta 16 min] hb_entropy n=1344 b=512: ok 186.22 us cv 0.002
+[901/1488 eta 16 min] hb_hausdorff n=65536 b=128: ok 69.63 us cv 0.043
+[902/1488 eta 16 min] hb_mandelbrot n=1536 b=512: ok 215.55 us cv 0.003
+[903/1488 eta 16 min] hb_layernorm n=384 b=256: ok 17.07 us cv 0.038
+[904/1488 eta 16 min] cs_nbody n=131072 b=128: ok 47992.80 us cv 0.008
+[905/1488 eta 16 min] vec_fdividef n=262144 b=512: ok 16.48 us cv 0.017
+[906/1488 eta 16 min] hb_mandelbrot n=4672 b=1024: ok 2221.95 us cv 0.012
+[907/1488 eta 16 min] trig_fast n=134217728 b=128: ok 2111.49 us cv 0.000
+[908/1488 eta 15 min] hb_silu n=393216 b=64: ok 4.10 us cv 0.002
+[909/1488 eta 15 min] hb_mandelbrot n=8192 b=512: ok 5689.12 us cv 0.018
+[910/1488 eta 15 min] cs_conv_rows n=512 b=512: ok 14.85 us cv 0.036
+[911/1488 eta 15 min] hb_lombscargle n=3211264 b=256: ok 15512.22 us cv 0.009
+[912/1488 eta 15 min] jacobi_warp n=16384 b=128: ok 1845.78 us cv 0.000
+[913/1488 eta 15 min] jacobi_thread n=16384 b=1024: ok 17562.70 us cv 0.001
+[914/1488 eta 15 min] hb_softmax n=31104 b=128: ok 10753.25 us cv 0.006
+[915/1488 eta 15 min] hist_privatized n=5505024 b=128: ok 52.18 us cv 0.011
+[916/1488 eta 15 min] hb_lombscargle n=65536 b=1024: ok 367.39 us cv 0.002
+[917/1488 eta 15 min] hb_stencil1d n=1179648 b=512: ok 30.37 us cv 0.015
+[918/1488 eta 15 min] cs_reduce3 n=1048576 b=256: ok 17.98 us cv 0.025
+[919/1488 eta 15 min] sieve_global n=1073741824 b=1024: ok 21649.01 us cv 0.003
+[920/1488 eta 15 min] vec_mul n=1048576 b=256: ok 28.10 us cv 0.017
+[921/1488 eta 15 min] vec_mul n=16777216 b=1024: ok 366.54 us cv 0.001
+[922/1488 eta 15 min] transpose_tiled n=256 b=1024: ok 2.68 us cv 0.001
+[923/1488 eta 15 min] sieve_shared n=1048576 b=128: ok 317.57 us cv 0.001
+[924/1488 eta 15 min] cs_fwt_radix4 n=33554432 b=64: ok 494.00 us cv 0.001
+[925/1488 eta 15 min] hb_conv1d n=1179648 b=64: ok 34.21 us cv 0.016
+[926/1488 eta 15 min] cs_reduce0 n=4194304 b=64: ok 128.93 us cv 0.003
+[927/1488 eta 15 min] hb_mandelbrot n=512 b=128: ok 27.90 us cv 0.022
+[928/1488 eta 15 min] cs_black_scholes n=262144 b=128: ok 14.34 us cv 0.018
+[929/1488 eta 15 min] hb_laplace3d n=208 b=512: ok 313.74 us cv 0.007
+[930/1488 eta 15 min] cs_scalar_prod n=2048 b=128: ok 138.53 us cv 0.005
+[931/1488 eta 15 min] hb_softmax n=31104 b=64: ok 13130.35 us cv 0.006
+[932/1488 eta 15 min] hb_hausdorff n=172032 b=1024: ok 158.29 us cv 0.003
+[933/1488 eta 15 min] cs_conv_rows n=1024 b=256: ok 40.16 us cv 0.019
+[934/1488 eta 15 min] hb_spmv_csr n=165888 b=64: ok 332.27 us cv 0.005
+[935/1488 eta 15 min] hb_softmax n=3456 b=1024: ok 3202.34 us cv 0.010
+[936/1488 eta 15 min] sgemm_tiled n=256 b=1024: ok 29.89 us cv 0.020
+[937/1488 eta 15 min] hb_silu n=33554432 b=64: ok 494.03 us cv 0.001
+[938/1488 eta 15 min] cs_fwt_radix4 n=33554432 b=512: ok 493.94 us cv 0.001
+[939/1488 eta 15 min] hb_stencil1d n=33554432 b=64: ok 702.53 us cv 0.002
+[940/1488 eta 15 min] jacobi_warp n=4096 b=512: ok 128.32 us cv 0.005
+[941/1488 eta 15 min] hb_pnpoly n=196608 b=128: ok 274.48 us cv 0.002
+[942/1488 eta 15 min] cs_black_scholes n=65536 b=64: ok 3.71 us cv 0.001
+[943/1488 eta 15 min] cs_nbody n=65536 b=256: ok 12161.58 us cv 0.021
+[944/1488 eta 15 min] cs_conv_rows n=8192 b=512: ok 1880.69 us cv 0.001
+[945/1488 eta 14 min] hb_scan_bcao n=393216 b=64: ok 17.86 us cv 0.031
+[946/1488 eta 14 min] hb_softmax_warp n=1152 b=256: ok 32.50 us cv 0.016
+[947/1488 eta 14 min] cs_reduce1 n=268435456 b=256: ok 8399.57 us cv 0.005
+[948/1488 eta 14 min] sieve_shared n=1048576 b=64: ok 591.62 us cv 0.001
+[949/1488 eta 14 min] hb_softmax_warp n=3456 b=1024: ok 92.16 us cv 0.006
+[950/1488 eta 14 min] hb_bsearch n=294912 b=512: ok 162.70 us cv 0.005
+[951/1488 eta 14 min] cs_scalar_prod n=32 b=64: ok 16.38 us cv 0.026
+[952/1488 eta 14 min] jacobi_warp n=16384 b=256: ok 1848.11 us cv 0.001
+[953/1488 eta 14 min] hb_stencil1d n=1179648 b=1024: ok 33.86 us cv 0.017
+[954/1488 eta 14 min] cs_conv_rows n=2048 b=1024: ok 149.20 us cv 0.010
+[955/1488 eta 14 min] cs_black_scholes n=65536 b=128: ok 3.61 us cv 0.001
+[956/1488 eta 14 min] hb_pnpoly n=15925248 b=1024: ok 19038.22 us cv 0.005
+[957/1488 eta 14 min] transpose_naive n=4096 b=512: ok 858.11 us cv 0.001
+[958/1488 eta 14 min] hb_laplace3d n=320 b=64: ok 1506.11 us cv 0.022
+[959/1488 eta 14 min] hb_hausdorff n=458752 b=256: ok 348.88 us cv 0.012
+[960/1488 eta 14 min] hb_conv1d n=10616832 b=512: ok 295.55 us cv 0.003
+[961/1488 eta 14 min] hb_spmv_csr n=18432 b=512: ok 59.39 us cv 0.008
+[962/1488 eta 14 min] hist_privatized n=5505024 b=64: ok 61.44 us cv 0.007
+[963/1488 eta 14 min] hist_privatized n=29360128 b=64: ok 208.90 us cv 0.004
+[964/1488 eta 14 min] hb_pnpoly n=1769472 b=256: ok 2220.34 us cv 0.001
+[965/1488 eta 14 min] vec_div_1pt n=65536 b=64: ok 2.94 us cv 0.001
+[966/1488 eta 14 min] hb_laplace3d n=80 b=1024: ok 126.91 us cv 0.003
+[967/1488 eta 14 min] cs_reduce1 n=67108864 b=1024: ok 3049.25 us cv 0.017
+[968/1488 eta 14 min] hb_pnpoly n=5308416 b=64: ok 6360.58 us cv 0.017
+[969/1488 eta 14 min] hb_pnpoly n=65536 b=128: ok 113.20 us cv 0.004
+[970/1488 eta 14 min] vec_div_1pt n=65536 b=128: ok 2.60 us cv 0.002
+[971/1488 eta 14 min] hb_entropy n=768 b=64: ok 91.95 us cv 0.005
+[972/1488 eta 14 min] cs_reduce1 n=262144 b=512: ok 14.69 us cv 0.032
+[973/1488 eta 14 min] hb_scan_bcao n=3538944 b=128: ok 119.17 us cv 0.004
+[974/1488 eta 14 min] jacobi_thread n=8192 b=1024: ok 8585.34 us cv 0.021
+[975/1488 eta 14 min] cs_reduce2 n=4194304 b=512: ok 131.26 us cv 0.003
+[976/1488 eta 14 min] hb_laplace3d n=80 b=256: ok 80.56 us cv 0.008
+[977/1488 eta 14 min] cs_reduce2 n=4194304 b=256: ok 113.47 us cv 0.005
+[978/1488 eta 14 min] trig_accurate n=2097152 b=512: ok 94.24 us cv 0.004
+[979/1488 eta 14 min] cs_conv_rows n=1024 b=64: ok 39.70 us cv 0.023
+[980/1488 eta 14 min] hb_entropy n=7040 b=256: ok 5352.00 us cv 0.016
+[981/1488 eta 13 min] cs_black_scholes n=65536 b=256: ok 3.64 us cv 0.001
+[982/1488 eta 13 min] jacobi_thread n=4096 b=64: ok 435.66 us cv 0.002
+[983/1488 eta 13 min] cs_conv_rows n=2048 b=512: ok 132.02 us cv 0.006
+[984/1488 eta 13 min] sgemm_naive n=256 b=256: ok 47.12 us cv 0.007
+[985/1488 eta 13 min] hist_atomic n=5505024 b=256: ok 2131.33 us cv 0.001
+[986/1488 eta 13 min] cs_reduce3 n=16777216 b=64: ok 175.42 us cv 0.003
+[987/1488 eta 13 min] jacobi_warp n=512 b=128: ok 4.29 us cv 0.001
+[988/1488 eta 13 min] cs_recursive_gaussian n=16384 b=64: ok 33725.39 us cv 0.000
+[989/1488 eta 13 min] hist_atomic n=2424832 b=256: ok 940.46 us cv 0.001
+[990/1488 eta 13 min] vec_fdividef n=1048576 b=256: ok 28.40 us cv 0.018
+[991/1488 eta 13 min] sieve_global n=1048576 b=1024: ok 227.33 us cv 0.004
+[992/1488 eta 13 min] cs_reduce1 n=1048576 b=64: ok 34.45 us cv 0.012
+[993/1488 eta 13 min] hb_haversine n=663552 b=512: ok 865.12 us cv 0.001
+[994/1488 eta 13 min] write_chars n=16777216 b=256: ok 312.61 us cv 0.010
+[995/1488 eta 13 min] cs_conv_rows n=4096 b=128: ok 477.39 us cv 0.001
+[996/1488 eta 13 min] cs_conv_cols n=512 b=128: ok 11.98 us cv 0.039
+[997/1488 eta 13 min] cs_reduce2 n=67108864 b=1024: ok 2600.58 us cv 0.014
+[998/1488 eta 13 min] fp64_rational n=67108864 b=64: ok 13341.98 us cv 0.008
+[999/1488 eta 13 min] hb_entropy n=2304 b=64: ok 783.65 us cv 0.001
+[1000/1488 eta 13 min] hist_atomic n=1048576 b=256: ok 408.90 us cv 0.001
+[1001/1488 eta 13 min] cs_reduce3 n=268435456 b=512: ok 3543.06 us cv 0.014
+[1002/1488 eta 13 min] cs_reduce1 n=4194304 b=512: ok 160.38 us cv 0.003
+[1003/1488 eta 13 min] hb_scan_bcao n=3538944 b=512: ok 135.17 us cv 0.004
+[1004/1488 eta 13 min] cs_reduce6 n=4194304 b=256: ok 41.30 us cv 0.013
+[1005/1488 eta 13 min] hist_atomic n=5505024 b=1024: ok 2129.98 us cv 0.006
+[1006/1488 eta 13 min] hist_atomic n=29360128 b=64: ok 11137.76 us cv 0.008
+[1007/1488 eta 13 min] vec_div_1pt n=16777216 b=64: ok 365.26 us cv 0.001
+[1008/1488 eta 13 min] hb_bsearch n=2654208 b=256: ok 3179.18 us cv 0.002
+[1009/1488 eta 13 min] cs_nbody n=65536 b=128: ok 12657.09 us cv 0.019
+[1010/1488 eta 13 min] vec_mul n=67108864 b=1024: ok 1452.03 us cv 0.000
+[1011/1488 eta 13 min] jacobi_warp n=4096 b=128: ok 128.00 us cv 0.005
+[1012/1488 eta 13 min] transpose_naive n=512 b=512: ok 18.30 us cv 0.019
+[1013/1488 eta 13 min] hb_layernorm n=10368 b=64: ok 185.17 us cv 0.013
+[1014/1488 eta 13 min] cs_fwt_radix4 n=2097152 b=1024: ok 34.82 us cv 0.012
+[1015/1488 eta 13 min] trig_accurate n=2097152 b=64: ok 83.97 us cv 0.002
+[1016/1488 eta 13 min] hb_silu n=1179648 b=512: ok 21.14 us cv 0.027
+[1017/1488 eta 13 min] hist_privatized n=67108864 b=128: ok 458.37 us cv 0.003
+[1018/1488 eta 13 min] cs_black_scholes n=16777216 b=128: ok 610.40 us cv 0.001
+[1019/1488 eta 13 min] cs_reduce1 n=268435456 b=1024: ok 12163.15 us cv 0.001
+[1020/1488 eta 13 min] write_chars n=268435456 b=512: ok 4458.58 us cv 0.016
+[1021/1488 eta 13 min] hb_pnpoly n=5308416 b=256: ok 6347.26 us cv 0.017
+[1022/1488 eta 12 min] vec_div_1pt n=4194304 b=256: ok 94.91 us cv 0.006
+[1023/1488 eta 12 min] cs_reduce0 n=4194304 b=128: ok 145.41 us cv 0.002
+[1024/1488 eta 12 min] cs_black_scholes n=262144 b=64: ok 14.34 us cv 0.023
+[1025/1488 eta 12 min] hb_haversine n=73728 b=1024: ok 174.61 us cv 0.003
+[1026/1488 eta 12 min] hb_silu n=1179648 b=64: ok 21.07 us cv 0.024
+[1027/1488 eta 12 min] cs_reduce1 n=1048576 b=128: ok 35.73 us cv 0.016
+[1028/1488 eta 12 min] cs_conv_cols n=2048 b=128: ok 86.40 us cv 0.006
+[1029/1488 eta 12 min] cs_reduce3 n=4194304 b=512: ok 62.27 us cv 0.009
+[1030/1488 eta 12 min] hb_entropy n=4032 b=64: ok 2083.31 us cv 0.001
+[1031/1488 eta 12 min] hb_softmax n=1152 b=512: ok 1460.38 us cv 0.001
+[1032/1488 eta 12 min] hb_layernorm n=128 b=256: ok 16.21 us cv 0.028
+[1033/1488 eta 12 min] count_chars n=67108864 b=1024: ok 77.06 us cv 0.007
+[1034/1488 eta 12 min] sgemm_naive n=1088 b=256: ok 2903.38 us cv 0.014
+[1035/1488 eta 12 min] trig_accurate n=524288 b=256: ok 25.42 us cv 0.020
+[1036/1488 eta 12 min] vec_mul n=262144 b=512: ok 16.53 us cv 0.018
+[1037/1488 eta 12 min] cs_reduce6 n=1048576 b=512: ok 14.69 us cv 0.032
+[1038/1488 eta 12 min] hb_spmv_csr n=165888 b=128: ok 329.73 us cv 0.004
+[1039/1488 eta 12 min] hist_atomic n=12648448 b=512: ok 4893.86 us cv 0.009
+[1040/1488 eta 12 min] hb_lombscargle n=8388608 b=1024: ok 40000.34 us cv 0.000
+[1041/1488 eta 12 min] vec_fdividef n=65536 b=512: ok 12.34 us cv 0.021
+[1042/1488 eta 12 min] hb_softmax n=128 b=256: ok 369.95 us cv 0.006
+[1043/1488 eta 12 min] cs_scalar_prod n=512 b=128: ok 45.39 us cv 0.013
+[1044/1488 eta 12 min] cs_fwt_radix4 n=134217728 b=1024: ok 1963.87 us cv 0.000
+[1045/1488 eta 12 min] hb_spmv_csr n=18432 b=128: ok 45.50 us cv 0.011
+[1046/1488 eta 12 min] vec_div_1pt n=262144 b=64: ok 10.53 us cv 0.042
+[1047/1488 eta 12 min] hb_softmax n=384 b=128: ok 388.86 us cv 0.008
+[1048/1488 eta 12 min] hb_layernorm n=384 b=128: ok 16.94 us cv 0.034
+[1049/1488 eta 12 min] hb_mandelbrot n=1536 b=64: ok 176.13 us cv 0.003
+[1050/1488 eta 12 min] hb_layernorm n=31104 b=128: ok 490.69 us cv 0.005
+[1051/1488 eta 12 min] hb_laplace3d n=48 b=1024: ok 77.36 us cv 0.006
+[1052/1488 eta 12 min] cs_reduce2 n=1048576 b=128: ok 29.47 us cv 0.019
+[1053/1488 eta 12 min] cs_black_scholes n=16777216 b=64: ok 610.37 us cv 0.001
+[1054/1488 eta 12 min] trig_fast n=2097152 b=256: ok 39.07 us cv 0.010
+[1055/1488 eta 11 min] cs_nbody n=4096 b=128: ok 152.75 us cv 0.003
+[1056/1488 eta 11 min] cs_reduce6 n=262144 b=128: ok 3.36 us cv 0.002
+[1057/1488 eta 11 min] jacobi_thread n=2048 b=64: ok 126.86 us cv 0.004
+[1058/1488 eta 11 min] hb_mandelbrot n=512 b=64: ok 28.22 us cv 0.017
+[1059/1488 eta 11 min] cs_nbody n=32768 b=1024: ok 6022.16 us cv 0.030
+[1060/1488 eta 11 min] cs_black_scholes n=4194304 b=1024: ok 157.70 us cv 0.002
+[1061/1488 eta 11 min] hb_jenkins_hash n=73728 b=128: ok 22.88 us cv 0.023
+[1062/1488 eta 11 min] hb_heat2d n=5792 b=512: ok 690.18 us cv 0.001
+[1063/1488 eta 11 min] cs_fdtd3d n=384 b=512: ok 2248.70 us cv 0.001
+[1064/1488 eta 11 min] vec_fdividef n=262144 b=64: ok 10.70 us cv 0.049
+[1065/1488 eta 11 min] transpose_tiled n=8192 b=64: ok 1538.10 us cv 0.002
+[1066/1488 eta 11 min] jacobi_warp n=512 b=64: ok 4.53 us cv 0.001
+[1067/1488 eta 11 min] cs_conv_rows n=512 b=1024: ok 15.26 us cv 0.039
+[1068/1488 eta 11 min] hb_conv1d n=393216 b=1024: ok 16.75 us cv 0.025
+[1069/1488 eta 11 min] hb_heat2d n=320 b=128: ok 3.72 us cv 0.001
+[1070/1488 eta 11 min] hb_layernorm n=1152 b=64: ok 27.25 us cv 0.023
+[1071/1488 eta 11 min] cs_scan_shared n=131072 b=128: ok 3.34 us cv 0.002
+[1072/1488 eta 11 min] cs_recursive_gaussian n=8192 b=64: ok 15349.54 us cv 0.012
+[1073/1488 eta 11 min] transpose_naive n=2048 b=256: ok 90.08 us cv 0.007
+[1074/1488 eta 11 min] vec_div_1pt n=1048576 b=512: ok 28.10 us cv 0.017
+[1075/1488 eta 11 min] vec_fdividef n=16777216 b=128: ok 369.33 us cv 0.002
+[1076/1488 eta 11 min] cs_conv_rows n=1024 b=128: ok 40.67 us cv 0.016
+[1077/1488 eta 11 min] write_chars n=1048576 b=64: ok 26.13 us cv 0.025
+[1078/1488 eta 11 min] cs_conv_rows n=16384 b=64: ok 7307.26 us cv 0.013
+[1079/1488 eta 11 min] fp64_rational n=67108864 b=256: ok 13367.30 us cv 0.009
+[1080/1488 eta 11 min] transpose_naive n=512 b=128: ok 10.11 us cv 0.034
+[1081/1488 eta 11 min] fp64_rational n=262144 b=64: ok 59.41 us cv 0.004
+[1082/1488 eta 11 min] cs_reduce0 n=268435456 b=256: ok 10064.66 us cv 0.011
+[1083/1488 eta 11 min] cs_recursive_gaussian n=1024 b=256: ok 1751.04 us cv 0.001
+[1084/1488 eta 11 min] hb_jenkins_hash n=663552 b=1024: ok 120.91 us cv 0.008
+[1085/1488 eta 11 min] hb_spmv_csr n=6144 b=256: ok 21.02 us cv 0.028
+[1086/1488 eta 11 min] hb_softmax_warp n=10368 b=256: ok 240.90 us cv 0.004
+[1087/1488 eta 11 min] sieve_shared n=268435456 b=64: ok 3635.79 us cv 0.017
+[1088/1488 eta 11 min] sieve_shared n=16777216 b=256: ok 255.95 us cv 0.001
+[1089/1488 eta 11 min] hist_atomic n=2424832 b=512: ok 939.54 us cv 0.001
+[1090/1488 eta 11 min] hb_laplace3d n=80 b=128: ok 75.31 us cv 0.007
+[1091/1488 eta 10 min] cs_reduce2 n=1048576 b=512: ok 36.86 us cv 0.002
+[1092/1488 eta 10 min] hb_jenkins_hash n=663552 b=128: ok 110.53 us cv 0.008
+[1093/1488 eta 10 min] hb_jenkins_hash n=8192 b=128: ok 4.95 us cv 0.001
+[1094/1488 eta 10 min] hb_heat2d n=1824 b=1024: ok 94.32 us cv 0.005
+[1095/1488 eta 10 min] hb_pnpoly n=1769472 b=512: ok 2234.02 us cv 0.010
+[1096/1488 eta 10 min] vec_mul n=262144 b=256: ok 12.69 us cv 0.039
+[1097/1488 eta 10 min] sieve_shared n=67108864 b=64: ok 896.59 us cv 0.004
+[1098/1488 eta 10 min] transpose_tiled n=2048 b=128: ok 73.23 us cv 0.016
+[1099/1488 eta 10 min] cs_recursive_gaussian n=1024 b=128: ok 1666.05 us cv 0.001
+[1100/1488 eta 10 min] hb_hausdorff n=172032 b=256: ok 141.82 us cv 0.021
+[1101/1488 eta 10 min] hb_silu n=393216 b=512: ok 4.68 us cv 0.002
+[1102/1488 eta 10 min] cs_reduce3 n=4194304 b=128: ok 49.49 us cv 0.010
+[1103/1488 eta 10 min] trig_accurate n=33554432 b=512: ok 1414.91 us cv 0.000
+[1104/1488 eta 10 min] vec_fdividef n=67108864 b=256: ok 1474.56 us cv 0.000
+[1105/1488 eta 10 min] hb_heat2d n=320 b=64: ok 3.83 us cv 0.001
+[1106/1488 eta 10 min] hb_bsearch n=32768 b=512: ok 20.72 us cv 0.016
+[1107/1488 eta 10 min] count_chars n=1073741824 b=128: ok 955.01 us cv 0.001
+[1108/1488 eta 10 min] hb_entropy n=768 b=128: ok 71.01 us cv 0.008
+[1109/1488 eta 10 min] transpose_tiled n=4096 b=64: ok 288.64 us cv 0.009
+[1110/1488 eta 10 min] hb_lombscargle n=1212416 b=1024: ok 5957.06 us cv 0.016
+[1111/1488 eta 10 min] hb_conv1d n=3538944 b=64: ok 91.58 us cv 0.006
+[1112/1488 eta 10 min] trig_accurate n=33554432 b=1024: ok 1568.18 us cv 0.001
+[1113/1488 eta 10 min] hb_laplace3d n=128 b=512: ok 153.12 us cv 0.004
+[1114/1488 eta 10 min] hb_scan_bcao n=33554432 b=64: ok 1155.07 us cv 0.002
+[1115/1488 eta 10 min] transpose_tiled n=512 b=128: ok 10.10 us cv 0.039
+[1116/1488 eta 10 min] vec_fdividef n=65536 b=1024: ok 21.31 us cv 0.027
+[1117/1488 eta 10 min] hb_scan_bcao n=10616832 b=1024: ok 477.78 us cv 0.001
+[1118/1488 eta 10 min] hb_spmv_csr n=497664 b=256: ok 1124.56 us cv 0.002
+[1119/1488 eta 10 min] cs_reduce6 n=67108864 b=64: ok 475.98 us cv 0.002
+[1120/1488 eta 10 min] cs_reduce1 n=4194304 b=128: ok 128.78 us cv 0.003
+[1121/1488 eta 10 min] hb_stencil1d n=3538944 b=512: ok 81.28 us cv 0.007
+[1122/1488 eta 10 min] cs_fwt_radix4 n=8388608 b=1024: ok 126.98 us cv 0.003
+[1123/1488 eta 10 min] cs_fdtd3d n=256 b=128: ok 613.90 us cv 0.008
+[1124/1488 eta 10 min] hb_stencil1d n=3538944 b=128: ok 76.38 us cv 0.006
+[1125/1488 eta 10 min] write_chars n=1073741824 b=64: ok 17845.47 us cv 0.006
+[1126/1488 eta 10 min] cs_fdtd3d n=128 b=128: ok 104.08 us cv 0.009
+[1127/1488 eta 10 min] hb_pnpoly n=196608 b=64: ok 280.40 us cv 0.002
+[1128/1488 eta 9 min] cs_scalar_prod n=32 b=128: ok 11.58 us cv 0.049
+[1129/1488 eta 9 min] hb_layernorm n=10368 b=512: ok 220.58 us cv 0.013
+[1130/1488 eta 9 min] cs_conv_rows n=8192 b=128: ok 1889.86 us cv 0.013
+[1131/1488 eta 9 min] hb_layernorm n=384 b=64: ok 16.86 us cv 0.028
+[1132/1488 eta 9 min] sgemm_tiled n=1792 b=256: ok 8056.64 us cv 0.016
+[1133/1488 eta 9 min] cs_scan_shared n=131072 b=64: ok 3.54 us cv 0.001
+[1134/1488 eta 9 min] transpose_naive n=256 b=512: ok 6.38 us cv 0.001
+[1135/1488 eta 9 min] vec_fdividef n=67108864 b=64: ok 1578.45 us cv 0.003
+[1136/1488 eta 9 min] transpose_tiled n=4096 b=512: ok 263.12 us cv 0.003
+[1137/1488 eta 9 min] hb_mandelbrot n=896 b=128: ok 66.86 us cv 0.009
+[1138/1488 eta 9 min] sieve_global n=268435456 b=1024: ok 5335.06 us cv 0.013
+[1139/1488 eta 9 min] hb_mandelbrot n=896 b=64: ok 67.47 us cv 0.009
+[1140/1488 eta 9 min] cs_scan_shared n=33554432 b=256: ok 494.29 us cv 0.001
+[1141/1488 eta 9 min] transpose_naive n=256 b=64: ok 2.90 us cv 0.002
+[1142/1488 eta 9 min] jacobi_warp n=8192 b=256: ok 473.54 us cv 0.001
+[1143/1488 eta 9 min] cs_conv_cols n=1024 b=512: ok 41.95 us cv 0.019
+[1144/1488 eta 9 min] cs_scan_shared n=131072 b=1024: ok 4.35 us cv 0.001
+[1145/1488 eta 9 min] cs_fwt_radix4 n=131072 b=512: ok 2.65 us cv 0.002
+[1146/1488 eta 9 min] hb_softmax n=31104 b=512: ok 13191.26 us cv 0.004
+[1147/1488 eta 9 min] cs_recursive_gaussian n=4096 b=256: ok 7379.98 us cv 0.019
+[1148/1488 eta 9 min] cs_scan_shared n=524288 b=128: ok 11.95 us cv 0.043
+[1149/1488 eta 9 min] hb_stencil1d n=33554432 b=128: ok 677.36 us cv 0.001
+[1150/1488 eta 9 min] cs_scalar_prod n=32768 b=128: ok 1993.04 us cv 0.009
+[1151/1488 eta 9 min] hb_pnpoly n=196608 b=256: ok 279.52 us cv 0.002
+[1152/1488 eta 9 min] vec_mul n=67108864 b=256: ok 1474.13 us cv 0.000
+[1153/1488 eta 9 min] cs_black_scholes n=4194304 b=64: ok 156.61 us cv 0.004
+[1154/1488 eta 9 min] cs_reduce6 n=16777216 b=64: ok 128.14 us cv 0.006
+[1155/1488 eta 9 min] cs_scan_shared n=134217728 b=1024: ok 1965.97 us cv 0.000
+[1156/1488 eta 9 min] hb_bsearch n=2654208 b=64: ok 3196.93 us cv 0.001
+[1157/1488 eta 9 min] hb_hausdorff n=3211264 b=512: ok 2336.85 us cv 0.012
+[1158/1488 eta 9 min] cs_recursive_gaussian n=1024 b=1024: ok 2291.38 us cv 0.002
+[1159/1488 eta 9 min] cs_reduce1 n=1048576 b=256: ok 39.01 us cv 0.008
+[1160/1488 eta 9 min] hb_entropy n=448 b=128: ok 25.92 us cv 0.020
+[1161/1488 eta 9 min] vec_fdividef n=16777216 b=512: ok 366.75 us cv 0.001
+[1162/1488 eta 9 min] hb_jenkins_hash n=73728 b=512: ok 23.86 us cv 0.030
+[1163/1488 eta 9 min] vec_div_1pt n=4194304 b=128: ok 94.78 us cv 0.006
+[1164/1488 eta 9 min] hb_laplace3d n=48 b=128: ok 45.63 us cv 0.014
+[1165/1488 eta 8 min] write_chars n=16777216 b=512: ok 314.91 us cv 0.008
+[1166/1488 eta 8 min] cs_conv_rows n=512 b=128: ok 14.91 us cv 0.036
+[1167/1488 eta 8 min] write_chars n=67108864 b=512: ok 1154.40 us cv 0.003
+[1168/1488 eta 8 min] cs_conv_cols n=2048 b=1024: ok 155.31 us cv 0.007
+[1169/1488 eta 8 min] hb_entropy n=448 b=512: ok 25.07 us cv 0.019
+[1170/1488 eta 8 min] cs_conv_cols n=4096 b=128: ok 319.49 us cv 0.001
+[1171/1488 eta 8 min] hb_softmax n=128 b=64: ok 273.47 us cv 0.020
+[1172/1488 eta 8 min] write_chars n=1048576 b=128: ok 26.14 us cv 0.019
+[1173/1488 eta 8 min] cs_nbody n=65536 b=64: ok 15437.17 us cv 0.023
+[1174/1488 eta 8 min] hb_spmv_csr n=6144 b=64: ok 18.34 us cv 0.023
+[1175/1488 eta 8 min] jacobi_thread n=16384 b=128: ok 6572.06 us cv 0.028
+[1176/1488 eta 8 min] hb_jenkins_hash n=73728 b=256: ok 22.90 us cv 0.028
+[1177/1488 eta 8 min] hb_bsearch n=98304 b=64: ok 57.26 us cv 0.010
+[1178/1488 eta 8 min] cs_scalar_prod n=32768 b=64: ok 2945.28 us cv 0.019
+[1179/1488 eta 8 min] cs_scan_shared n=8388608 b=256: ok 126.72 us cv 0.003
+[1180/1488 eta 8 min] cs_reduce1 n=1048576 b=512: ok 44.22 us cv 0.013
+[1181/1488 eta 8 min] hb_spmv_csr n=2048 b=256: ok 18.43 us cv 0.018
+[1182/1488 eta 8 min] hb_silu n=393216 b=256: ok 10.06 us cv 0.043
+[1183/1488 eta 8 min] hb_entropy n=2304 b=256: ok 595.97 us cv 0.001
+[1184/1488 eta 8 min] cs_recursive_gaussian n=1024 b=64: ok 1633.15 us cv 0.001
+[1185/1488 eta 8 min] trig_accurate n=2097152 b=256: ok 84.99 us cv 0.006
+[1186/1488 eta 8 min] cs_scalar_prod n=2048 b=1024: ok 135.78 us cv 0.007
+[1187/1488 eta 8 min] hb_heat2d n=576 b=512: ok 12.16 us cv 0.027
+[1188/1488 eta 8 min] cs_reduce3 n=16777216 b=512: ok 229.07 us cv 0.002
+[1189/1488 eta 8 min] vec_fdividef n=67108864 b=512: ok 1458.18 us cv 0.000
+[1190/1488 eta 8 min] sgemm_tiled n=256 b=256: ok 34.19 us cv 0.016
+[1191/1488 eta 8 min] hb_mandelbrot n=8192 b=1024: ok 6581.28 us cv 0.017
+[1192/1488 eta 8 min] vec_mul n=65536 b=128: ok 5.36 us cv 0.001
+[1193/1488 eta 8 min] hb_spmv_csr n=2048 b=512: ok 30.70 us cv 0.018
+[1194/1488 eta 8 min] cs_scalar_prod n=8192 b=1024: ok 495.17 us cv 0.003
+[1195/1488 eta 8 min] count_chars n=16777216 b=512: ok 21.63 us cv 0.025
+[1196/1488 eta 8 min] vec_mul n=16777216 b=256: ok 368.72 us cv 0.001
+[1197/1488 eta 8 min] hb_heat2d n=576 b=256: ok 10.51 us cv 0.040
+[1198/1488 eta 8 min] hb_layernorm n=3456 b=1024: ok 78.38 us cv 0.008
+[1199/1488 eta 8 min] cs_fwt_radix4 n=131072 b=128: ok 2.57 us cv 0.002
+[1200/1488 eta 8 min] cs_reduce2 n=268435456 b=64: ok 6027.46 us cv 0.004
+[1201/1488 eta 8 min] cs_reduce3 n=67108864 b=128: ok 680.50 us cv 0.001
+[1202/1488 eta 7 min] vec_mul n=4194304 b=256: ok 95.89 us cv 0.005
+[1203/1488 eta 8 min] cs_conv_rows n=16384 b=128: ok 7282.74 us cv 0.012
+[1204/1488 eta 7 min] write_chars n=268435456 b=1024: ok 4465.55 us cv 0.015
+[1205/1488 eta 7 min] hb_conv1d n=1179648 b=256: ok 35.47 us cv 0.017
+[1206/1488 eta 7 min] hb_bsearch n=294912 b=256: ok 167.33 us cv 0.004
+[1207/1488 eta 7 min] vec_fdividef n=4194304 b=1024: ok 97.60 us cv 0.006
+[1208/1488 eta 7 min] cs_scan_shared n=33554432 b=64: ok 494.66 us cv 0.001
+[1209/1488 eta 7 min] cs_scan_shared n=524288 b=256: ok 11.98 us cv 0.043
+[1210/1488 eta 7 min] trig_fast n=33554432 b=64: ok 544.77 us cv 0.002
+[1211/1488 eta 7 min] hb_lombscargle n=1212416 b=128: ok 5942.54 us cv 0.016
+[1212/1488 eta 7 min] fp64_rational n=67108864 b=1024: ok 14012.42 us cv 0.006
+[1213/1488 eta 7 min] count_chars n=4194304 b=1024: ok 6.53 us cv 0.001
+[1214/1488 eta 7 min] trig_fast n=131072 b=128: ok 3.84 us cv 0.002
+[1215/1488 eta 7 min] vec_fdividef n=16777216 b=64: ok 378.32 us cv 0.003
+[1216/1488 eta 7 min] transpose_naive n=8192 b=1024: ok 3631.15 us cv 0.017
+[1217/1488 eta 7 min] hb_pnpoly n=5308416 b=512: ok 6363.14 us cv 0.017
+[1218/1488 eta 7 min] write_chars n=67108864 b=128: ok 1183.78 us cv 0.003
+[1219/1488 eta 7 min] cs_conv_cols n=2048 b=256: ok 128.32 us cv 0.004
+[1220/1488 eta 7 min] trig_fast n=134217728 b=64: ok 2162.45 us cv 0.001
+[1221/1488 eta 7 min] vec_mul n=16777216 b=128: ok 369.28 us cv 0.002
+[1222/1488 eta 7 min] sgemm_tiled n=3072 b=256: ok 40755.20 us cv 0.007
+[1223/1488 eta 7 min] hb_heat2d n=3264 b=512: ok 224.16 us cv 0.003
+[1224/1488 eta 7 min] sieve_shared n=16777216 b=512: ok 175.09 us cv 0.003
+[1225/1488 eta 7 min] jacobi_warp n=1024 b=64: ok 15.15 us cv 0.033
+[1226/1488 eta 7 min] hb_silu n=33554432 b=128: ok 494.13 us cv 0.001
+[1227/1488 eta 7 min] cs_reduce3 n=4194304 b=1024: ok 84.48 us cv 0.006
+[1228/1488 eta 7 min] vec_div_1pt n=16777216 b=256: ok 364.94 us cv 0.001
+[1229/1488 eta 7 min] hb_stencil1d n=131072 b=64: ok 4.51 us cv 0.001
+[1230/1488 eta 7 min] cs_nbody n=8192 b=1024: ok 1595.52 us cv 0.001
+[1231/1488 eta 7 min] cs_nbody n=65536 b=1024: ok 12187.63 us cv 0.019
+[1232/1488 eta 7 min] sieve_global n=67108864 b=1024: ok 1327.09 us cv 0.018
+[1233/1488 eta 7 min] cs_recursive_gaussian n=8192 b=512: ok 16461.89 us cv 0.008
+[1234/1488 eta 7 min] hb_conv1d n=131072 b=128: ok 4.44 us cv 0.001
+[1235/1488 eta 7 min] sieve_shared n=16777216 b=64: ok 769.46 us cv 0.001
+[1236/1488 eta 7 min] hb_mandelbrot n=4672 b=256: ok 1511.42 us cv 0.000
+[1237/1488 eta 7 min] hb_stencil1d n=3538944 b=256: ok 75.15 us cv 0.008
+[1238/1488 eta 7 min] hb_layernorm n=3456 b=512: ok 76.90 us cv 0.010
+[1239/1488 eta 7 min] cs_black_scholes n=262144 b=1024: ok 15.90 us cv 0.032
+[1240/1488 eta 7 min] hb_bsearch n=7962624 b=1024: ok 28434.46 us cv 0.007
+[1241/1488 eta 7 min] hb_pnpoly n=15925248 b=64: ok 19020.85 us cv 0.005
+[1242/1488 eta 6 min] hb_spmv_csr n=55296 b=1024: ok 184.83 us cv 0.007
+[1243/1488 eta 6 min] hb_silu n=131072 b=512: ok 2.92 us cv 0.002
+[1244/1488 eta 6 min] hist_atomic n=5505024 b=64: ok 2129.07 us cv 0.006
+[1245/1488 eta 6 min] cs_black_scholes n=1048576 b=512: ok 43.26 us cv 0.011
+[1246/1488 eta 6 min] hb_hausdorff n=458752 b=128: ok 350.24 us cv 0.010
+[1247/1488 eta 6 min] cs_conv_rows n=8192 b=64: ok 1889.97 us cv 0.001
+[1248/1488 eta 6 min] cs_reduce3 n=262144 b=128: ok 4.88 us cv 0.001
+[1249/1488 eta 6 min] transpose_tiled n=1024 b=64: ok 26.88 us cv 0.019
+[1250/1488 eta 6 min] cs_reduce0 n=16777216 b=64: ok 491.81 us cv 0.001
+[1251/1488 eta 6 min] cs_scan_shared n=134217728 b=512: ok 1963.92 us cv 0.000
+[1252/1488 eta 6 min] hb_hausdorff n=172032 b=128: ok 144.19 us cv 0.025
+[1253/1488 eta 6 min] sgemm_tiled n=256 b=64: ok 46.38 us cv 0.011
+[1254/1488 eta 6 min] hb_jenkins_hash n=221184 b=128: ok 47.10 us cv 0.014
+[1255/1488 eta 6 min] vec_fdividef n=4194304 b=512: ok 95.23 us cv 0.006
+[1256/1488 eta 6 min] vec_div n=262144 b=256: ok 13.01 us cv 0.043
+[1257/1488 eta 6 min] hist_atomic n=29360128 b=256: ok 11134.64 us cv 0.007
+[1258/1488 eta 6 min] cs_reduce2 n=1048576 b=1024: ok 48.11 us cv 0.012
+[1259/1488 eta 6 min] vec_fdividef n=65536 b=64: ok 5.40 us cv 0.001
+[1260/1488 eta 6 min] hb_lombscargle n=3211264 b=128: ok 15543.60 us cv 0.006
+[1261/1488 eta 6 min] sieve_global n=4194304 b=128: ok 376.74 us cv 0.003
+[1262/1488 eta 6 min] cs_conv_rows n=16384 b=256: ok 7224.13 us cv 0.000
+[1263/1488 eta 6 min] trig_accurate n=2097152 b=1024: ok 104.27 us cv 0.005
+[1264/1488 eta 6 min] hb_conv1d n=393216 b=256: ok 14.93 us cv 0.038
+[1265/1488 eta 6 min] vec_div_1pt n=262144 b=512: ok 10.50 us cv 0.045
+[1266/1488 eta 6 min] cs_reduce1 n=67108864 b=512: ok 2486.27 us cv 0.015
+[1267/1488 eta 6 min] hb_stencil1d n=393216 b=256: ok 12.69 us cv 0.033
+[1268/1488 eta 6 min] vec_div_1pt n=67108864 b=256: ok 1443.81 us cv 0.000
+[1269/1488 eta 6 min] hb_laplace3d n=512 b=1024: ok 3760.00 us cv 0.013
+[1270/1488 eta 6 min] hb_softmax_warp n=384 b=1024: ok 22.48 us cv 0.015
+[1271/1488 eta 6 min] cs_reduce2 n=262144 b=256: ok 11.82 us cv 0.043
+[1272/1488 eta 6 min] cs_scan_shared n=8388608 b=512: ok 126.88 us cv 0.002
+[1273/1488 eta 6 min] cs_reduce2 n=1048576 b=64: ok 29.50 us cv 0.017
+[1274/1488 eta 6 min] hb_mandelbrot n=896 b=1024: ok 93.58 us cv 0.007
+[1275/1488 eta 6 min] hb_heat2d n=3264 b=1024: ok 290.90 us cv 0.002
+[1276/1488 eta 6 min] cs_conv_rows n=2048 b=256: ok 127.87 us cv 0.005
+[1277/1488 eta 6 min] jacobi_thread n=4096 b=128: ok 481.28 us cv 0.004
+[1278/1488 eta 6 min] hist_atomic n=12648448 b=64: ok 4801.66 us cv 0.009
+[1279/1488 eta 5 min] hist_privatized n=29360128 b=1024: ok 196.61 us cv 0.005
+[1280/1488 eta 5 min] hb_layernorm n=3456 b=256: ok 75.06 us cv 0.009
+[1281/1488 eta 5 min] cs_reduce1 n=16777216 b=256: ok 546.77 us cv 0.001
+[1282/1488 eta 5 min] count_chars n=1048576 b=1024: ok 6.01 us cv 0.002
+[1283/1488 eta 5 min] jacobi_thread n=16384 b=256: ok 6469.47 us cv 0.029
+[1284/1488 eta 5 min] sgemm_naive n=1792 b=64: ok 19794.32 us cv 0.005
+[1285/1488 eta 5 min] cs_reduce3 n=262144 b=64: ok 5.26 us cv 0.001
+[1286/1488 eta 5 min] cs_black_scholes n=67108864 b=256: ok 2426.51 us cv 0.000
+[1287/1488 eta 5 min] hb_scan_bcao n=33554432 b=128: ok 1091.58 us cv 0.001
+[1288/1488 eta 5 min] hb_layernorm n=3456 b=64: ok 73.47 us cv 0.010
+[1289/1488 eta 5 min] cs_scan_shared n=2097152 b=256: ok 34.82 us cv 0.008
+[1290/1488 eta 5 min] hb_entropy n=4032 b=512: ok 1611.78 us cv 0.000
+[1291/1488 eta 5 min] hb_lombscargle n=65536 b=128: ok 425.18 us cv 0.002
+[1292/1488 eta 5 min] sgemm_naive n=416 b=256: ok 173.57 us cv 0.004
+[1293/1488 eta 5 min] vec_div_1pt n=67108864 b=128: ok 1443.84 us cv 0.000
+[1294/1488 eta 5 min] hb_lombscargle n=172032 b=256: ok 957.42 us cv 0.001
+[1295/1488 eta 5 min] hb_laplace3d n=48 b=64: ok 43.81 us cv 0.014
+[1296/1488 eta 5 min] cs_reduce2 n=4194304 b=128: ok 102.00 us cv 0.005
+[1297/1488 eta 5 min] hb_mandelbrot n=896 b=256: ok 67.98 us cv 0.008
+[1298/1488 eta 5 min] cs_reduce2 n=262144 b=128: ok 10.90 us cv 0.049
+[1299/1488 eta 5 min] cs_scan_shared n=131072 b=256: ok 3.39 us cv 0.002
+[1300/1488 eta 5 min] jacobi_thread n=16384 b=512: ok 7556.54 us cv 0.020
+[1301/1488 eta 5 min] cs_fdtd3d n=32 b=512: ok 38.91 us cv 0.012
+[1302/1488 eta 5 min] hb_stencil1d n=393216 b=512: ok 13.28 us cv 0.046
+[1303/1488 eta 5 min] cs_recursive_gaussian n=16384 b=1024: ok 41660.30 us cv 0.001
+[1304/1488 eta 5 min] hb_softmax n=1152 b=256: ok 707.68 us cv 0.003
+[1305/1488 eta 5 min] vec_div n=65536 b=512: ok 12.43 us cv 0.017
+[1306/1488 eta 5 min] cs_reduce2 n=268435456 b=128: ok 5932.85 us cv 0.010
+[1307/1488 eta 5 min] jacobi_warp n=4096 b=64: ok 128.03 us cv 0.005
+[1308/1488 eta 5 min] trig_accurate n=33554432 b=256: ok 1253.38 us cv 0.000
+[1309/1488 eta 5 min] hb_entropy n=448 b=256: ok 25.63 us cv 0.021
+[1310/1488 eta 5 min] hb_conv1d n=10616832 b=64: ok 260.02 us cv 0.004
+[1311/1488 eta 5 min] cs_fwt_radix4 n=33554432 b=256: ok 493.78 us cv 0.001
+[1312/1488 eta 5 min] hist_privatized n=5505024 b=1024: ok 45.70 us cv 0.013
+[1313/1488 eta 5 min] count_chars n=1073741824 b=512: ok 1002.22 us cv 0.001
+[1314/1488 eta 5 min] trig_fast n=8388608 b=512: ok 160.59 us cv 0.004
+[1315/1488 eta 5 min] trig_accurate n=8388608 b=64: ok 316.08 us cv 0.002
+[1316/1488 eta 5 min] jacobi_thread n=2048 b=512: ok 910.62 us cv 0.003
+[1317/1488 eta 5 min] cs_scalar_prod n=512 b=512: ok 42.45 us cv 0.014
+[1318/1488 eta 5 min] hb_hausdorff n=8388608 b=128: ok 5842.69 us cv 0.016
+[1319/1488 eta 5 min] cs_scalar_prod n=2048 b=512: ok 129.18 us cv 0.006
+[1320/1488 eta 4 min] sieve_global n=1048576 b=128: ok 326.61 us cv 0.002
+[1321/1488 eta 4 min] hb_jenkins_hash n=24576 b=64: ok 11.81 us cv 0.046
+[1322/1488 eta 4 min] cs_conv_rows n=4096 b=1024: ok 505.25 us cv 0.005
+[1323/1488 eta 4 min] hb_conv1d n=393216 b=512: ok 15.52 us cv 0.032
+[1324/1488 eta 4 min] cs_reduce2 n=268435456 b=256: ok 6682.08 us cv 0.014
+[1325/1488 eta 4 min] hb_jenkins_hash n=73728 b=64: ok 22.85 us cv 0.025
+[1326/1488 eta 4 min] jacobi_thread n=512 b=512: ok 218.88 us cv 0.003
+[1327/1488 eta 4 min] jacobi_thread n=1024 b=1024: ok 1042.83 us cv 0.002
+[1328/1488 eta 4 min] count_chars n=16777216 b=128: ok 20.45 us cv 0.019
+[1329/1488 eta 4 min] cs_nbody n=32768 b=256: ok 3289.20 us cv 0.034
+[1330/1488 eta 4 min] transpose_naive n=4096 b=64: ok 267.06 us cv 0.003
+[1331/1488 eta 4 min] vec_div_1pt n=65536 b=1024: ok 2.54 us cv 0.002
+[1332/1488 eta 4 min] hb_bsearch n=7962624 b=64: ok 26766.93 us cv 0.001
+[1333/1488 eta 4 min] cs_reduce0 n=4194304 b=1024: ok 287.90 us cv 0.002
+[1334/1488 eta 4 min] hb_layernorm n=31104 b=512: ok 585.55 us cv 0.017
+[1335/1488 eta 4 min] transpose_tiled n=1024 b=1024: ok 24.90 us cv 0.015
+[1336/1488 eta 4 min] cs_reduce2 n=262144 b=1024: ok 15.81 us cv 0.029
+[1337/1488 eta 4 min] vec_mul n=262144 b=64: ok 10.69 us cv 0.050
+[1338/1488 eta 4 min] sieve_global n=268435456 b=64: ok 13391.10 us cv 0.021
+[1339/1488 eta 4 min] cs_reduce2 n=16777216 b=64: ok 393.34 us cv 0.001
+[1340/1488 eta 4 min] cs_reduce2 n=1048576 b=256: ok 32.37 us cv 0.013
+[1341/1488 eta 4 min] vec_div_1pt n=4194304 b=1024: ok 95.38 us cv 0.005
+[1342/1488 eta 4 min] vec_div_1pt n=16777216 b=1024: ok 365.44 us cv 0.001
+[1343/1488 eta 4 min] cs_nbody n=32768 b=64: ok 4140.91 us cv 0.034
+[1344/1488 eta 4 min] hb_softmax_warp n=3456 b=128: ok 89.23 us cv 0.007
+[1345/1488 eta 4 min] cs_reduce1 n=67108864 b=128: ok 1972.93 us cv 0.000
+[1346/1488 eta 4 min] trig_fast n=524288 b=256: ok 13.50 us cv 0.043
+[1347/1488 eta 4 min] fp64_rational n=16777216 b=256: ok 3438.62 us cv 0.014
+[1348/1488 eta 4 min] vec_div n=16777216 b=512: ok 366.90 us cv 0.001
+[1349/1488 eta 4 min] hb_stencil1d n=1179648 b=256: ok 28.62 us cv 0.015
+[1350/1488 eta 4 min] jacobi_warp n=8192 b=64: ok 472.53 us cv 0.001
+[1351/1488 eta 4 min] hb_conv1d n=131072 b=64: ok 4.82 us cv 0.001
+[1352/1488 eta 4 min] cs_fwt_radix4 n=524288 b=128: ok 11.60 us cv 0.048
+[1353/1488 eta 4 min] vec_div n=16777216 b=1024: ok 366.66 us cv 0.001
+[1354/1488 eta 4 min] trig_accurate n=131072 b=256: ok 10.03 us cv 0.037
+[1355/1488 eta 4 min] cs_reduce6 n=262144 b=256: ok 3.49 us cv 0.001
+[1356/1488 eta 4 min] sieve_global n=16777216 b=256: ok 390.32 us cv 0.012
+[1357/1488 eta 3 min] hb_laplace3d n=80 b=512: ok 94.22 us cv 0.004
+[1358/1488 eta 3 min] cs_nbody n=131072 b=512: ok 47329.39 us cv 0.000
+[1359/1488 eta 3 min] transpose_naive n=1024 b=1024: ok 59.87 us cv 0.012
+[1360/1488 eta 3 min] hb_stencil1d n=10616832 b=1024: ok 263.50 us cv 0.002
+[1361/1488 eta 3 min] count_chars n=16777216 b=64: ok 20.48 us cv 0.012
+[1362/1488 eta 3 min] hb_lombscargle n=3211264 b=64: ok 15552.30 us cv 0.010
+[1363/1488 eta 3 min] cs_reduce0 n=262144 b=512: ok 18.43 us cv 0.014
+[1364/1488 eta 3 min] hist_atomic n=1048576 b=512: ok 408.74 us cv 0.002
+[1365/1488 eta 3 min] vec_mul n=16777216 b=64: ok 378.88 us cv 0.003
+[1366/1488 eta 3 min] sieve_shared n=1048576 b=256: ok 187.15 us cv 0.003
+[1367/1488 eta 3 min] cs_black_scholes n=1048576 b=1024: ok 43.79 us cv 0.012
+[1368/1488 eta 3 min] cs_reduce6 n=67108864 b=256: ok 479.10 us cv 0.003
+[1369/1488 eta 3 min] hb_silu n=1179648 b=256: ok 21.57 us cv 0.029
+[1370/1488 eta 3 min] hb_softmax_warp n=128 b=512: ok 16.56 us cv 0.027
+[1371/1488 eta 3 min] trig_accurate n=134217728 b=128: ok 4751.65 us cv 0.019
+[1372/1488 eta 3 min] hb_spmv_csr n=55296 b=256: ok 129.17 us cv 0.006
+[1373/1488 eta 3 min] hb_bsearch n=884736 b=512: ok 503.95 us cv 0.001
+[1374/1488 eta 3 min] transpose_tiled n=4096 b=256: ok 263.15 us cv 0.008
+[1375/1488 eta 3 min] hb_conv1d n=3538944 b=256: ok 97.44 us cv 0.007
+[1376/1488 eta 3 min] cs_recursive_gaussian n=1024 b=512: ok 1824.83 us cv 0.001
+[1377/1488 eta 3 min] hb_pnpoly n=15925248 b=256: ok 18986.37 us cv 0.000
+[1378/1488 eta 3 min] hb_jenkins_hash n=221184 b=1024: ok 52.78 us cv 0.020
+[1379/1488 eta 3 min] jacobi_thread n=2048 b=256: ok 462.21 us cv 0.011
+[1380/1488 eta 3 min] vec_div n=16777216 b=64: ok 381.36 us cv 0.003
+[1381/1488 eta 3 min] hb_conv1d n=131072 b=256: ok 4.46 us cv 0.001
+[1382/1488 eta 3 min] sieve_shared n=4194304 b=512: ok 174.08 us cv 0.003
+[1383/1488 eta 3 min] hb_pnpoly n=65536 b=1024: ok 106.74 us cv 0.005
+[1384/1488 eta 3 min] hb_conv1d n=10616832 b=128: ok 273.46 us cv 0.004
+[1385/1488 eta 3 min] hb_scan_bcao n=33554432 b=512: ok 1207.79 us cv 0.001
+[1386/1488 eta 3 min] hb_mandelbrot n=1536 b=1024: ok 250.58 us cv 0.004
+[1387/1488 eta 3 min] vec_div n=65536 b=128: ok 5.34 us cv 0.001
+[1388/1488 eta 3 min] hist_privatized n=1048576 b=128: ok 20.43 us cv 0.011
+[1389/1488 eta 3 min] hb_conv1d n=1179648 b=1024: ok 40.96 us cv 0.003
+[1390/1488 eta 3 min] hb_layernorm n=1152 b=128: ok 26.78 us cv 0.025
+[1391/1488 eta 3 min] hb_heat2d n=576 b=128: ok 10.66 us cv 0.043
+[1392/1488 eta 3 min] cs_scalar_prod n=128 b=128: ok 16.22 us cv 0.027
+[1393/1488 eta 2 min] hb_softmax_warp n=384 b=64: ok 13.57 us cv 0.039
+[1394/1488 eta 2 min] jacobi_warp n=2048 b=64: ok 42.00 us cv 0.013
+[1395/1488 eta 2 min] cs_reduce0 n=1048576 b=1024: ok 77.66 us cv 0.005
+[1396/1488 eta 2 min] hb_softmax n=1152 b=1024: ok 3071.55 us cv 0.009
+[1397/1488 eta 2 min] transpose_tiled n=2048 b=1024: ok 84.08 us cv 0.007
+[1398/1488 eta 2 min] cs_reduce6 n=4194304 b=512: ok 41.49 us cv 0.015
+[1399/1488 eta 2 min] hb_laplace3d n=512 b=128: ok 4291.68 us cv 0.039
+[1400/1488 eta 2 min] hist_privatized n=12648448 b=64: ok 104.38 us cv 0.006
+[1401/1488 eta 2 min] trig_accurate n=134217728 b=256: ok 4812.88 us cv 0.020
+[1402/1488 eta 2 min] write_chars n=1048576 b=1024: ok 47.04 us cv 0.013
+[1403/1488 eta 2 min] hb_heat2d n=5792 b=64: ok 576.74 us cv 0.001
+[1404/1488 eta 2 min] hb_scan_bcao n=10616832 b=256: ok 354.32 us cv 0.003
+[1405/1488 eta 2 min] hb_hausdorff n=3211264 b=64: ok 2336.77 us cv 0.014
+[1406/1488 eta 2 min] hb_hausdorff n=172032 b=64: ok 145.15 us cv 0.033
+[1407/1488 eta 2 min] transpose_naive n=1024 b=512: ok 57.58 us cv 0.008
+[1408/1488 eta 2 min] hb_scan_bcao n=131072 b=1024: ok 14.94 us cv 0.034
+[1409/1488 eta 2 min] vec_mul n=65536 b=256: ok 6.24 us cv 0.001
+[1410/1488 eta 2 min] hb_layernorm n=31104 b=1024: ok 680.48 us cv 0.004
+[1411/1488 eta 2 min] cs_conv_cols n=8192 b=128: ok 1298.43 us cv 0.001
+[1412/1488 eta 2 min] hb_softmax_warp n=10368 b=128: ok 241.94 us cv 0.003
+[1413/1488 eta 2 min] hb_spmv_csr n=165888 b=1024: ok 677.17 us cv 0.009
+[1414/1488 eta 2 min] hb_lombscargle n=458752 b=128: ok 2400.26 us cv 0.012
+[1415/1488 eta 2 min] hb_heat2d n=1024 b=128: ok 23.28 us cv 0.024
+[1416/1488 eta 2 min] hb_heat2d n=3264 b=64: ok 188.75 us cv 0.003
+[1417/1488 eta 2 min] cs_recursive_gaussian n=512 b=128: ok 779.12 us cv 0.001
+[1418/1488 eta 2 min] cs_reduce1 n=16777216 b=64: ok 477.81 us cv 0.001
+[1419/1488 eta 2 min] sgemm_tiled n=1792 b=64: ok 12396.51 us cv 0.010
+[1420/1488 eta 2 min] hb_conv1d n=10616832 b=256: ok 278.26 us cv 0.004
+[1421/1488 eta 2 min] trig_fast n=2097152 b=64: ok 39.06 us cv 0.009
+[1422/1488 eta 2 min] vec_mul n=65536 b=1024: ok 21.31 us cv 0.028
+[1423/1488 eta 2 min] write_chars n=67108864 b=256: ok 1173.50 us cv 0.004
+[1424/1488 eta 2 min] hb_pnpoly n=589824 b=128: ok 766.85 us cv 0.001
+[1425/1488 eta 2 min] cs_conv_cols n=1024 b=128: ok 28.64 us cv 0.021
+[1426/1488 eta 2 min] hb_lombscargle n=3211264 b=512: ok 15470.74 us cv 0.009
+[1427/1488 eta 2 min] jacobi_warp n=1024 b=256: ok 15.36 us cv 0.036
+[1428/1488 eta 2 min] hist_atomic n=1048576 b=64: ok 409.47 us cv 0.001
+[1429/1488 eta 2 min] cs_black_scholes n=67108864 b=1024: ok 2426.37 us cv 0.001
+[1430/1488 eta 2 min] hb_lombscargle n=172032 b=64: ok 949.23 us cv 0.001
+[1431/1488 eta 1 min] hb_heat2d n=5792 b=1024: ok 889.95 us cv 0.002
+[1432/1488 eta 1 min] hb_scan_bcao n=393216 b=1024: ok 28.51 us cv 0.012
+[1433/1488 eta 1 min] hb_haversine n=5971968 b=256: ok 7282.69 us cv 0.013
+[1434/1488 eta 1 min] hist_privatized n=5505024 b=256: ok 48.05 us cv 0.013
+[1435/1488 eta 1 min] hb_silu n=131072 b=1024: ok 3.14 us cv 0.001
+[1436/1488 eta 1 min] cs_fwt_radix4 n=524288 b=512: ok 11.78 us cv 0.048
+[1437/1488 eta 1 min] hist_atomic n=67108864 b=1024: ok 25442.88 us cv 0.000
+[1438/1488 eta 1 min] cs_conv_rows n=2048 b=128: ok 127.17 us cv 0.004
+[1439/1488 eta 1 min] hb_stencil1d n=393216 b=64: ok 12.94 us cv 0.045
+[1440/1488 eta 1 min] count_chars n=1048576 b=128: ok 4.32 us cv 0.001
+[1441/1488 eta 1 min] hb_hausdorff n=8388608 b=64: ok 5859.79 us cv 0.016
+[1442/1488 eta 1 min] vec_div_1pt n=67108864 b=512: ok 1443.84 us cv 0.000
+[1443/1488 eta 1 min] hb_layernorm n=31104 b=64: ok 481.39 us cv 0.005
+[1444/1488 eta 1 min] cs_black_scholes n=65536 b=512: ok 3.69 us cv 0.001
+[1445/1488 eta 1 min] hb_pnpoly n=196608 b=512: ok 274.43 us cv 0.002
+[1446/1488 eta 1 min] cs_reduce0 n=268435456 b=1024: ok 17384.22 us cv 0.000
+[1447/1488 eta 1 min] cs_recursive_gaussian n=4096 b=512: ok 7898.74 us cv 0.023
+[1448/1488 eta 1 min] hb_softmax_warp n=3456 b=512: ok 89.94 us cv 0.006
+[1449/1488 eta 1 min] cs_reduce2 n=268435456 b=1024: ok 10397.70 us cv 0.007
+[1450/1488 eta 1 min] hb_softmax_warp n=31104 b=64: ok 612.59 us cv 0.003
+[1451/1488 eta 1 min] sieve_global n=16777216 b=512: ok 351.81 us cv 0.013
+[1452/1488 eta 1 min] cs_nbody n=16384 b=64: ok 1630.13 us cv 0.001
+[1453/1488 eta 1 min] hb_pnpoly n=65536 b=512: ok 105.54 us cv 0.006
+[1454/1488 eta 1 min] jacobi_warp n=2048 b=256: ok 42.02 us cv 0.017
+[1455/1488 eta 1 min] hb_softmax_warp n=10368 b=512: ok 242.34 us cv 0.005
+[1456/1488 eta 1 min] hb_hausdorff n=65536 b=512: ok 61.52 us cv 0.030
+[1457/1488 eta 1 min] cs_reduce3 n=268435456 b=64: ok 2705.41 us cv 0.013
+[1458/1488 eta 1 min] sieve_shared n=1048576 b=512: ok 135.36 us cv 0.003
+[1459/1488 eta 1 min] cs_black_scholes n=1048576 b=128: ok 43.01 us cv 0.009
+[1460/1488 eta 1 min] sieve_shared n=67108864 b=512: ok 364.54 us cv 0.002
+[1461/1488 eta 1 min] cs_reduce0 n=1048576 b=128: ok 40.83 us cv 0.009
+[1462/1488 eta 1 min] cs_black_scholes n=4194304 b=512: ok 156.86 us cv 0.004
+[1463/1488 eta 1 min] trig_accurate n=524288 b=64: ok 25.15 us cv 0.021
+[1464/1488 eta 1 min] transpose_tiled n=1024 b=256: ok 21.94 us cv 0.029
+[1465/1488 eta 1 min] hb_hausdorff n=172032 b=512: ok 141.31 us cv 0.004
+[1466/1488 eta 1 min] hb_jenkins_hash n=663552 b=64: ok 110.42 us cv 0.009
+[1467/1488 eta 1 min] vec_div_1pt n=67108864 b=64: ok 1443.84 us cv 0.000
+[1468/1488 eta 1 min] jacobi_warp n=8192 b=128: ok 472.78 us cv 0.001
+[1469/1488 eta 0 min] cs_conv_cols n=512 b=512: ok 15.63 us cv 0.033
+[1470/1488 eta 0 min] hist_atomic n=2424832 b=1024: ok 939.50 us cv 0.001
+[1471/1488 eta 0 min] hist_privatized n=12648448 b=512: ok 91.47 us cv 0.008
+[1472/1488 eta 0 min] hb_conv1d n=1179648 b=128: ok 34.98 us cv 0.012
+[1473/1488 eta 0 min] sgemm_naive n=416 b=512: ok 131.07 us cv 0.003
+[1474/1488 eta 0 min] hb_spmv_csr n=165888 b=256: ok 336.16 us cv 0.006
+[1475/1488 eta 0 min] hb_pnpoly n=1769472 b=1024: ok 2246.70 us cv 0.001
+[1476/1488 eta 0 min] transpose_naive n=4096 b=128: ok 344.32 us cv 0.002
+[1477/1488 eta 0 min] hb_stencil1d n=131072 b=128: ok 4.37 us cv 0.002
+[1478/1488 eta 0 min] hb_scan_bcao n=1179648 b=1024: ok 68.21 us cv 0.008
+[1479/1488 eta 0 min] hb_hausdorff n=458752 b=1024: ok 359.18 us cv 0.002
+[1480/1488 eta 0 min] transpose_naive n=8192 b=128: ok 1640.45 us cv 0.002
+[1481/1488 eta 0 min] hb_hausdorff n=65536 b=1024: ok 61.44 us cv 0.007
+[1482/1488 eta 0 min] hb_pnpoly n=15925248 b=128: ok 19077.12 us cv 0.006
+[1483/1488 eta 0 min] jacobi_warp n=4096 b=1024: ok 128.78 us cv 0.004
+[1484/1488 eta 0 min] cs_recursive_gaussian n=2048 b=256: ok 3762.94 us cv 0.016
+[1485/1488 eta 0 min] hb_softmax n=128 b=512: ok 369.86 us cv 0.005
+[1486/1488 eta 0 min] hb_entropy n=1344 b=128: ok 193.36 us cv 0.003
+[1487/1488 eta 0 min] cs_reduce3 n=1048576 b=128: ok 16.48 us cv 0.019
+[1488/1488 eta 0 min] cs_recursive_gaussian n=4096 b=64: ok 7147.54 us cv 0.017
+[10:46:51] finished timing: {'ok': 1486, 'unstable': 2}
+[10:46:51] ncu pass, run sweep1: 1488 configs, 0 already done, 1488 to do (seed 597)
+[1/1488 eta 105 min] trig_fast n=33554432 b=512: ok 
+[2/1488 eta 97 min] fp64_rational n=65536 b=128: ok 
+[3/1488 eta 95 min] write_chars n=16777216 b=1024: ok 
+[4/1488 eta 94 min] hb_haversine n=24576 b=1024: ok 
+[5/1488 eta 93 min] sieve_global n=16777216 b=64: ok 
+[6/1488 eta 92 min] sgemm_naive n=256 b=64: ok 
+[7/1488 eta 92 min] hb_scan_bcao n=393216 b=512: ok 
+[8/1488 eta 91 min] sgemm_naive n=416 b=64: ok 
+[9/1488 eta 127 min] write_chars n=1073741824 b=256: ok 
+[10/1488 eta 125 min] hb_mandelbrot n=2688 b=128: ok 
+[11/1488 eta 122 min] jacobi_thread n=512 b=1024: ok 
+[12/1488 eta 119 min] transpose_tiled n=2048 b=64: ok 
+[13/1488 eta 119 min] hb_haversine n=5971968 b=64: ok 
+[14/1488 eta 122 min] write_chars n=268435456 b=256: ok 
+[15/1488 eta 119 min] transpose_tiled n=2048 b=256: ok 
+[16/1488 eta 117 min] hb_laplace3d n=128 b=256: ok 
+[17/1488 eta 116 min] cs_reduce3 n=262144 b=256: ok 
+[18/1488 eta 114 min] cs_conv_rows n=512 b=256: ok 
+[19/1488 eta 118 min] vec_div n=67108864 b=128: ok 
+[20/1488 eta 116 min] vec_mul n=65536 b=512: ok 
+[21/1488 eta 115 min] hb_bsearch n=884736 b=1024: ok 
+[22/1488 eta 114 min] hb_spmv_csr n=6144 b=512: ok 
+[23/1488 eta 112 min] fp64_rational n=65536 b=1024: ok 
+[24/1488 eta 112 min] cs_fdtd3d n=256 b=512: ok 
+[25/1488 eta 111 min] hb_laplace3d n=208 b=128: ok 
+[26/1488 eta 110 min] vec_mul n=1048576 b=1024: ok 
+[27/1488 eta 110 min] cs_reduce6 n=16777216 b=256: ok 
+[28/1488 eta 109 min] jacobi_warp n=1024 b=512: ok 
+[29/1488 eta 108 min] cs_scalar_prod n=128 b=64: ok 
+[30/1488 eta 109 min] jacobi_warp n=8192 b=1024: ok 
+[31/1488 eta 108 min] hist_privatized n=2424832 b=128: ok 
+[32/1488 eta 107 min] transpose_naive n=1024 b=128: ok 
+[33/1488 eta 107 min] cs_scan_shared n=33554432 b=128: ok 
+[34/1488 eta 114 min] hb_lombscargle n=8388608 b=512: ok 
+[35/1488 eta 114 min] jacobi_thread n=1024 b=64: ok 
+[36/1488 eta 114 min] cs_reduce2 n=67108864 b=512: ok 
+[37/1488 eta 113 min] hb_stencil1d n=10616832 b=64: ok 
+[38/1488 eta 115 min] hb_mandelbrot n=8192 b=256: ok 
+[39/1488 eta 116 min] hb_lombscargle n=458752 b=256: ok 
+[40/1488 eta 115 min] cs_scalar_prod n=2048 b=64: ok 
+[41/1488 eta 115 min] trig_fast n=2097152 b=512: ok 
+[42/1488 eta 114 min] hist_atomic n=5505024 b=512: ok 
+[43/1488 eta 113 min] transpose_naive n=256 b=1024: ok 
+[44/1488 eta 113 min] hb_silu n=3538944 b=1024: ok 
+[45/1488 eta 116 min] cs_reduce0 n=268435456 b=128: ok 
+[46/1488 eta 116 min] cs_fdtd3d n=384 b=256: ok 
+[47/1488 eta 116 min] cs_conv_cols n=4096 b=256: ok 
+[48/1488 eta 115 min] hb_haversine n=24576 b=64: ok 
+[49/1488 eta 115 min] cs_scan_shared n=33554432 b=512: ok 
+[50/1488 eta 115 min] hb_jenkins_hash n=1990656 b=512: ok 
+[51/1488 eta 114 min] cs_black_scholes n=65536 b=1024: ok 
+[52/1488 eta 116 min] hb_lombscargle n=3211264 b=1024: ok 
+[53/1488 eta 116 min] hb_hausdorff n=1212416 b=512: ok 
+[54/1488 eta 115 min] fp64_rational n=262144 b=128: ok 
+[55/1488 eta 114 min] cs_reduce3 n=4194304 b=256: ok 
+[56/1488 eta 114 min] trig_fast n=524288 b=64: ok 
+[57/1488 eta 113 min] vec_div n=65536 b=64: ok 
+[58/1488 eta 113 min] hb_mandelbrot n=4672 b=64: ok 
+[59/1488 eta 113 min] cs_scalar_prod n=512 b=64: ok 
+[60/1488 eta 112 min] cs_reduce3 n=262144 b=512: ok 
+[61/1488 eta 114 min] cs_reduce6 n=268435456 b=64: ok 
+[62/1488 eta 114 min] hb_spmv_csr n=165888 b=512: ok 
+[63/1488 eta 113 min] hb_layernorm n=10368 b=1024: ok 
+[64/1488 eta 114 min] cs_reduce3 n=67108864 b=512: ok 
+[65/1488 eta 115 min] cs_reduce3 n=268435456 b=256: ok 
+[66/1488 eta 116 min] cs_fwt_radix4 n=134217728 b=256: ok 
+[67/1488 eta 117 min] cs_black_scholes n=16777216 b=512: ok 
+[68/1488 eta 116 min] hb_jenkins_hash n=663552 b=512: ok 
+[69/1488 eta 116 min] hb_conv1d n=1179648 b=512: ok 
+[70/1488 eta 115 min] hb_entropy n=768 b=256: ok 
+[71/1488 eta 115 min] trig_accurate n=8388608 b=1024: ok 
+[72/1488 eta 115 min] hb_softmax n=10368 b=256: ok 
+[73/1488 eta 114 min] hb_heat2d n=320 b=256: ok 
+[74/1488 eta 114 min] hb_stencil1d n=393216 b=1024: ok 
+[75/1488 eta 113 min] hb_bsearch n=32768 b=64: ok 
+[76/1488 eta 113 min] hb_stencil1d n=393216 b=128: ok 
+[77/1488 eta 113 min] trig_fast n=524288 b=1024: ok 
+[78/1488 eta 113 min] sieve_shared n=1073741824 b=64: ok 
+[79/1488 eta 113 min] hb_haversine n=73728 b=512: ok 
+[80/1488 eta 112 min] jacobi_warp n=512 b=512: ok 
+[81/1488 eta 112 min] hist_atomic n=29360128 b=128: ok 
+[82/1488 eta 112 min] hist_privatized n=1048576 b=256: ok 
+[83/1488 eta 112 min] sieve_global n=1073741824 b=128: ok 
+[84/1488 eta 114 min] hb_pnpoly n=15925248 b=512: ok 
+[85/1488 eta 113 min] hb_layernorm n=384 b=1024: ok 
+[86/1488 eta 113 min] vec_fdividef n=262144 b=1024: ok 
+[87/1488 eta 112 min] sgemm_naive n=256 b=1024: ok 
+[88/1488 eta 112 min] jacobi_warp n=512 b=256: ok 
+[89/1488 eta 112 min] cs_fwt_radix4 n=524288 b=1024: ok 
+[90/1488 eta 111 min] cs_conv_rows n=4096 b=256: ok 
+[91/1488 eta 111 min] cs_scan_shared n=524288 b=1024: ok 
+[92/1488 eta 111 min] sieve_global n=67108864 b=256: ok 
+[93/1488 eta 110 min] hb_scan_bcao n=1179648 b=512: ok 
+[94/1488 eta 110 min] hist_privatized n=2424832 b=64: ok 
+[95/1488 eta 110 min] sgemm_tiled n=416 b=256: ok 
+[96/1488 eta 109 min] hb_mandelbrot n=1536 b=256: ok 
+[97/1488 eta 109 min] write_chars n=16777216 b=64: ok 
+[98/1488 eta 109 min] cs_conv_rows n=4096 b=64: ok 
+[99/1488 eta 109 min] cs_recursive_gaussian n=4096 b=128: ok 
+[100/1488 eta 109 min] hb_jenkins_hash n=1990656 b=256: ok 
+[101/1488 eta 108 min] hb_conv1d n=10616832 b=1024: ok 
+[102/1488 eta 108 min] hb_conv1d n=393216 b=128: ok 
+[103/1488 eta 108 min] fp64_rational n=1048576 b=1024: ok 
+[104/1488 eta 107 min] transpose_tiled n=256 b=256: ok 
+[105/1488 eta 107 min] hb_softmax n=1152 b=128: ok 
+[106/1488 eta 107 min] hb_softmax n=128 b=128: ok 
+[107/1488 eta 106 min] hb_haversine n=73728 b=64: ok 
+[108/1488 eta 107 min] cs_reduce3 n=67108864 b=1024: ok 
+[109/1488 eta 106 min] vec_mul n=65536 b=64: ok 
+[110/1488 eta 106 min] cs_nbody n=16384 b=256: ok 
+[111/1488 eta 106 min] trig_accurate n=134217728 b=64: ok 
+[112/1488 eta 106 min] cs_reduce1 n=4194304 b=1024: ok 
+[113/1488 eta 105 min] jacobi_thread n=512 b=128: ok 
+[114/1488 eta 105 min] hb_conv1d n=33554432 b=256: ok 
+[115/1488 eta 105 min] hb_layernorm n=1152 b=512: ok 
+[116/1488 eta 105 min] hb_scan_bcao n=1179648 b=128: ok 
+[117/1488 eta 104 min] count_chars n=1048576 b=512: ok 
+[118/1488 eta 104 min] hb_spmv_csr n=6144 b=1024: ok 
+[119/1488 eta 104 min] jacobi_thread n=8192 b=256: ok 
+[120/1488 eta 104 min] count_chars n=16777216 b=1024: ok 
+[121/1488 eta 104 min] fp64_rational n=16777216 b=512: ok 
+[122/1488 eta 104 min] jacobi_thread n=4096 b=512: ok 
+[123/1488 eta 105 min] cs_black_scholes n=67108864 b=64: ok 
+[124/1488 eta 105 min] fp64_rational n=4194304 b=1024: ok 
+[125/1488 eta 105 min] hb_jenkins_hash n=24576 b=1024: ok 
+[126/1488 eta 105 min] cs_reduce3 n=16777216 b=128: ok 
+[127/1488 eta 104 min] cs_reduce2 n=4194304 b=1024: ok 
+[128/1488 eta 104 min] vec_div_1pt n=262144 b=1024: ok 
+[129/1488 eta 104 min] hb_stencil1d n=131072 b=1024: ok 
+[130/1488 eta 104 min] cs_fdtd3d n=64 b=512: ok 
+[131/1488 eta 104 min] cs_black_scholes n=16777216 b=256: ok 
+[132/1488 eta 104 min] trig_fast n=8388608 b=128: ok 
+[133/1488 eta 104 min] count_chars n=4194304 b=64: ok 
+[134/1488 eta 104 min] fp64_rational n=4194304 b=128: ok 
+[135/1488 eta 104 min] cs_scalar_prod n=8192 b=128: ok 
+[136/1488 eta 103 min] transpose_tiled n=512 b=256: ok 
+[137/1488 eta 103 min] vec_fdividef n=1048576 b=1024: ok 
+[138/1488 eta 103 min] hist_privatized n=67108864 b=64: ok 
+[139/1488 eta 103 min] sieve_shared n=16777216 b=1024: ok 
+[140/1488 eta 103 min] hb_laplace3d n=320 b=128: ok 
+[141/1488 eta 103 min] cs_conv_cols n=8192 b=256: ok 
+[142/1488 eta 102 min] hb_spmv_csr n=497664 b=128: ok 
+[143/1488 eta 102 min] hb_softmax n=31104 b=1024: ok 
+[144/1488 eta 102 min] hb_hausdorff n=458752 b=64: ok 
+[145/1488 eta 102 min] hb_jenkins_hash n=663552 b=256: ok 
+[146/1488 eta 102 min] hb_bsearch n=294912 b=64: ok 
+[147/1488 eta 102 min] hist_atomic n=1048576 b=128: ok 
+[148/1488 eta 101 min] cs_conv_cols n=1024 b=256: ok 
+[149/1488 eta 101 min] hb_hausdorff n=1212416 b=128: ok 
+[150/1488 eta 101 min] trig_fast n=8388608 b=256: ok 
+[151/1488 eta 102 min] cs_fwt_radix4 n=134217728 b=512: ok 
+[152/1488 eta 103 min] jacobi_warp n=16384 b=64: ok 
+[153/1488 eta 102 min] vec_mul n=4194304 b=1024: ok 
+[154/1488 eta 102 min] hb_silu n=131072 b=128: ok 
+[155/1488 eta 102 min] count_chars n=268435456 b=128: ok 
+[156/1488 eta 102 min] cs_reduce0 n=67108864 b=512: ok 
+[157/1488 eta 102 min] jacobi_warp n=8192 b=512: ok 
+[158/1488 eta 102 min] hb_conv1d n=3538944 b=512: ok 
+[159/1488 eta 102 min] hb_softmax n=3456 b=512: ok 
+[160/1488 eta 101 min] cs_scan_shared n=131072 b=512: ok 
+[161/1488 eta 101 min] hb_mandelbrot n=2688 b=1024: ok 
+[162/1488 eta 101 min] sgemm_naive n=1792 b=128: ok 
+[163/1488 eta 101 min] hb_softmax n=1152 b=64: ok 
+[164/1488 eta 101 min] transpose_tiled n=4096 b=1024: ok 
+[165/1488 eta 101 min] cs_nbody n=16384 b=128: ok 
+[166/1488 eta 100 min] vec_fdividef n=65536 b=128: ok 
+[167/1488 eta 100 min] vec_div_1pt n=1048576 b=256: ok 
+[168/1488 eta 100 min] sgemm_naive n=1792 b=1024: ok 
+[169/1488 eta 100 min] jacobi_thread n=8192 b=64: ok 
+[170/1488 eta 101 min] cs_conv_rows n=16384 b=1024: ok 
+[171/1488 eta 101 min] hb_conv1d n=33554432 b=64: ok 
+[172/1488 eta 101 min] hist_atomic n=2424832 b=64: ok 
+[173/1488 eta 101 min] hb_bsearch n=294912 b=128: ok 
+[174/1488 eta 101 min] cs_reduce0 n=1048576 b=256: ok 
+[175/1488 eta 101 min] hb_pnpoly n=589824 b=256: ok 
+[176/1488 eta 100 min] hb_stencil1d n=131072 b=256: ok 
+[177/1488 eta 100 min] hist_atomic n=1048576 b=1024: ok 
+[178/1488 eta 100 min] sieve_global n=268435456 b=128: ok 
+[179/1488 eta 100 min] cs_conv_rows n=512 b=64: ok 
+[180/1488 eta 100 min] cs_scan_shared n=33554432 b=1024: ok 
+[181/1488 eta 100 min] hb_mandelbrot n=1536 b=128: ok 
+[182/1488 eta 99 min] hb_conv1d n=131072 b=1024: ok 
+[183/1488 eta 99 min] vec_fdividef n=65536 b=256: ok 
+[184/1488 eta 99 min] hb_layernorm n=384 b=512: ok 
+[185/1488 eta 99 min] sgemm_tiled n=1088 b=256: ok 
+[186/1488 eta 99 min] vec_div n=67108864 b=1024: ok 
+[187/1488 eta 99 min] hb_spmv_csr n=2048 b=1024: ok 
+[188/1488 eta 99 min] write_chars n=1048576 b=256: ok 
+[189/1488 eta 99 min] sgemm_naive n=256 b=512: ok 
+[190/1488 eta 98 min] hb_conv1d n=33554432 b=128: ok 
+[191/1488 eta 98 min] trig_accurate n=8388608 b=128: ok 
+[192/1488 eta 98 min] sieve_global n=1048576 b=64: ok 
+[193/1488 eta 98 min] hb_pnpoly n=1769472 b=64: ok 
+[194/1488 eta 98 min] cs_fwt_radix4 n=8388608 b=512: ok 
+[195/1488 eta 98 min] hb_haversine n=663552 b=256: ok 
+[196/1488 eta 98 min] hb_scan_bcao n=1179648 b=256: ok 
+[197/1488 eta 98 min] hb_stencil1d n=131072 b=512: ok 
+[198/1488 eta 98 min] transpose_naive n=512 b=256: ok 
+[199/1488 eta 97 min] cs_recursive_gaussian n=2048 b=1024: ok 
+[200/1488 eta 98 min] cs_conv_cols n=16384 b=1024: ok 
+[201/1488 eta 98 min] hb_spmv_csr n=2048 b=128: ok 
+[202/1488 eta 98 min] cs_fwt_radix4 n=2097152 b=128: ok 
+[203/1488 eta 98 min] hb_conv1d n=33554432 b=512: ok 
+[204/1488 eta 98 min] cs_reduce6 n=16777216 b=128: ok 
+[205/1488 eta 97 min] sieve_shared n=268435456 b=128: ok 
+[206/1488 eta 97 min] hb_scan_bcao n=131072 b=64: ok 
+[207/1488 eta 97 min] hb_hausdorff n=1212416 b=64: ok 
+[208/1488 eta 97 min] hb_laplace3d n=208 b=256: ok 
+[209/1488 eta 97 min] vec_div n=1048576 b=1024: ok 
+[210/1488 eta 97 min] transpose_tiled n=2048 b=512: ok 
+[211/1488 eta 97 min] hb_softmax_warp n=10368 b=1024: ok 
+[212/1488 eta 97 min] trig_fast n=134217728 b=256: ok 
+[213/1488 eta 96 min] vec_div n=1048576 b=64: ok 
+[214/1488 eta 96 min] hb_softmax_warp n=1152 b=1024: ok 
+[215/1488 eta 96 min] cs_fwt_radix4 n=8388608 b=256: ok 
+[216/1488 eta 96 min] hb_jenkins_hash n=24576 b=512: ok 
+[217/1488 eta 96 min] transpose_tiled n=1024 b=128: ok 
+[218/1488 eta 96 min] sieve_shared n=16777216 b=128: ok 
+[219/1488 eta 96 min] hb_entropy n=4032 b=256: ok 
+[220/1488 eta 95 min] cs_recursive_gaussian n=512 b=512: ok 
+[221/1488 eta 95 min] hb_pnpoly n=196608 b=1024: ok 
+[222/1488 eta 95 min] transpose_tiled n=1024 b=512: ok 
+[223/1488 eta 95 min] vec_div n=16777216 b=128: ok 
+[224/1488 eta 95 min] hb_scan_bcao n=131072 b=512: ok 
+[225/1488 eta 95 min] write_chars n=16777216 b=128: ok 
+[226/1488 eta 95 min] cs_nbody n=131072 b=64: ok 
+[227/1488 eta 95 min] count_chars n=4194304 b=512: ok 
+[228/1488 eta 95 min] vec_div n=262144 b=512: ok 
+[229/1488 eta 95 min] cs_fdtd3d n=512 b=256: ok 
+[230/1488 eta 95 min] transpose_tiled n=256 b=128: ok 
+[231/1488 eta 95 min] vec_fdividef n=1048576 b=64: ok 
+[232/1488 eta 95 min] trig_accurate n=2097152 b=128: ok 
+[233/1488 eta 95 min] sgemm_naive n=1792 b=512: ok 
+[234/1488 eta 94 min] cs_nbody n=4096 b=64: ok 
+[235/1488 eta 94 min] hb_bsearch n=32768 b=256: ok 
+[236/1488 eta 94 min] cs_reduce3 n=67108864 b=256: ok 
+[237/1488 eta 94 min] hist_atomic n=2424832 b=128: ok 
+[238/1488 eta 94 min] hb_haversine n=5971968 b=1024: ok 
+[239/1488 eta 94 min] hb_mandelbrot n=896 b=512: ok 
+[240/1488 eta 94 min] cs_nbody n=8192 b=128: ok 
+[241/1488 eta 94 min] jacobi_thread n=1024 b=256: ok 
+[242/1488 eta 93 min] hb_heat2d n=320 b=512: ok 
+[243/1488 eta 94 min] cs_reduce6 n=268435456 b=128: ok 
+[244/1488 eta 94 min] hb_softmax n=3456 b=128: ok 
+[245/1488 eta 93 min] transpose_naive n=2048 b=64: ok 
+[246/1488 eta 93 min] hb_conv1d n=3538944 b=128: ok 
+[247/1488 eta 93 min] cs_scalar_prod n=8192 b=256: ok 
+[248/1488 eta 93 min] fp64_rational n=4194304 b=64: ok 
+[249/1488 eta 93 min] cs_fwt_radix4 n=134217728 b=128: ok 
+[250/1488 eta 93 min] cs_reduce1 n=16777216 b=1024: ok 
+[251/1488 eta 94 min] cs_reduce1 n=268435456 b=64: ok 
+[252/1488 eta 94 min] write_chars n=268435456 b=64: ok 
+[253/1488 eta 94 min] hb_bsearch n=98304 b=1024: ok 
+[254/1488 eta 93 min] cs_reduce2 n=16777216 b=128: ok 
+[255/1488 eta 94 min] cs_conv_cols n=16384 b=512: ok 
+[256/1488 eta 94 min] cs_scan_shared n=524288 b=64: ok 
+[257/1488 eta 94 min] hb_bsearch n=2654208 b=128: ok 
+[258/1488 eta 94 min] sgemm_naive n=672 b=256: ok 
+[259/1488 eta 93 min] cs_black_scholes n=1048576 b=64: ok 
+[260/1488 eta 93 min] hb_mandelbrot n=512 b=1024: ok 
+[261/1488 eta 93 min] hb_conv1d n=33554432 b=1024: ok 
+[262/1488 eta 93 min] vec_div n=4194304 b=1024: ok 
+[263/1488 eta 93 min] cs_scalar_prod n=32768 b=512: ok 
+[264/1488 eta 93 min] sgemm_naive n=3072 b=64: ok 
+[265/1488 eta 93 min] hb_softmax_warp n=384 b=512: ok 
+[266/1488 eta 93 min] cs_recursive_gaussian n=2048 b=512: ok 
+[267/1488 eta 93 min] trig_accurate n=524288 b=128: ok 
+[268/1488 eta 93 min] sgemm_naive n=416 b=1024: ok 
+[269/1488 eta 93 min] hb_jenkins_hash n=221184 b=512: ok 
+[270/1488 eta 93 min] cs_scan_shared n=2097152 b=64: ok 
+[271/1488 eta 92 min] hb_softmax_warp n=3456 b=256: ok 
+[272/1488 eta 92 min] cs_fwt_radix4 n=2097152 b=512: ok 
+[273/1488 eta 92 min] count_chars n=67108864 b=512: ok 
+[274/1488 eta 92 min] sieve_shared n=67108864 b=1024: ok 
+[275/1488 eta 92 min] hb_bsearch n=884736 b=64: ok 
+[276/1488 eta 92 min] hist_privatized n=1048576 b=1024: ok 
+[277/1488 eta 92 min] transpose_naive n=256 b=256: ok 
+[278/1488 eta 91 min] hb_hausdorff n=65536 b=256: ok 
+[279/1488 eta 91 min] hb_lombscargle n=172032 b=512: ok 
+[280/1488 eta 91 min] transpose_naive n=8192 b=64: ok 
+[281/1488 eta 91 min] hb_layernorm n=10368 b=128: ok 
+[282/1488 eta 91 min] cs_fdtd3d n=384 b=128: ok 
+[283/1488 eta 91 min] count_chars n=268435456 b=64: ok 
+[284/1488 eta 91 min] cs_reduce6 n=262144 b=64: ok 
+[285/1488 eta 91 min] transpose_tiled n=8192 b=1024: ok 
+[286/1488 eta 91 min] cs_conv_cols n=8192 b=512: ok 
+[287/1488 eta 91 min] jacobi_thread n=1024 b=512: ok 
+[288/1488 eta 91 min] hb_bsearch n=294912 b=1024: ok 
+[289/1488 eta 91 min] cs_reduce1 n=67108864 b=64: ok 
+[290/1488 eta 91 min] hb_silu n=3538944 b=64: ok 
+[291/1488 eta 91 min] hb_jenkins_hash n=73728 b=1024: ok 
+[292/1488 eta 90 min] hb_mandelbrot n=512 b=512: ok 
+[293/1488 eta 90 min] hb_jenkins_hash n=24576 b=256: ok 
+[294/1488 eta 90 min] cs_reduce0 n=16777216 b=1024: ok 
+[295/1488 eta 90 min] sieve_shared n=4194304 b=256: ok 
+[296/1488 eta 90 min] cs_reduce0 n=262144 b=128: ok 
+[297/1488 eta 90 min] cs_nbody n=8192 b=64: ok 
+[298/1488 eta 90 min] sgemm_naive n=672 b=128: ok 
+[299/1488 eta 89 min] hist_privatized n=29360128 b=256: ok 
+[300/1488 eta 89 min] hb_laplace3d n=512 b=64: ok 
+[301/1488 eta 89 min] vec_fdividef n=4194304 b=64: ok 
+[302/1488 eta 89 min] hb_mandelbrot n=512 b=256: ok 
+[303/1488 eta 89 min] hb_softmax_warp n=128 b=1024: ok 
+[304/1488 eta 89 min] hb_entropy n=7040 b=512: ok 
+[305/1488 eta 89 min] transpose_naive n=8192 b=256: ok 
+[306/1488 eta 89 min] cs_scan_shared n=134217728 b=128: ok 
+[307/1488 eta 89 min] cs_nbody n=4096 b=1024: ok 
+[308/1488 eta 89 min] hb_bsearch n=7962624 b=128: ok 
+[309/1488 eta 89 min] cs_fwt_radix4 n=134217728 b=64: ok 
+[310/1488 eta 90 min] write_chars n=268435456 b=128: ok 
+[311/1488 eta 89 min] cs_fdtd3d n=256 b=256: ok 
+[312/1488 eta 89 min] hb_haversine n=24576 b=128: ok 
+[313/1488 eta 89 min] cs_reduce0 n=67108864 b=64: ok 
+[314/1488 eta 89 min] trig_accurate n=131072 b=64: ok 
+[315/1488 eta 89 min] cs_scalar_prod n=128 b=256: ok 
+[316/1488 eta 89 min] count_chars n=268435456 b=512: ok 
+[317/1488 eta 89 min] cs_conv_cols n=16384 b=128: ok 
+[318/1488 eta 89 min] trig_fast n=134217728 b=1024: ok 
+[319/1488 eta 89 min] trig_accurate n=134217728 b=1024: ok 
+[320/1488 eta 89 min] cs_fwt_radix4 n=524288 b=256: ok 
+[321/1488 eta 89 min] cs_nbody n=4096 b=256: ok 
+[322/1488 eta 89 min] hb_silu n=10616832 b=128: ok 
+[323/1488 eta 89 min] jacobi_thread n=2048 b=1024: ok 
+[324/1488 eta 89 min] transpose_naive n=1024 b=256: ok 
+[325/1488 eta 88 min] fp64_rational n=1048576 b=512: ok 
+[326/1488 eta 88 min] fp64_rational n=16777216 b=128: ok 
+[327/1488 eta 88 min] cs_scan_shared n=2097152 b=1024: ok 
+[328/1488 eta 88 min] hb_stencil1d n=10616832 b=256: ok 
+[329/1488 eta 88 min] trig_fast n=524288 b=512: ok 
+[330/1488 eta 88 min] cs_reduce0 n=1048576 b=64: ok 
+[331/1488 eta 88 min] hb_haversine n=663552 b=1024: ok 
+[332/1488 eta 88 min] hb_bsearch n=2654208 b=512: ok 
+[333/1488 eta 88 min] hb_bsearch n=7962624 b=256: ok 
+[334/1488 eta 88 min] sgemm_naive n=1088 b=1024: ok 
+[335/1488 eta 88 min] hb_haversine n=5971968 b=512: ok 
+[336/1488 eta 88 min] cs_fwt_radix4 n=33554432 b=1024: ok 
+[337/1488 eta 87 min] hb_softmax_warp n=31104 b=256: ok 
+[338/1488 eta 87 min] hb_silu n=10616832 b=256: ok 
+[339/1488 eta 87 min] cs_scan_shared n=8388608 b=64: ok 
+[340/1488 eta 87 min] sgemm_naive n=672 b=512: ok 
+[341/1488 eta 87 min] hb_spmv_csr n=18432 b=256: ok 
+[342/1488 eta 87 min] sgemm_naive n=1088 b=128: ok 
+[343/1488 eta 87 min] hb_pnpoly n=5308416 b=1024: ok 
+[344/1488 eta 87 min] hb_silu n=3538944 b=512: ok 
+[345/1488 eta 87 min] hb_pnpoly n=1769472 b=128: ok 
+[346/1488 eta 87 min] hb_scan_bcao n=1179648 b=64: ok 
+[347/1488 eta 87 min] hb_haversine n=1990656 b=256: ok 
+[348/1488 eta 86 min] hb_scan_bcao n=393216 b=128: ok 
+[349/1488 eta 86 min] hb_bsearch n=98304 b=512: ok 
+[350/1488 eta 86 min] hb_silu n=1179648 b=1024: ok 
+[351/1488 eta 86 min] sieve_global n=1073741824 b=64: ok 
+[352/1488 eta 86 min] hb_jenkins_hash n=221184 b=64: ok 
+[353/1488 eta 86 min] hb_softmax n=384 b=512: ok 
+[354/1488 eta 86 min] hist_privatized n=12648448 b=256: ok 
+[355/1488 eta 86 min] hb_haversine n=221184 b=128: ok 
+[356/1488 eta 86 min] transpose_tiled n=256 b=64: ok 
+[357/1488 eta 86 min] cs_conv_rows n=8192 b=1024: ok 
+[358/1488 eta 86 min] trig_fast n=131072 b=64: ok 
+[359/1488 eta 86 min] cs_scalar_prod n=8192 b=64: ok 
+[360/1488 eta 85 min] trig_fast n=2097152 b=1024: ok 
+[361/1488 eta 85 min] sgemm_tiled n=416 b=64: ok 
+[362/1488 eta 85 min] hb_mandelbrot n=2688 b=512: ok 
+[363/1488 eta 85 min] vec_div_1pt n=1048576 b=1024: ok 
+[364/1488 eta 85 min] vec_div n=1048576 b=256: ok 
+[365/1488 eta 85 min] hb_lombscargle n=65536 b=512: ok 
+[366/1488 eta 85 min] hb_softmax_warp n=128 b=256: ok 
+[367/1488 eta 85 min] cs_reduce3 n=1048576 b=64: ok 
+[368/1488 eta 85 min] cs_reduce3 n=16777216 b=256: ok 
+[369/1488 eta 84 min] hist_privatized n=29360128 b=512: ok 
+[370/1488 eta 84 min] hb_softmax_warp n=384 b=128: ok 
+[371/1488 eta 84 min] hb_silu n=393216 b=128: ok 
+[372/1488 eta 84 min] vec_fdividef n=1048576 b=128: ok 
+[373/1488 eta 84 min] cs_conv_cols n=4096 b=512: ok 
+[374/1488 eta 84 min] jacobi_thread n=8192 b=512: ok 
+[375/1488 eta 84 min] hist_atomic n=29360128 b=512: ok 
+[376/1488 eta 84 min] cs_recursive_gaussian n=4096 b=1024: ok 
+[377/1488 eta 84 min] hb_lombscargle n=458752 b=64: ok 
+[378/1488 eta 84 min] cs_recursive_gaussian n=8192 b=256: ok 
+[379/1488 eta 84 min] hb_scan_bcao n=33554432 b=256: ok 
+[380/1488 eta 84 min] hb_haversine n=1990656 b=64: ok 
+[381/1488 eta 84 min] hb_layernorm n=1152 b=1024: ok 
+[382/1488 eta 84 min] cs_reduce1 n=4194304 b=256: ok 
+[383/1488 eta 84 min] cs_reduce2 n=268435456 b=512: ok 
+[384/1488 eta 84 min] hb_bsearch n=98304 b=256: ok 
+[385/1488 eta 84 min] cs_nbody n=65536 b=512: ok 
+[386/1488 eta 83 min] vec_mul n=16777216 b=512: ok 
+[387/1488 eta 83 min] cs_scalar_prod n=2048 b=256: ok 
+[388/1488 eta 83 min] transpose_tiled n=4096 b=128: ok 
+[389/1488 eta 83 min] trig_fast n=33554432 b=128: ok 
+[390/1488 eta 83 min] trig_accurate n=134217728 b=512: ok 
+[391/1488 eta 83 min] cs_reduce0 n=16777216 b=512: ok 
+[392/1488 eta 83 min] hb_lombscargle n=8388608 b=128: ok 
+[393/1488 eta 83 min] trig_accurate n=33554432 b=128: ok 
+[394/1488 eta 83 min] write_chars n=4194304 b=64: ok 
+[395/1488 eta 83 min] hb_layernorm n=10368 b=256: ok 
+[396/1488 eta 83 min] cs_conv_cols n=16384 b=256: ok 
+[397/1488 eta 83 min] sgemm_naive n=3072 b=1024: ok 
+[398/1488 eta 83 min] cs_conv_cols n=512 b=256: ok 
+[399/1488 eta 83 min] cs_reduce0 n=268435456 b=64: ok 
+[400/1488 eta 83 min] vec_fdividef n=67108864 b=1024: ok 
+[401/1488 eta 83 min] fp64_rational n=262144 b=1024: ok 
+[402/1488 eta 83 min] hb_mandelbrot n=2688 b=64: ok 
+[403/1488 eta 83 min] hb_heat2d n=3264 b=256: ok 
+[404/1488 eta 83 min] cs_fdtd3d n=64 b=128: ok 
+[405/1488 eta 83 min] cs_reduce1 n=16777216 b=512: ok 
+[406/1488 eta 83 min] vec_div_1pt n=65536 b=256: ok 
+[407/1488 eta 83 min] hist_atomic n=12648448 b=128: ok 
+[408/1488 eta 83 min] vec_fdividef n=16777216 b=256: ok 
+[409/1488 eta 82 min] cs_fdtd3d n=32 b=128: ok 
+[410/1488 eta 82 min] hb_entropy n=1344 b=256: ok 
+[411/1488 eta 82 min] hb_softmax n=384 b=64: ok 
+[412/1488 eta 83 min] cs_black_scholes n=67108864 b=128: ok 
+[413/1488 eta 82 min] hb_laplace3d n=320 b=1024: ok 
+[414/1488 eta 82 min] hb_pnpoly n=589824 b=1024: ok 
+[415/1488 eta 82 min] sieve_shared n=268435456 b=512: ok 
+[416/1488 eta 82 min] trig_accurate n=131072 b=512: ok 
+[417/1488 eta 82 min] sgemm_tiled n=1088 b=64: ok 
+[418/1488 eta 82 min] sieve_shared n=4194304 b=64: ok 
+[419/1488 eta 82 min] hb_silu n=33554432 b=512: ok 
+[420/1488 eta 82 min] hb_haversine n=24576 b=512: ok 
+[421/1488 eta 83 min] cs_recursive_gaussian n=16384 b=128: ok 
+[422/1488 eta 83 min] cs_reduce2 n=262144 b=64: ok 
+[423/1488 eta 82 min] transpose_naive n=512 b=64: ok 
+[424/1488 eta 82 min] hb_silu n=393216 b=1024: ok 
+[425/1488 eta 82 min] jacobi_warp n=4096 b=256: ok 
+[426/1488 eta 82 min] hb_stencil1d n=33554432 b=256: ok 
+[427/1488 eta 82 min] hist_atomic n=67108864 b=256: ok 
+[428/1488 eta 82 min] write_chars n=1073741824 b=512: ok 
+[429/1488 eta 83 min] cs_fdtd3d n=512 b=128: ok 
+[430/1488 eta 82 min] vec_div_1pt n=262144 b=128: ok 
+[431/1488 eta 82 min] transpose_tiled n=512 b=512: ok 
+[432/1488 eta 82 min] hb_laplace3d n=128 b=64: ok 
+[433/1488 eta 82 min] cs_conv_rows n=8192 b=256: ok 
+[434/1488 eta 82 min] hb_hausdorff n=1212416 b=1024: ok 
+[435/1488 eta 82 min] hb_mandelbrot n=4672 b=512: ok 
+[436/1488 eta 82 min] hb_laplace3d n=208 b=64: ok 
+[437/1488 eta 82 min] count_chars n=4194304 b=128: ok 
+[438/1488 eta 82 min] cs_recursive_gaussian n=512 b=256: ok 
+[439/1488 eta 82 min] cs_nbody n=4096 b=512: ok 
+[440/1488 eta 81 min] vec_div n=262144 b=64: ok 
+[441/1488 eta 81 min] write_chars n=4194304 b=1024: ok 
+[442/1488 eta 81 min] hb_scan_bcao n=3538944 b=1024: ok 
+[443/1488 eta 81 min] hb_softmax_warp n=3456 b=64: ok 
+[444/1488 eta 81 min] hb_haversine n=221184 b=256: ok 
+[445/1488 eta 81 min] sieve_global n=268435456 b=512: ok 
+[446/1488 eta 81 min] cs_reduce3 n=4194304 b=64: ok 
+[447/1488 eta 81 min] hb_hausdorff n=3211264 b=128: ok 
+[448/1488 eta 81 min] hb_entropy n=768 b=512: ok 
+[449/1488 eta 81 min] hb_spmv_csr n=497664 b=512: ok 
+[450/1488 eta 80 min] trig_accurate n=8388608 b=512: ok 
+[451/1488 eta 80 min] hb_layernorm n=1152 b=256: ok 
+[452/1488 eta 80 min] hb_silu n=3538944 b=128: ok 
+[453/1488 eta 80 min] hb_lombscargle n=458752 b=512: ok 
+[454/1488 eta 80 min] hb_scan_bcao n=3538944 b=256: ok 
+[455/1488 eta 80 min] hb_jenkins_hash n=8192 b=512: ok 
+[456/1488 eta 80 min] hb_laplace3d n=128 b=128: ok 
+[457/1488 eta 80 min] jacobi_thread n=512 b=256: ok 
+[458/1488 eta 80 min] vec_div n=1048576 b=512: ok 
+[459/1488 eta 80 min] jacobi_thread n=4096 b=1024: ok 
+[460/1488 eta 79 min] hb_conv1d n=3538944 b=1024: ok 
+[461/1488 eta 79 min] hb_scan_bcao n=10616832 b=128: ok 
+[462/1488 eta 79 min] hb_hausdorff n=8388608 b=256: ok 
+[463/1488 eta 79 min] vec_fdividef n=1048576 b=512: ok 
+[464/1488 eta 79 min] trig_fast n=8388608 b=64: ok 
+[465/1488 eta 79 min] cs_reduce6 n=4194304 b=128: ok 
+[466/1488 eta 79 min] sieve_global n=4194304 b=512: ok 
+[467/1488 eta 79 min] hb_jenkins_hash n=1990656 b=64: ok 
+[468/1488 eta 79 min] vec_mul n=67108864 b=128: ok 
+[469/1488 eta 79 min] hb_lombscargle n=8388608 b=64: ok 
+[470/1488 eta 79 min] cs_reduce2 n=16777216 b=256: ok 
+[471/1488 eta 79 min] hb_jenkins_hash n=1990656 b=128: ok 
+[472/1488 eta 79 min] sgemm_tiled n=416 b=1024: ok 
+[473/1488 eta 79 min] hb_spmv_csr n=2048 b=64: ok 
+[474/1488 eta 79 min] hb_stencil1d n=1179648 b=128: ok 
+[475/1488 eta 79 min] hb_hausdorff n=458752 b=512: ok 
+[476/1488 eta 78 min] hb_haversine n=221184 b=64: ok 
+[477/1488 eta 78 min] hb_haversine n=663552 b=64: ok 
+[478/1488 eta 78 min] hb_silu n=33554432 b=1024: ok 
+[479/1488 eta 78 min] hb_jenkins_hash n=8192 b=64: ok 
+[480/1488 eta 78 min] write_chars n=67108864 b=64: ok 
+[481/1488 eta 78 min] hb_entropy n=7040 b=64: ok 
+[482/1488 eta 78 min] cs_recursive_gaussian n=2048 b=64: ok 
+[483/1488 eta 78 min] hist_privatized n=2424832 b=256: ok 
+[484/1488 eta 78 min] hb_softmax_warp n=10368 b=64: ok 
+[485/1488 eta 78 min] sieve_global n=268435456 b=256: ok 
+[486/1488 eta 78 min] sgemm_naive n=416 b=128: ok 
+[487/1488 eta 77 min] jacobi_warp n=1024 b=1024: ok 
+[488/1488 eta 77 min] hist_privatized n=67108864 b=1024: ok 
+[489/1488 eta 77 min] transpose_naive n=2048 b=128: ok 
+[490/1488 eta 77 min] hb_silu n=10616832 b=512: ok 
+[491/1488 eta 77 min] hb_silu n=10616832 b=1024: ok 
+[492/1488 eta 77 min] hist_privatized n=12648448 b=1024: ok 
+[493/1488 eta 77 min] cs_reduce2 n=4194304 b=64: ok 
+[494/1488 eta 77 min] fp64_rational n=16777216 b=1024: ok 
+[495/1488 eta 77 min] vec_div_1pt n=4194304 b=512: ok 
+[496/1488 eta 77 min] cs_nbody n=32768 b=512: ok 
+[497/1488 eta 77 min] count_chars n=1073741824 b=64: ok 
+[498/1488 eta 77 min] jacobi_warp n=16384 b=512: ok 
+[499/1488 eta 77 min] hb_bsearch n=884736 b=128: ok 
+[500/1488 eta 77 min] vec_div n=16777216 b=256: ok 
+[501/1488 eta 76 min] jacobi_warp n=2048 b=128: ok 
+[502/1488 eta 76 min] hb_lombscargle n=458752 b=1024: ok 
+[503/1488 eta 76 min] hb_softmax n=384 b=1024: ok 
+[504/1488 eta 76 min] hb_mandelbrot n=2688 b=256: ok 
+[505/1488 eta 76 min] hb_lombscargle n=172032 b=128: ok 
+[506/1488 eta 76 min] hb_laplace3d n=320 b=512: ok 
+[507/1488 eta 76 min] vec_mul n=262144 b=128: ok 
+[508/1488 eta 76 min] transpose_naive n=8192 b=512: ok 
+[509/1488 eta 76 min] cs_fwt_radix4 n=131072 b=256: ok 
+[510/1488 eta 76 min] cs_scan_shared n=2097152 b=512: ok 
+[511/1488 eta 76 min] cs_fwt_radix4 n=8388608 b=128: ok 
+[512/1488 eta 75 min] cs_reduce0 n=4194304 b=256: ok 
+[513/1488 eta 75 min] cs_reduce1 n=1048576 b=1024: ok 
+[514/1488 eta 75 min] cs_conv_cols n=2048 b=512: ok 
+[515/1488 eta 75 min] hb_jenkins_hash n=1990656 b=1024: ok 
+[516/1488 eta 75 min] sieve_global n=1073741824 b=256: ok 
+[517/1488 eta 75 min] cs_recursive_gaussian n=8192 b=1024: ok 
+[518/1488 eta 75 min] cs_reduce6 n=4194304 b=64: ok 
+[519/1488 eta 75 min] vec_mul n=1048576 b=128: ok 
+[520/1488 eta 75 min] hb_haversine n=663552 b=128: ok 
+[521/1488 eta 75 min] cs_recursive_gaussian n=2048 b=128: ok 
+[522/1488 eta 75 min] cs_reduce1 n=4194304 b=64: ok 
+[523/1488 eta 75 min] hb_haversine n=1990656 b=1024: ok 
+[524/1488 eta 74 min] jacobi_thread n=1024 b=128: ok 
+[525/1488 eta 74 min] vec_fdividef n=4194304 b=128: ok 
+[526/1488 eta 74 min] hb_layernorm n=128 b=64: ok 
+[527/1488 eta 74 min] cs_fwt_radix4 n=2097152 b=64: ok 
+[528/1488 eta 74 min] fp64_rational n=65536 b=256: ok 
+[529/1488 eta 74 min] cs_fdtd3d n=512 b=512: ok 
+[530/1488 eta 74 min] vec_mul n=67108864 b=64: ok 
+[531/1488 eta 74 min] jacobi_warp n=1024 b=128: ok 
+[532/1488 eta 74 min] cs_reduce0 n=1048576 b=512: ok 
+[533/1488 eta 74 min] transpose_naive n=4096 b=256: ok 
+[534/1488 eta 74 min] write_chars n=4194304 b=512: ok 
+[535/1488 eta 74 min] cs_black_scholes n=262144 b=256: ok 
+[536/1488 eta 74 min] hb_stencil1d n=3538944 b=1024: ok 
+[537/1488 eta 73 min] trig_fast n=33554432 b=1024: ok 
+[538/1488 eta 73 min] vec_div n=67108864 b=64: ok 
+[539/1488 eta 73 min] fp64_rational n=262144 b=512: ok 
+[540/1488 eta 73 min] sgemm_naive n=3072 b=128: ok 
+[541/1488 eta 73 min] count_chars n=67108864 b=256: ok 
+[542/1488 eta 73 min] hb_jenkins_hash n=221184 b=256: ok 
+[543/1488 eta 73 min] sieve_shared n=268435456 b=256: ok 
+[544/1488 eta 73 min] hb_silu n=3538944 b=256: ok 
+[545/1488 eta 73 min] trig_accurate n=131072 b=128: ok 
+[546/1488 eta 73 min] vec_div_1pt n=16777216 b=512: ok 
+[547/1488 eta 73 min] hb_pnpoly n=589824 b=512: ok 
+[548/1488 eta 73 min] hist_privatized n=29360128 b=128: ok 
+[549/1488 eta 72 min] cs_reduce0 n=67108864 b=128: ok 
+[550/1488 eta 72 min] hist_atomic n=67108864 b=64: ok 
+[551/1488 eta 72 min] hb_stencil1d n=10616832 b=128: ok 
+[552/1488 eta 72 min] vec_div n=1048576 b=128: ok 
+[553/1488 eta 72 min] hb_mandelbrot n=8192 b=64: ok 
+[554/1488 eta 72 min] cs_scalar_prod n=32768 b=256: ok 
+[555/1488 eta 72 min] cs_reduce6 n=67108864 b=512: ok 
+[556/1488 eta 72 min] hb_haversine n=73728 b=256: ok 
+[557/1488 eta 72 min] hb_laplace3d n=80 b=64: ok 
+[558/1488 eta 72 min] hb_lombscargle n=1212416 b=512: ok 
+[559/1488 eta 72 min] transpose_tiled n=8192 b=256: ok 
+[560/1488 eta 72 min] hb_softmax n=3456 b=64: ok 
+[561/1488 eta 72 min] vec_div n=262144 b=128: ok 
+[562/1488 eta 72 min] cs_black_scholes n=67108864 b=512: ok 
+[563/1488 eta 72 min] transpose_naive n=4096 b=1024: ok 
+[564/1488 eta 72 min] hist_privatized n=2424832 b=1024: ok 
+[565/1488 eta 72 min] cs_reduce3 n=1048576 b=1024: ok 
+[566/1488 eta 71 min] trig_accurate n=524288 b=1024: ok 
+[567/1488 eta 71 min] fp64_rational n=67108864 b=128: ok 
+[568/1488 eta 71 min] hb_spmv_csr n=55296 b=128: ok 
+[569/1488 eta 71 min] sieve_global n=4194304 b=64: ok 
+[570/1488 eta 71 min] vec_div n=65536 b=256: ok 
+[571/1488 eta 71 min] cs_scan_shared n=524288 b=512: ok 
+[572/1488 eta 71 min] cs_reduce2 n=67108864 b=128: ok 
+[573/1488 eta 71 min] hb_entropy n=2304 b=512: ok 
+[574/1488 eta 71 min] sieve_shared n=1073741824 b=256: ok 
+[575/1488 eta 71 min] sgemm_naive n=1088 b=512: ok 
+[576/1488 eta 71 min] cs_fdtd3d n=64 b=256: ok 
+[577/1488 eta 70 min] hb_scan_bcao n=393216 b=256: ok 
+[578/1488 eta 70 min] vec_div n=4194304 b=512: ok 
+[579/1488 eta 70 min] hb_heat2d n=1024 b=512: ok 
+[580/1488 eta 70 min] trig_accurate n=8388608 b=256: ok 
+[581/1488 eta 70 min] sieve_global n=16777216 b=1024: ok 
+[582/1488 eta 70 min] fp64_rational n=4194304 b=256: ok 
+[583/1488 eta 70 min] hb_haversine n=5971968 b=128: ok 
+[584/1488 eta 70 min] cs_black_scholes n=4194304 b=128: ok 
+[585/1488 eta 70 min] hb_entropy n=1344 b=64: ok 
+[586/1488 eta 70 min] cs_nbody n=8192 b=256: ok 
+[587/1488 eta 70 min] count_chars n=4194304 b=256: ok 
+[588/1488 eta 69 min] trig_accurate n=524288 b=512: ok 
+[589/1488 eta 69 min] hb_bsearch n=32768 b=128: ok 
+[590/1488 eta 69 min] trig_accurate n=33554432 b=64: ok 
+[591/1488 eta 69 min] jacobi_thread n=16384 b=64: ok 
+[592/1488 eta 69 min] hb_spmv_csr n=18432 b=1024: ok 
+[593/1488 eta 69 min] fp64_rational n=4194304 b=512: ok 
+[594/1488 eta 69 min] vec_div n=67108864 b=512: ok 
+[595/1488 eta 69 min] sgemm_tiled n=672 b=64: ok 
+[596/1488 eta 69 min] cs_scan_shared n=134217728 b=256: ok 
+[597/1488 eta 69 min] cs_fwt_radix4 n=8388608 b=64: ok 
+[598/1488 eta 69 min] cs_conv_rows n=4096 b=512: ok 
+[599/1488 eta 69 min] hb_silu n=1179648 b=128: ok 
+[600/1488 eta 69 min] cs_conv_rows n=1024 b=1024: ok 
+[601/1488 eta 69 min] cs_reduce6 n=67108864 b=128: ok 
+[602/1488 eta 68 min] hb_stencil1d n=33554432 b=1024: ok 
+[603/1488 eta 68 min] cs_nbody n=131072 b=256: ok 
+[604/1488 eta 68 min] vec_mul n=67108864 b=512: ok 
+[605/1488 eta 68 min] cs_fwt_radix4 n=131072 b=1024: ok 
+[606/1488 eta 68 min] jacobi_thread n=512 b=64: ok 
+[607/1488 eta 68 min] cs_recursive_gaussian n=512 b=64: ok 
+[608/1488 eta 68 min] hb_heat2d n=3264 b=128: ok 
+[609/1488 eta 68 min] hb_softmax n=10368 b=64: ok 
+[610/1488 eta 68 min] vec_fdividef n=67108864 b=128: ok 
+[611/1488 eta 68 min] cs_conv_cols n=1024 b=1024: ok 
+[612/1488 eta 68 min] fp64_rational n=1048576 b=128: ok 
+[613/1488 eta 68 min] hb_heat2d n=1824 b=64: ok 
+[614/1488 eta 68 min] hb_stencil1d n=3538944 b=64: ok 
+[615/1488 eta 67 min] hb_haversine n=221184 b=512: ok 
+[616/1488 eta 67 min] cs_reduce0 n=262144 b=1024: ok 
+[617/1488 eta 67 min] sieve_shared n=67108864 b=256: ok 
+[618/1488 eta 67 min] trig_accurate n=131072 b=1024: ok 
+[619/1488 eta 67 min] cs_reduce0 n=67108864 b=1024: ok 
+[620/1488 eta 67 min] hb_laplace3d n=208 b=1024: ok 
+[621/1488 eta 67 min] vec_mul n=4194304 b=128: ok 
+[622/1488 eta 67 min] sgemm_tiled n=672 b=1024: ok 
+[623/1488 eta 67 min] transpose_naive n=256 b=128: ok 
+[624/1488 eta 67 min] cs_conv_cols n=8192 b=1024: ok 
+[625/1488 eta 67 min] cs_reduce1 n=67108864 b=256: ok 
+[626/1488 eta 66 min] hb_haversine n=1990656 b=512: ok 
+[627/1488 eta 66 min] sgemm_tiled n=3072 b=1024: ok 
+[628/1488 eta 66 min] hb_scan_bcao n=33554432 b=1024: ok 
+[629/1488 eta 66 min] hb_laplace3d n=512 b=512: ok 
+[630/1488 eta 66 min] hb_hausdorff n=8388608 b=512: ok 
+[631/1488 eta 66 min] hb_heat2d n=5792 b=128: ok 
+[632/1488 eta 66 min] cs_reduce1 n=16777216 b=128: ok 
+[633/1488 eta 66 min] fp64_rational n=67108864 b=512: ok 
+[634/1488 eta 66 min] cs_scalar_prod n=512 b=256: ok 
+[635/1488 eta 66 min] vec_div_1pt n=16777216 b=128: ok 
+[636/1488 eta 66 min] vec_div_1pt n=4194304 b=64: ok 
+[637/1488 eta 66 min] fp64_rational n=1048576 b=256: ok 
+[638/1488 eta 66 min] hb_mandelbrot n=8192 b=128: ok 
+[639/1488 eta 66 min] cs_reduce3 n=67108864 b=64: ok 
+[640/1488 eta 66 min] cs_reduce3 n=1048576 b=512: ok 
+[641/1488 eta 65 min] hb_spmv_csr n=18432 b=64: ok 
+[642/1488 eta 65 min] cs_scalar_prod n=32 b=256: ok 
+[643/1488 eta 65 min] hb_heat2d n=1824 b=128: ok 
+[644/1488 eta 65 min] jacobi_thread n=4096 b=256: ok 
+[645/1488 eta 65 min] jacobi_warp n=512 b=1024: ok 
+[646/1488 eta 65 min] vec_mul n=4194304 b=64: ok 
+[647/1488 eta 65 min] hb_hausdorff n=8388608 b=1024: ok 
+[648/1488 eta 65 min] hb_hausdorff n=3211264 b=1024: ok 
+[649/1488 eta 65 min] hb_pnpoly n=65536 b=256: ok 
+[650/1488 eta 65 min] count_chars n=1048576 b=256: ok 
+[651/1488 eta 65 min] cs_reduce3 n=268435456 b=128: ok 
+[652/1488 eta 65 min] hb_silu n=10616832 b=64: ok 
+[653/1488 eta 65 min] hb_heat2d n=1024 b=64: ok 
+[654/1488 eta 64 min] hb_heat2d n=1824 b=512: ok 
+[655/1488 eta 64 min] count_chars n=16777216 b=256: ok 
+[656/1488 eta 64 min] sgemm_naive n=256 b=128: ok 
+[657/1488 eta 64 min] hist_privatized n=1048576 b=64: ok 
+[658/1488 eta 64 min] hb_entropy n=4032 b=128: ok 
+[659/1488 eta 64 min] cs_fwt_radix4 n=524288 b=64: ok 
+[660/1488 eta 64 min] cs_reduce2 n=67108864 b=64: ok 
+[661/1488 eta 64 min] hb_entropy n=7040 b=128: ok 
+[662/1488 eta 64 min] hb_laplace3d n=48 b=256: ok 
+[663/1488 eta 64 min] cs_conv_rows n=16384 b=512: ok 
+[664/1488 eta 64 min] vec_div_1pt n=1048576 b=64: ok 
+[665/1488 eta 64 min] vec_div n=4194304 b=128: ok 
+[666/1488 eta 64 min] fp64_rational n=262144 b=256: ok 
+[667/1488 eta 64 min] cs_scan_shared n=134217728 b=64: ok 
+[668/1488 eta 64 min] sieve_global n=1073741824 b=512: ok 
+[669/1488 eta 64 min] vec_div n=4194304 b=256: ok 
+[670/1488 eta 63 min] sgemm_tiled n=672 b=256: ok 
+[671/1488 eta 63 min] hb_layernorm n=128 b=512: ok 
+[672/1488 eta 63 min] cs_black_scholes n=1048576 b=256: ok 
+[673/1488 eta 63 min] hb_jenkins_hash n=24576 b=128: ok 
+[674/1488 eta 63 min] hb_heat2d n=320 b=1024: ok 
+[675/1488 eta 63 min] transpose_naive n=2048 b=512: ok 
+[676/1488 eta 63 min] hb_bsearch n=7962624 b=512: ok 
+[677/1488 eta 63 min] hb_softmax_warp n=31104 b=512: ok 
+[678/1488 eta 63 min] hist_privatized n=67108864 b=512: ok 
+[679/1488 eta 63 min] cs_conv_cols n=4096 b=1024: ok 
+[680/1488 eta 63 min] trig_fast n=524288 b=128: ok 
+[681/1488 eta 63 min] hb_lombscargle n=8388608 b=256: ok 
+[682/1488 eta 63 min] hist_atomic n=67108864 b=128: ok 
+[683/1488 eta 63 min] hb_spmv_csr n=497664 b=1024: ok 
+[684/1488 eta 62 min] cs_reduce3 n=262144 b=1024: ok 
+[685/1488 eta 62 min] hb_silu n=33554432 b=256: ok 
+[686/1488 eta 62 min] hb_stencil1d n=1179648 b=64: ok 
+[687/1488 eta 62 min] fp64_rational n=65536 b=64: ok 
+[688/1488 eta 62 min] hist_privatized n=2424832 b=512: ok 
+[689/1488 eta 62 min] hb_softmax_warp n=128 b=64: ok 
+[690/1488 eta 62 min] hb_softmax_warp n=31104 b=128: ok 
+[691/1488 eta 62 min] hb_layernorm n=128 b=1024: ok 
+[692/1488 eta 62 min] sgemm_tiled n=1088 b=1024: ok 
+[693/1488 eta 62 min] cs_fwt_radix4 n=2097152 b=256: ok 
+[694/1488 eta 61 min] hist_atomic n=12648448 b=256: ok 
+[695/1488 eta 61 min] vec_div n=4194304 b=64: ok 
+[696/1488 eta 61 min] hb_softmax_warp n=1152 b=64: ok 
+[697/1488 eta 61 min] cs_black_scholes n=16777216 b=1024: ok 
+[698/1488 eta 61 min] sieve_shared n=67108864 b=128: ok 
+[699/1488 eta 61 min] sieve_global n=67108864 b=128: ok 
+[700/1488 eta 61 min] hb_lombscargle n=1212416 b=64: ok 
+[701/1488 eta 61 min] vec_div_1pt n=67108864 b=1024: ok 
+[702/1488 eta 61 min] hb_pnpoly n=65536 b=64: ok 
+[703/1488 eta 61 min] count_chars n=1073741824 b=256: ok 
+[704/1488 eta 61 min] fp64_rational n=1048576 b=64: ok 
+[705/1488 eta 61 min] hb_haversine n=24576 b=256: ok 
+[706/1488 eta 61 min] hb_entropy n=448 b=64: ok 
+[707/1488 eta 61 min] cs_scalar_prod n=32 b=1024: ok 
+[708/1488 eta 60 min] vec_mul n=1048576 b=64: ok 
+[709/1488 eta 60 min] hb_layernorm n=128 b=128: ok 
+[710/1488 eta 60 min] hb_softmax n=10368 b=128: ok 
+[711/1488 eta 60 min] cs_nbody n=131072 b=1024: ok 
+[712/1488 eta 60 min] cs_reduce1 n=262144 b=256: ok 
+[713/1488 eta 60 min] hb_layernorm n=31104 b=256: ok 
+[714/1488 eta 60 min] hb_softmax n=3456 b=256: ok 
+[715/1488 eta 60 min] cs_reduce1 n=262144 b=1024: ok 
+[716/1488 eta 60 min] cs_nbody n=16384 b=1024: ok 
+[717/1488 eta 60 min] hb_lombscargle n=1212416 b=256: ok 
+[718/1488 eta 60 min] fp64_rational n=65536 b=512: ok 
+[719/1488 eta 60 min] hist_atomic n=29360128 b=1024: ok 
+[720/1488 eta 59 min] cs_black_scholes n=262144 b=512: ok 
+[721/1488 eta 59 min] count_chars n=67108864 b=64: ok 
+[722/1488 eta 59 min] cs_reduce0 n=67108864 b=256: ok 
+[723/1488 eta 59 min] hb_softmax n=128 b=1024: ok 
+[724/1488 eta 59 min] hb_conv1d n=393216 b=64: ok 
+[725/1488 eta 59 min] sgemm_naive n=3072 b=512: ok 
+[726/1488 eta 59 min] sieve_global n=4194304 b=256: ok 
+[727/1488 eta 59 min] hb_scan_bcao n=10616832 b=64: ok 
+[728/1488 eta 59 min] sieve_global n=4194304 b=1024: ok 
+[729/1488 eta 59 min] hb_softmax n=384 b=256: ok 
+[730/1488 eta 59 min] jacobi_warp n=2048 b=512: ok 
+[731/1488 eta 58 min] hb_scan_bcao n=131072 b=128: ok 
+[732/1488 eta 58 min] hb_haversine n=221184 b=1024: ok 
+[733/1488 eta 58 min] hb_mandelbrot n=4672 b=128: ok 
+[734/1488 eta 58 min] sgemm_naive n=1088 b=64: ok 
+[735/1488 eta 58 min] hb_laplace3d n=128 b=1024: ok 
+[736/1488 eta 58 min] sieve_global n=67108864 b=512: ok 
+[737/1488 eta 58 min] hb_spmv_csr n=55296 b=512: ok 
+[738/1488 eta 58 min] hb_lombscargle n=65536 b=256: ok 
+[739/1488 eta 58 min] cs_conv_cols n=512 b=1024: ok 
+[740/1488 eta 58 min] hb_pnpoly n=589824 b=64: ok 
+[741/1488 eta 58 min] cs_reduce2 n=16777216 b=1024: ok 
+[742/1488 eta 58 min] trig_fast n=2097152 b=128: ok 
+[743/1488 eta 57 min] sgemm_naive n=672 b=64: ok 
+[744/1488 eta 57 min] cs_scan_shared n=2097152 b=128: ok 
+[745/1488 eta 57 min] hb_scan_bcao n=3538944 b=64: ok 
+[746/1488 eta 57 min] trig_fast n=131072 b=1024: ok 
+[747/1488 eta 57 min] sieve_shared n=4194304 b=1024: ok 
+[748/1488 eta 57 min] trig_fast n=134217728 b=512: ok 
+[749/1488 eta 57 min] sieve_shared n=4194304 b=128: ok 
+[750/1488 eta 57 min] cs_conv_rows n=2048 b=64: ok 
+[751/1488 eta 57 min] hb_bsearch n=2654208 b=1024: ok 
+[752/1488 eta 57 min] hb_bsearch n=98304 b=128: ok 
+[753/1488 eta 57 min] hist_privatized n=67108864 b=256: ok 
+[754/1488 eta 57 min] cs_reduce6 n=262144 b=512: ok 
+[755/1488 eta 56 min] hb_spmv_csr n=55296 b=64: ok 
+[756/1488 eta 56 min] write_chars n=67108864 b=1024: ok 
+[757/1488 eta 56 min] cs_scalar_prod n=128 b=512: ok 
+[758/1488 eta 56 min] sieve_global n=67108864 b=64: ok 
+[759/1488 eta 56 min] hb_layernorm n=3456 b=128: ok 
+[760/1488 eta 56 min] transpose_tiled n=512 b=64: ok 
+[761/1488 eta 56 min] hb_heat2d n=576 b=64: ok 
+[762/1488 eta 56 min] cs_reduce6 n=1048576 b=64: ok 
+[763/1488 eta 56 min] trig_fast n=33554432 b=256: ok 
+[764/1488 eta 56 min] vec_div n=65536 b=1024: ok 
+[765/1488 eta 56 min] hb_softmax n=10368 b=1024: ok 
+[766/1488 eta 55 min] hb_lombscargle n=172032 b=1024: ok 
+[767/1488 eta 56 min] cs_recursive_gaussian n=16384 b=256: ok 
+[768/1488 eta 56 min] cs_scalar_prod n=32768 b=1024: ok 
+[769/1488 eta 56 min] sieve_global n=1048576 b=512: ok 
+[770/1488 eta 56 min] vec_mul n=4194304 b=512: ok 
+[771/1488 eta 55 min] hb_softmax_warp n=128 b=128: ok 
+[772/1488 eta 55 min] hist_atomic n=67108864 b=512: ok 
+[773/1488 eta 55 min] cs_reduce3 n=16777216 b=1024: ok 
+[774/1488 eta 55 min] sieve_shared n=1073741824 b=128: ok 
+[775/1488 eta 55 min] cs_reduce6 n=16777216 b=512: ok 
+[776/1488 eta 55 min] transpose_tiled n=8192 b=128: ok 
+[777/1488 eta 55 min] hb_scan_bcao n=10616832 b=512: ok 
+[778/1488 eta 55 min] hb_softmax_warp n=1152 b=512: ok 
+[779/1488 eta 55 min] hb_heat2d n=1824 b=256: ok 
+[780/1488 eta 55 min] cs_scalar_prod n=8192 b=512: ok 
+[781/1488 eta 55 min] vec_fdividef n=16777216 b=1024: ok 
+[782/1488 eta 55 min] sieve_shared n=1073741824 b=1024: ok 
+[783/1488 eta 55 min] count_chars n=1048576 b=64: ok 
+[784/1488 eta 54 min] hb_laplace3d n=512 b=256: ok 
+[785/1488 eta 54 min] hb_spmv_csr n=497664 b=64: ok 
+[786/1488 eta 54 min] cs_conv_rows n=1024 b=512: ok 
+[787/1488 eta 54 min] transpose_naive n=1024 b=64: ok 
+[788/1488 eta 54 min] trig_fast n=131072 b=512: ok 
+[789/1488 eta 54 min] vec_div_1pt n=1048576 b=128: ok 
+[790/1488 eta 54 min] hb_heat2d n=576 b=1024: ok 
+[791/1488 eta 54 min] sieve_global n=1048576 b=256: ok 
+[792/1488 eta 54 min] cs_reduce0 n=16777216 b=128: ok 
+[793/1488 eta 54 min] write_chars n=1048576 b=512: ok 
+[794/1488 eta 54 min] sgemm_naive n=1792 b=256: ok 
+[795/1488 eta 53 min] vec_fdividef n=262144 b=256: ok 
+[796/1488 eta 53 min] sieve_global n=16777216 b=128: ok 
+[797/1488 eta 53 min] cs_scan_shared n=8388608 b=1024: ok 
+[798/1488 eta 53 min] trig_fast n=131072 b=256: ok 
+[799/1488 eta 53 min] hb_scan_bcao n=131072 b=256: ok 
+[800/1488 eta 53 min] jacobi_thread n=2048 b=128: ok 
+[801/1488 eta 53 min] hb_laplace3d n=320 b=256: ok 
+[802/1488 eta 53 min] cs_nbody n=16384 b=512: ok 
+[803/1488 eta 53 min] vec_fdividef n=262144 b=128: ok 
+[804/1488 eta 53 min] sgemm_naive n=672 b=1024: ok 
+[805/1488 eta 53 min] cs_fdtd3d n=128 b=256: ok 
+[806/1488 eta 53 min] cs_reduce0 n=268435456 b=512: ok 
+[807/1488 eta 52 min] hb_softmax n=10368 b=512: ok 
+[808/1488 eta 52 min] cs_reduce0 n=4194304 b=512: ok 
+[809/1488 eta 52 min] cs_reduce6 n=268435456 b=512: ok 
+[810/1488 eta 52 min] cs_reduce1 n=262144 b=128: ok 
+[811/1488 eta 52 min] hb_stencil1d n=10616832 b=512: ok 
+[812/1488 eta 52 min] hb_hausdorff n=1212416 b=256: ok 
+[813/1488 eta 52 min] cs_fwt_radix4 n=131072 b=64: ok 
+[814/1488 eta 52 min] hist_privatized n=1048576 b=512: ok 
+[815/1488 eta 52 min] hist_atomic n=12648448 b=1024: ok 
+[816/1488 eta 52 min] hb_spmv_csr n=6144 b=128: ok 
+[817/1488 eta 52 min] write_chars n=1073741824 b=1024: ok 
+[818/1488 eta 52 min] jacobi_warp n=2048 b=1024: ok 
+[819/1488 eta 52 min] hb_softmax_warp n=1152 b=128: ok 
+[820/1488 eta 52 min] cs_scalar_prod n=128 b=1024: ok 
+[821/1488 eta 51 min] hb_haversine n=73728 b=128: ok 
+[822/1488 eta 51 min] vec_mul n=1048576 b=512: ok 
+[823/1488 eta 51 min] cs_reduce2 n=16777216 b=512: ok 
+[824/1488 eta 51 min] transpose_naive n=512 b=1024: ok 
+[825/1488 eta 51 min] cs_reduce2 n=67108864 b=256: ok 
+[826/1488 eta 51 min] sieve_shared n=1073741824 b=512: ok 
+[827/1488 eta 51 min] vec_mul n=262144 b=1024: ok 
+[828/1488 eta 51 min] cs_scalar_prod n=32 b=512: ok 
+[829/1488 eta 51 min] transpose_naive n=2048 b=1024: ok 
+[830/1488 eta 51 min] cs_fdtd3d n=32 b=256: ok 
+[831/1488 eta 51 min] sgemm_naive n=3072 b=256: ok 
+[832/1488 eta 51 min] hb_conv1d n=131072 b=512: ok 
+[833/1488 eta 51 min] transpose_tiled n=8192 b=512: ok 
+[834/1488 eta 50 min] hb_hausdorff n=65536 b=64: ok 
+[835/1488 eta 50 min] count_chars n=67108864 b=128: ok 
+[836/1488 eta 50 min] cs_nbody n=32768 b=128: ok 
+[837/1488 eta 50 min] cs_reduce1 n=268435456 b=128: ok 
+[838/1488 eta 50 min] hist_atomic n=5505024 b=128: ok 
+[839/1488 eta 50 min] hb_softmax n=31104 b=256: ok 
+[840/1488 eta 50 min] sieve_shared n=1048576 b=1024: ok 
+[841/1488 eta 50 min] cs_recursive_gaussian n=512 b=1024: ok 
+[842/1488 eta 50 min] hb_silu n=131072 b=256: ok 
+[843/1488 eta 50 min] cs_reduce6 n=1048576 b=256: ok 
+[844/1488 eta 50 min] hb_jenkins_hash n=8192 b=256: ok 
+[845/1488 eta 50 min] cs_reduce0 n=16777216 b=256: ok 
+[846/1488 eta 49 min] write_chars n=4194304 b=128: ok 
+[847/1488 eta 49 min] hb_bsearch n=884736 b=256: ok 
+[848/1488 eta 49 min] vec_div_1pt n=65536 b=512: ok 
+[849/1488 eta 49 min] cs_scan_shared n=8388608 b=128: ok 
+[850/1488 eta 49 min] hb_haversine n=1990656 b=128: ok 
+[851/1488 eta 49 min] hb_stencil1d n=33554432 b=512: ok 
+[852/1488 eta 49 min] cs_recursive_gaussian n=16384 b=512: ok 
+[853/1488 eta 49 min] hb_hausdorff n=3211264 b=256: ok 
+[854/1488 eta 49 min] jacobi_thread n=8192 b=128: ok 
+[855/1488 eta 49 min] hb_laplace3d n=48 b=512: ok 
+[856/1488 eta 49 min] vec_div n=262144 b=1024: ok 
+[857/1488 eta 49 min] cs_nbody n=8192 b=512: ok 
+[858/1488 eta 49 min] cs_recursive_gaussian n=8192 b=128: ok 
+[859/1488 eta 49 min] count_chars n=1073741824 b=1024: ok 
+[860/1488 eta 49 min] jacobi_warp n=16384 b=1024: ok 
+[861/1488 eta 49 min] hist_privatized n=12648448 b=128: ok 
+[862/1488 eta 49 min] cs_fwt_radix4 n=33554432 b=128: ok 
+[863/1488 eta 49 min] hist_privatized n=5505024 b=512: ok 
+[864/1488 eta 48 min] sgemm_tiled n=3072 b=64: ok 
+[865/1488 eta 48 min] hb_bsearch n=32768 b=1024: ok 
+[866/1488 eta 48 min] cs_scalar_prod n=512 b=1024: ok 
+[867/1488 eta 48 min] cs_reduce1 n=268435456 b=512: ok 
+[868/1488 eta 48 min] vec_div_1pt n=262144 b=256: ok 
+[869/1488 eta 48 min] vec_div n=67108864 b=256: ok 
+[870/1488 eta 48 min] cs_fdtd3d n=128 b=512: ok 
+[871/1488 eta 48 min] count_chars n=268435456 b=256: ok 
+[872/1488 eta 48 min] hb_heat2d n=1024 b=1024: ok 
+[873/1488 eta 48 min] hb_heat2d n=1024 b=256: ok 
+[874/1488 eta 48 min] hb_silu n=131072 b=64: ok 
+[875/1488 eta 48 min] cs_reduce2 n=262144 b=512: ok 
+[876/1488 eta 48 min] transpose_tiled n=512 b=1024: ok 
+[877/1488 eta 47 min] transpose_tiled n=256 b=512: ok 
+[878/1488 eta 47 min] hb_pnpoly n=5308416 b=128: ok 
+[879/1488 eta 47 min] write_chars n=4194304 b=256: ok 
+[880/1488 eta 47 min] cs_reduce6 n=1048576 b=128: ok 
+[881/1488 eta 47 min] hb_softmax_warp n=31104 b=1024: ok 
+[882/1488 eta 47 min] vec_fdividef n=4194304 b=256: ok 
+[883/1488 eta 47 min] cs_reduce3 n=268435456 b=1024: ok 
+[884/1488 eta 47 min] cs_black_scholes n=4194304 b=256: ok 
+[885/1488 eta 47 min] trig_fast n=8388608 b=1024: ok 
+[886/1488 eta 47 min] hb_softmax_warp n=384 b=256: ok 
+[887/1488 eta 47 min] cs_reduce1 n=262144 b=64: ok 
+[888/1488 eta 47 min] sieve_shared n=268435456 b=1024: ok 
+[889/1488 eta 47 min] write_chars n=1073741824 b=128: ok 
+[890/1488 eta 47 min] hb_jenkins_hash n=8192 b=1024: ok 
+[891/1488 eta 46 min] sgemm_tiled n=1792 b=1024: ok 
+[892/1488 eta 46 min] hb_entropy n=2304 b=128: ok 
+[893/1488 eta 46 min] cs_reduce6 n=268435456 b=256: ok 
+[894/1488 eta 46 min] cs_reduce0 n=262144 b=256: ok 
+[895/1488 eta 46 min] hb_lombscargle n=65536 b=64: ok 
+[896/1488 eta 46 min] hb_heat2d n=5792 b=256: ok 
+[897/1488 eta 46 min] cs_reduce0 n=262144 b=64: ok 
+[898/1488 eta 46 min] fp64_rational n=16777216 b=64: ok 
+[899/1488 eta 46 min] count_chars n=268435456 b=1024: ok 
+[900/1488 eta 46 min] hb_entropy n=1344 b=512: ok 
+[901/1488 eta 46 min] hb_hausdorff n=65536 b=128: ok 
+[902/1488 eta 46 min] hb_mandelbrot n=1536 b=512: ok 
+[903/1488 eta 46 min] hb_layernorm n=384 b=256: ok 
+[904/1488 eta 45 min] cs_nbody n=131072 b=128: ok 
+[905/1488 eta 45 min] vec_fdividef n=262144 b=512: ok 
+[906/1488 eta 45 min] hb_mandelbrot n=4672 b=1024: ok 
+[907/1488 eta 45 min] trig_fast n=134217728 b=128: ok 
+[908/1488 eta 45 min] hb_silu n=393216 b=64: ok 
+[909/1488 eta 45 min] hb_mandelbrot n=8192 b=512: ok 
+[910/1488 eta 45 min] cs_conv_rows n=512 b=512: ok 
+[911/1488 eta 45 min] hb_lombscargle n=3211264 b=256: ok 
+[912/1488 eta 45 min] jacobi_warp n=16384 b=128: ok 
+[913/1488 eta 45 min] jacobi_thread n=16384 b=1024: ok 
+[914/1488 eta 45 min] hb_softmax n=31104 b=128: ok 
+[915/1488 eta 45 min] hist_privatized n=5505024 b=128: ok 
+[916/1488 eta 45 min] hb_lombscargle n=65536 b=1024: ok 
+[917/1488 eta 45 min] hb_stencil1d n=1179648 b=512: ok 
+[918/1488 eta 45 min] cs_reduce3 n=1048576 b=256: ok 
+[919/1488 eta 44 min] sieve_global n=1073741824 b=1024: ok 
+[920/1488 eta 44 min] vec_mul n=1048576 b=256: ok 
+[921/1488 eta 44 min] vec_mul n=16777216 b=1024: ok 
+[922/1488 eta 44 min] transpose_tiled n=256 b=1024: ok 
+[923/1488 eta 44 min] sieve_shared n=1048576 b=128: ok 
+[924/1488 eta 44 min] cs_fwt_radix4 n=33554432 b=64: ok 
+[925/1488 eta 44 min] hb_conv1d n=1179648 b=64: ok 
+[926/1488 eta 44 min] cs_reduce0 n=4194304 b=64: ok 
+[927/1488 eta 44 min] hb_mandelbrot n=512 b=128: ok 
+[928/1488 eta 44 min] cs_black_scholes n=262144 b=128: ok 
+[929/1488 eta 44 min] hb_laplace3d n=208 b=512: ok 
+[930/1488 eta 44 min] cs_scalar_prod n=2048 b=128: ok 
+[931/1488 eta 43 min] hb_softmax n=31104 b=64: ok 
+[932/1488 eta 43 min] hb_hausdorff n=172032 b=1024: ok 
+[933/1488 eta 43 min] cs_conv_rows n=1024 b=256: ok 
+[934/1488 eta 43 min] hb_spmv_csr n=165888 b=64: ok 
+[935/1488 eta 43 min] hb_softmax n=3456 b=1024: ok 
+[936/1488 eta 43 min] sgemm_tiled n=256 b=1024: ok 
+[937/1488 eta 43 min] hb_silu n=33554432 b=64: ok 
+[938/1488 eta 43 min] cs_fwt_radix4 n=33554432 b=512: ok 
+[939/1488 eta 43 min] hb_stencil1d n=33554432 b=64: ok 
+[940/1488 eta 43 min] jacobi_warp n=4096 b=512: ok 
+[941/1488 eta 43 min] hb_pnpoly n=196608 b=128: ok 
+[942/1488 eta 43 min] cs_black_scholes n=65536 b=64: ok 
+[943/1488 eta 42 min] cs_nbody n=65536 b=256: ok 
+[944/1488 eta 42 min] cs_conv_rows n=8192 b=512: ok 
+[945/1488 eta 42 min] hb_scan_bcao n=393216 b=64: ok 
+[946/1488 eta 42 min] hb_softmax_warp n=1152 b=256: ok 
+[947/1488 eta 42 min] cs_reduce1 n=268435456 b=256: ok 
+[948/1488 eta 42 min] sieve_shared n=1048576 b=64: ok 
+[949/1488 eta 42 min] hb_softmax_warp n=3456 b=1024: ok 
+[950/1488 eta 42 min] hb_bsearch n=294912 b=512: ok 
+[951/1488 eta 42 min] cs_scalar_prod n=32 b=64: ok 
+[952/1488 eta 42 min] jacobi_warp n=16384 b=256: ok 
+[953/1488 eta 42 min] hb_stencil1d n=1179648 b=1024: ok 
+[954/1488 eta 42 min] cs_conv_rows n=2048 b=1024: ok 
+[955/1488 eta 42 min] cs_black_scholes n=65536 b=128: ok 
+[956/1488 eta 42 min] hb_pnpoly n=15925248 b=1024: ok 
+[957/1488 eta 41 min] transpose_naive n=4096 b=512: ok 
+[958/1488 eta 41 min] hb_laplace3d n=320 b=64: ok 
+[959/1488 eta 41 min] hb_hausdorff n=458752 b=256: ok 
+[960/1488 eta 41 min] hb_conv1d n=10616832 b=512: ok 
+[961/1488 eta 41 min] hb_spmv_csr n=18432 b=512: ok 
+[962/1488 eta 41 min] hist_privatized n=5505024 b=64: ok 
+[963/1488 eta 41 min] hist_privatized n=29360128 b=64: ok 
+[964/1488 eta 41 min] hb_pnpoly n=1769472 b=256: ok 
+[965/1488 eta 41 min] vec_div_1pt n=65536 b=64: ok 
+[966/1488 eta 41 min] hb_laplace3d n=80 b=1024: ok 
+[967/1488 eta 41 min] cs_reduce1 n=67108864 b=1024: ok 
+[968/1488 eta 41 min] hb_pnpoly n=5308416 b=64: ok 
+[969/1488 eta 40 min] hb_pnpoly n=65536 b=128: ok 
+[970/1488 eta 40 min] vec_div_1pt n=65536 b=128: ok 
+[971/1488 eta 40 min] hb_entropy n=768 b=64: ok 
+[972/1488 eta 40 min] cs_reduce1 n=262144 b=512: ok 
+[973/1488 eta 40 min] hb_scan_bcao n=3538944 b=128: ok 
+[974/1488 eta 40 min] jacobi_thread n=8192 b=1024: ok 
+[975/1488 eta 40 min] cs_reduce2 n=4194304 b=512: ok 
+[976/1488 eta 40 min] hb_laplace3d n=80 b=256: ok 
+[977/1488 eta 40 min] cs_reduce2 n=4194304 b=256: ok 
+[978/1488 eta 40 min] trig_accurate n=2097152 b=512: ok 
+[979/1488 eta 40 min] cs_conv_rows n=1024 b=64: ok 
+[980/1488 eta 40 min] hb_entropy n=7040 b=256: ok 
+[981/1488 eta 39 min] cs_black_scholes n=65536 b=256: ok 
+[982/1488 eta 39 min] jacobi_thread n=4096 b=64: ok 
+[983/1488 eta 39 min] cs_conv_rows n=2048 b=512: ok 
+[984/1488 eta 39 min] sgemm_naive n=256 b=256: ok 
+[985/1488 eta 39 min] hist_atomic n=5505024 b=256: ok 
+[986/1488 eta 39 min] cs_reduce3 n=16777216 b=64: ok 
+[987/1488 eta 39 min] jacobi_warp n=512 b=128: ok 
+[988/1488 eta 39 min] cs_recursive_gaussian n=16384 b=64: ok 
+[989/1488 eta 39 min] hist_atomic n=2424832 b=256: ok 
+[990/1488 eta 39 min] vec_fdividef n=1048576 b=256: ok 
+[991/1488 eta 39 min] sieve_global n=1048576 b=1024: ok 
+[992/1488 eta 39 min] cs_reduce1 n=1048576 b=64: ok 
+[993/1488 eta 39 min] hb_haversine n=663552 b=512: ok 
+[994/1488 eta 39 min] write_chars n=16777216 b=256: ok 
+[995/1488 eta 38 min] cs_conv_rows n=4096 b=128: ok 
+[996/1488 eta 38 min] cs_conv_cols n=512 b=128: ok 
+[997/1488 eta 38 min] cs_reduce2 n=67108864 b=1024: ok 
+[998/1488 eta 38 min] fp64_rational n=67108864 b=64: ok 
+[999/1488 eta 38 min] hb_entropy n=2304 b=64: ok 
+[1000/1488 eta 38 min] hist_atomic n=1048576 b=256: ok 
+[1001/1488 eta 38 min] cs_reduce3 n=268435456 b=512: ok 
+[1002/1488 eta 38 min] cs_reduce1 n=4194304 b=512: ok 
+[1003/1488 eta 38 min] hb_scan_bcao n=3538944 b=512: ok 
+[1004/1488 eta 38 min] cs_reduce6 n=4194304 b=256: ok 
+[1005/1488 eta 38 min] hist_atomic n=5505024 b=1024: ok 
+[1006/1488 eta 38 min] hist_atomic n=29360128 b=64: ok 
+[1007/1488 eta 38 min] vec_div_1pt n=16777216 b=64: ok 
+[1008/1488 eta 37 min] hb_bsearch n=2654208 b=256: ok 
+[1009/1488 eta 37 min] cs_nbody n=65536 b=128: ok 
+[1010/1488 eta 37 min] vec_mul n=67108864 b=1024: ok 
+[1011/1488 eta 37 min] jacobi_warp n=4096 b=128: ok 
+[1012/1488 eta 37 min] transpose_naive n=512 b=512: ok 
+[1013/1488 eta 37 min] hb_layernorm n=10368 b=64: ok 
+[1014/1488 eta 37 min] cs_fwt_radix4 n=2097152 b=1024: ok 
+[1015/1488 eta 37 min] trig_accurate n=2097152 b=64: ok 
+[1016/1488 eta 37 min] hb_silu n=1179648 b=512: ok 
+[1017/1488 eta 37 min] hist_privatized n=67108864 b=128: ok 
+[1018/1488 eta 37 min] cs_black_scholes n=16777216 b=128: ok 
+[1019/1488 eta 37 min] cs_reduce1 n=268435456 b=1024: ok 
+[1020/1488 eta 37 min] write_chars n=268435456 b=512: ok 
+[1021/1488 eta 36 min] hb_pnpoly n=5308416 b=256: ok 
+[1022/1488 eta 36 min] vec_div_1pt n=4194304 b=256: ok 
+[1023/1488 eta 36 min] cs_reduce0 n=4194304 b=128: ok 
+[1024/1488 eta 36 min] cs_black_scholes n=262144 b=64: ok 
+[1025/1488 eta 36 min] hb_haversine n=73728 b=1024: ok 
+[1026/1488 eta 36 min] hb_silu n=1179648 b=64: ok 
+[1027/1488 eta 36 min] cs_reduce1 n=1048576 b=128: ok 
+[1028/1488 eta 36 min] cs_conv_cols n=2048 b=128: ok 
+[1029/1488 eta 36 min] cs_reduce3 n=4194304 b=512: ok 
+[1030/1488 eta 36 min] hb_entropy n=4032 b=64: ok 
+[1031/1488 eta 36 min] hb_softmax n=1152 b=512: ok 
+[1032/1488 eta 36 min] hb_layernorm n=128 b=256: ok 
+[1033/1488 eta 35 min] count_chars n=67108864 b=1024: ok 
+[1034/1488 eta 35 min] sgemm_naive n=1088 b=256: ok 
+[1035/1488 eta 35 min] trig_accurate n=524288 b=256: ok 
+[1036/1488 eta 35 min] vec_mul n=262144 b=512: ok 
+[1037/1488 eta 35 min] cs_reduce6 n=1048576 b=512: ok 
+[1038/1488 eta 35 min] hb_spmv_csr n=165888 b=128: ok 
+[1039/1488 eta 35 min] hist_atomic n=12648448 b=512: ok 
+[1040/1488 eta 35 min] hb_lombscargle n=8388608 b=1024: ok 
+[1041/1488 eta 35 min] vec_fdividef n=65536 b=512: ok 
+[1042/1488 eta 35 min] hb_softmax n=128 b=256: ok 
+[1043/1488 eta 35 min] cs_scalar_prod n=512 b=128: ok 
+[1044/1488 eta 35 min] cs_fwt_radix4 n=134217728 b=1024: ok 
+[1045/1488 eta 35 min] hb_spmv_csr n=18432 b=128: ok 
+[1046/1488 eta 34 min] vec_div_1pt n=262144 b=64: ok 
+[1047/1488 eta 34 min] hb_softmax n=384 b=128: ok 
+[1048/1488 eta 34 min] hb_layernorm n=384 b=128: ok 
+[1049/1488 eta 34 min] hb_mandelbrot n=1536 b=64: ok 
+[1050/1488 eta 34 min] hb_layernorm n=31104 b=128: ok 
+[1051/1488 eta 34 min] hb_laplace3d n=48 b=1024: ok 
+[1052/1488 eta 34 min] cs_reduce2 n=1048576 b=128: ok 
+[1053/1488 eta 34 min] cs_black_scholes n=16777216 b=64: ok 
+[1054/1488 eta 34 min] trig_fast n=2097152 b=256: ok 
+[1055/1488 eta 34 min] cs_nbody n=4096 b=128: ok 
+[1056/1488 eta 34 min] cs_reduce6 n=262144 b=128: ok 
+[1057/1488 eta 34 min] jacobi_thread n=2048 b=64: ok 
+[1058/1488 eta 33 min] hb_mandelbrot n=512 b=64: ok 
+[1059/1488 eta 33 min] cs_nbody n=32768 b=1024: ok 
+[1060/1488 eta 33 min] cs_black_scholes n=4194304 b=1024: ok 
+[1061/1488 eta 33 min] hb_jenkins_hash n=73728 b=128: ok 
+[1062/1488 eta 33 min] hb_heat2d n=5792 b=512: ok 
+[1063/1488 eta 33 min] cs_fdtd3d n=384 b=512: ok 
+[1064/1488 eta 33 min] vec_fdividef n=262144 b=64: ok 
+[1065/1488 eta 33 min] transpose_tiled n=8192 b=64: ok 
+[1066/1488 eta 33 min] jacobi_warp n=512 b=64: ok 
+[1067/1488 eta 33 min] cs_conv_rows n=512 b=1024: ok 
+[1068/1488 eta 33 min] hb_conv1d n=393216 b=1024: ok 
+[1069/1488 eta 33 min] hb_heat2d n=320 b=128: ok 
+[1070/1488 eta 33 min] hb_layernorm n=1152 b=64: ok 
+[1071/1488 eta 32 min] cs_scan_shared n=131072 b=128: ok 
+[1072/1488 eta 32 min] cs_recursive_gaussian n=8192 b=64: ok 
+[1073/1488 eta 32 min] transpose_naive n=2048 b=256: ok 
+[1074/1488 eta 32 min] vec_div_1pt n=1048576 b=512: ok 
+[1075/1488 eta 32 min] vec_fdividef n=16777216 b=128: ok 
+[1076/1488 eta 32 min] cs_conv_rows n=1024 b=128: ok 
+[1077/1488 eta 32 min] write_chars n=1048576 b=64: ok 
+[1078/1488 eta 32 min] cs_conv_rows n=16384 b=64: ok 
+[1079/1488 eta 32 min] fp64_rational n=67108864 b=256: ok 
+[1080/1488 eta 32 min] transpose_naive n=512 b=128: ok 
+[1081/1488 eta 32 min] fp64_rational n=262144 b=64: ok 
+[1082/1488 eta 32 min] cs_reduce0 n=268435456 b=256: ok 
+[1083/1488 eta 32 min] cs_recursive_gaussian n=1024 b=256: ok 
+[1084/1488 eta 31 min] hb_jenkins_hash n=663552 b=1024: ok 
+[1085/1488 eta 31 min] hb_spmv_csr n=6144 b=256: ok 
+[1086/1488 eta 31 min] hb_softmax_warp n=10368 b=256: ok 
+[1087/1488 eta 31 min] sieve_shared n=268435456 b=64: ok 
+[1088/1488 eta 31 min] sieve_shared n=16777216 b=256: ok 
+[1089/1488 eta 31 min] hist_atomic n=2424832 b=512: ok 
+[1090/1488 eta 31 min] hb_laplace3d n=80 b=128: ok 
+[1091/1488 eta 31 min] cs_reduce2 n=1048576 b=512: ok 
+[1092/1488 eta 31 min] hb_jenkins_hash n=663552 b=128: ok 
+[1093/1488 eta 31 min] hb_jenkins_hash n=8192 b=128: ok 
+[1094/1488 eta 31 min] hb_heat2d n=1824 b=1024: ok 
+[1095/1488 eta 31 min] hb_pnpoly n=1769472 b=512: ok 
+[1096/1488 eta 30 min] vec_mul n=262144 b=256: ok 
+[1097/1488 eta 30 min] sieve_shared n=67108864 b=64: ok 
+[1098/1488 eta 30 min] transpose_tiled n=2048 b=128: ok 
+[1099/1488 eta 30 min] cs_recursive_gaussian n=1024 b=128: ok 
+[1100/1488 eta 30 min] hb_hausdorff n=172032 b=256: ok 
+[1101/1488 eta 30 min] hb_silu n=393216 b=512: ok 
+[1102/1488 eta 30 min] cs_reduce3 n=4194304 b=128: ok 
+[1103/1488 eta 30 min] trig_accurate n=33554432 b=512: ok 
+[1104/1488 eta 30 min] vec_fdividef n=67108864 b=256: ok 
+[1105/1488 eta 30 min] hb_heat2d n=320 b=64: ok 
+[1106/1488 eta 30 min] hb_bsearch n=32768 b=512: ok 
+[1107/1488 eta 30 min] count_chars n=1073741824 b=128: ok 
+[1108/1488 eta 30 min] hb_entropy n=768 b=128: ok 
+[1109/1488 eta 29 min] transpose_tiled n=4096 b=64: ok 
+[1110/1488 eta 29 min] hb_lombscargle n=1212416 b=1024: ok 
+[1111/1488 eta 29 min] hb_conv1d n=3538944 b=64: ok 
+[1112/1488 eta 29 min] trig_accurate n=33554432 b=1024: ok 
+[1113/1488 eta 29 min] hb_laplace3d n=128 b=512: ok 
+[1114/1488 eta 29 min] hb_scan_bcao n=33554432 b=64: ok 
+[1115/1488 eta 29 min] transpose_tiled n=512 b=128: ok 
+[1116/1488 eta 29 min] vec_fdividef n=65536 b=1024: ok 
+[1117/1488 eta 29 min] hb_scan_bcao n=10616832 b=1024: ok 
+[1118/1488 eta 29 min] hb_spmv_csr n=497664 b=256: ok 
+[1119/1488 eta 29 min] cs_reduce6 n=67108864 b=64: ok 
+[1120/1488 eta 29 min] cs_reduce1 n=4194304 b=128: ok 
+[1121/1488 eta 28 min] hb_stencil1d n=3538944 b=512: ok 
+[1122/1488 eta 28 min] cs_fwt_radix4 n=8388608 b=1024: ok 
+[1123/1488 eta 28 min] cs_fdtd3d n=256 b=128: ok 
+[1124/1488 eta 28 min] hb_stencil1d n=3538944 b=128: ok 
+[1125/1488 eta 28 min] write_chars n=1073741824 b=64: ok 
+[1126/1488 eta 28 min] cs_fdtd3d n=128 b=128: ok 
+[1127/1488 eta 28 min] hb_pnpoly n=196608 b=64: ok 
+[1128/1488 eta 28 min] cs_scalar_prod n=32 b=128: ok 
+[1129/1488 eta 28 min] hb_layernorm n=10368 b=512: ok 
+[1130/1488 eta 28 min] cs_conv_rows n=8192 b=128: ok 
+[1131/1488 eta 28 min] hb_layernorm n=384 b=64: ok 
+[1132/1488 eta 28 min] sgemm_tiled n=1792 b=256: ok 
+[1133/1488 eta 28 min] cs_scan_shared n=131072 b=64: ok 
+[1134/1488 eta 28 min] transpose_naive n=256 b=512: ok 
+[1135/1488 eta 27 min] vec_fdividef n=67108864 b=64: ok 
+[1136/1488 eta 27 min] transpose_tiled n=4096 b=512: ok 
+[1137/1488 eta 27 min] hb_mandelbrot n=896 b=128: ok 
+[1138/1488 eta 27 min] sieve_global n=268435456 b=1024: ok 
+[1139/1488 eta 27 min] hb_mandelbrot n=896 b=64: ok 
+[1140/1488 eta 27 min] cs_scan_shared n=33554432 b=256: ok 
+[1141/1488 eta 27 min] transpose_naive n=256 b=64: ok 
+[1142/1488 eta 27 min] jacobi_warp n=8192 b=256: ok 
+[1143/1488 eta 27 min] cs_conv_cols n=1024 b=512: ok 
+[1144/1488 eta 27 min] cs_scan_shared n=131072 b=1024: ok 
+[1145/1488 eta 27 min] cs_fwt_radix4 n=131072 b=512: ok 
+[1146/1488 eta 27 min] hb_softmax n=31104 b=512: ok 
+[1147/1488 eta 26 min] cs_recursive_gaussian n=4096 b=256: ok 
+[1148/1488 eta 26 min] cs_scan_shared n=524288 b=128: ok 
+[1149/1488 eta 26 min] hb_stencil1d n=33554432 b=128: ok 
+[1150/1488 eta 26 min] cs_scalar_prod n=32768 b=128: ok 
+[1151/1488 eta 26 min] hb_pnpoly n=196608 b=256: ok 
+[1152/1488 eta 26 min] vec_mul n=67108864 b=256: ok 
+[1153/1488 eta 26 min] cs_black_scholes n=4194304 b=64: ok 
+[1154/1488 eta 26 min] cs_reduce6 n=16777216 b=64: ok 
+[1155/1488 eta 26 min] cs_scan_shared n=134217728 b=1024: ok 
+[1156/1488 eta 26 min] hb_bsearch n=2654208 b=64: ok 
+[1157/1488 eta 26 min] hb_hausdorff n=3211264 b=512: ok 
+[1158/1488 eta 26 min] cs_recursive_gaussian n=1024 b=1024: ok 
+[1159/1488 eta 26 min] cs_reduce1 n=1048576 b=256: ok 
+[1160/1488 eta 26 min] hb_entropy n=448 b=128: ok 
+[1161/1488 eta 25 min] vec_fdividef n=16777216 b=512: ok 
+[1162/1488 eta 25 min] hb_jenkins_hash n=73728 b=512: ok 
+[1163/1488 eta 25 min] vec_div_1pt n=4194304 b=128: ok 
+[1164/1488 eta 25 min] hb_laplace3d n=48 b=128: ok 
+[1165/1488 eta 25 min] write_chars n=16777216 b=512: ok 
+[1166/1488 eta 25 min] cs_conv_rows n=512 b=128: ok 
+[1167/1488 eta 25 min] write_chars n=67108864 b=512: ok 
+[1168/1488 eta 25 min] cs_conv_cols n=2048 b=1024: ok 
+[1169/1488 eta 25 min] hb_entropy n=448 b=512: ok 
+[1170/1488 eta 25 min] cs_conv_cols n=4096 b=128: ok 
+[1171/1488 eta 25 min] hb_softmax n=128 b=64: ok 
+[1172/1488 eta 25 min] write_chars n=1048576 b=128: ok 
+[1173/1488 eta 24 min] cs_nbody n=65536 b=64: ok 
+[1174/1488 eta 24 min] hb_spmv_csr n=6144 b=64: ok 
+[1175/1488 eta 24 min] jacobi_thread n=16384 b=128: ok 
+[1176/1488 eta 24 min] hb_jenkins_hash n=73728 b=256: ok 
+[1177/1488 eta 24 min] hb_bsearch n=98304 b=64: ok 
+[1178/1488 eta 24 min] cs_scalar_prod n=32768 b=64: ok 
+[1179/1488 eta 24 min] cs_scan_shared n=8388608 b=256: ok 
+[1180/1488 eta 24 min] cs_reduce1 n=1048576 b=512: ok 
+[1181/1488 eta 24 min] hb_spmv_csr n=2048 b=256: ok 
+[1182/1488 eta 24 min] hb_silu n=393216 b=256: ok 
+[1183/1488 eta 24 min] hb_entropy n=2304 b=256: ok 
+[1184/1488 eta 24 min] cs_recursive_gaussian n=1024 b=64: ok 
+[1185/1488 eta 24 min] trig_accurate n=2097152 b=256: ok 
+[1186/1488 eta 23 min] cs_scalar_prod n=2048 b=1024: ok 
+[1187/1488 eta 23 min] hb_heat2d n=576 b=512: ok 
+[1188/1488 eta 23 min] cs_reduce3 n=16777216 b=512: ok 
+[1189/1488 eta 23 min] vec_fdividef n=67108864 b=512: ok 
+[1190/1488 eta 23 min] sgemm_tiled n=256 b=256: ok 
+[1191/1488 eta 23 min] hb_mandelbrot n=8192 b=1024: ok 
+[1192/1488 eta 23 min] vec_mul n=65536 b=128: ok 
+[1193/1488 eta 23 min] hb_spmv_csr n=2048 b=512: ok 
+[1194/1488 eta 23 min] cs_scalar_prod n=8192 b=1024: ok 
+[1195/1488 eta 23 min] count_chars n=16777216 b=512: ok 
+[1196/1488 eta 23 min] vec_mul n=16777216 b=256: ok 
+[1197/1488 eta 23 min] hb_heat2d n=576 b=256: ok 
+[1198/1488 eta 23 min] hb_layernorm n=3456 b=1024: ok 
+[1199/1488 eta 22 min] cs_fwt_radix4 n=131072 b=128: ok 
+[1200/1488 eta 22 min] cs_reduce2 n=268435456 b=64: ok 
+[1201/1488 eta 22 min] cs_reduce3 n=67108864 b=128: ok 
+[1202/1488 eta 22 min] vec_mul n=4194304 b=256: ok 
+[1203/1488 eta 22 min] cs_conv_rows n=16384 b=128: ok 
+[1204/1488 eta 22 min] write_chars n=268435456 b=1024: ok 
+[1205/1488 eta 22 min] hb_conv1d n=1179648 b=256: ok 
+[1206/1488 eta 22 min] hb_bsearch n=294912 b=256: ok 
+[1207/1488 eta 22 min] vec_fdividef n=4194304 b=1024: ok 
+[1208/1488 eta 22 min] cs_scan_shared n=33554432 b=64: ok 
+[1209/1488 eta 22 min] cs_scan_shared n=524288 b=256: ok 
+[1210/1488 eta 22 min] trig_fast n=33554432 b=64: ok 
+[1211/1488 eta 22 min] hb_lombscargle n=1212416 b=128: ok 
+[1212/1488 eta 21 min] fp64_rational n=67108864 b=1024: ok 
+[1213/1488 eta 21 min] count_chars n=4194304 b=1024: ok 
+[1214/1488 eta 21 min] trig_fast n=131072 b=128: ok 
+[1215/1488 eta 21 min] vec_fdividef n=16777216 b=64: ok 
+[1216/1488 eta 21 min] transpose_naive n=8192 b=1024: ok 
+[1217/1488 eta 21 min] hb_pnpoly n=5308416 b=512: ok 
+[1218/1488 eta 21 min] write_chars n=67108864 b=128: ok 
+[1219/1488 eta 21 min] cs_conv_cols n=2048 b=256: ok 
+[1220/1488 eta 21 min] trig_fast n=134217728 b=64: ok 
+[1221/1488 eta 21 min] vec_mul n=16777216 b=128: ok 
+[1222/1488 eta 21 min] sgemm_tiled n=3072 b=256: ok 
+[1223/1488 eta 21 min] hb_heat2d n=3264 b=512: ok 
+[1224/1488 eta 21 min] sieve_shared n=16777216 b=512: ok 
+[1225/1488 eta 20 min] jacobi_warp n=1024 b=64: ok 
+[1226/1488 eta 20 min] hb_silu n=33554432 b=128: ok 
+[1227/1488 eta 20 min] cs_reduce3 n=4194304 b=1024: ok 
+[1228/1488 eta 20 min] vec_div_1pt n=16777216 b=256: ok 
+[1229/1488 eta 20 min] hb_stencil1d n=131072 b=64: ok 
+[1230/1488 eta 20 min] cs_nbody n=8192 b=1024: ok 
+[1231/1488 eta 20 min] cs_nbody n=65536 b=1024: ok 
+[1232/1488 eta 20 min] sieve_global n=67108864 b=1024: ok 
+[1233/1488 eta 20 min] cs_recursive_gaussian n=8192 b=512: ok 
+[1234/1488 eta 20 min] hb_conv1d n=131072 b=128: ok 
+[1235/1488 eta 20 min] sieve_shared n=16777216 b=64: ok 
+[1236/1488 eta 20 min] hb_mandelbrot n=4672 b=256: ok 
+[1237/1488 eta 20 min] hb_stencil1d n=3538944 b=256: ok 
+[1238/1488 eta 19 min] hb_layernorm n=3456 b=512: ok 
+[1239/1488 eta 19 min] cs_black_scholes n=262144 b=1024: ok 
+[1240/1488 eta 19 min] hb_bsearch n=7962624 b=1024: ok 
+[1241/1488 eta 19 min] hb_pnpoly n=15925248 b=64: ok 
+[1242/1488 eta 19 min] hb_spmv_csr n=55296 b=1024: ok 
+[1243/1488 eta 19 min] hb_silu n=131072 b=512: ok 
+[1244/1488 eta 19 min] hist_atomic n=5505024 b=64: ok 
+[1245/1488 eta 19 min] cs_black_scholes n=1048576 b=512: ok 
+[1246/1488 eta 19 min] hb_hausdorff n=458752 b=128: ok 
+[1247/1488 eta 19 min] cs_conv_rows n=8192 b=64: ok 
+[1248/1488 eta 19 min] cs_reduce3 n=262144 b=128: ok 
+[1249/1488 eta 19 min] transpose_tiled n=1024 b=64: ok 
+[1250/1488 eta 19 min] cs_reduce0 n=16777216 b=64: ok 
+[1251/1488 eta 18 min] cs_scan_shared n=134217728 b=512: ok 
+[1252/1488 eta 18 min] hb_hausdorff n=172032 b=128: ok 
+[1253/1488 eta 18 min] sgemm_tiled n=256 b=64: ok 
+[1254/1488 eta 18 min] hb_jenkins_hash n=221184 b=128: ok 
+[1255/1488 eta 18 min] vec_fdividef n=4194304 b=512: ok 
+[1256/1488 eta 18 min] vec_div n=262144 b=256: ok 
+[1257/1488 eta 18 min] hist_atomic n=29360128 b=256: ok 
+[1258/1488 eta 18 min] cs_reduce2 n=1048576 b=1024: ok 
+[1259/1488 eta 18 min] vec_fdividef n=65536 b=64: ok 
+[1260/1488 eta 18 min] hb_lombscargle n=3211264 b=128: ok 
+[1261/1488 eta 18 min] sieve_global n=4194304 b=128: ok 
+[1262/1488 eta 18 min] cs_conv_rows n=16384 b=256: ok 
+[1263/1488 eta 18 min] trig_accurate n=2097152 b=1024: ok 
+[1264/1488 eta 17 min] hb_conv1d n=393216 b=256: ok 
+[1265/1488 eta 17 min] vec_div_1pt n=262144 b=512: ok 
+[1266/1488 eta 17 min] cs_reduce1 n=67108864 b=512: ok 
+[1267/1488 eta 17 min] hb_stencil1d n=393216 b=256: ok 
+[1268/1488 eta 17 min] vec_div_1pt n=67108864 b=256: ok 
+[1269/1488 eta 17 min] hb_laplace3d n=512 b=1024: ok 
+[1270/1488 eta 17 min] hb_softmax_warp n=384 b=1024: ok 
+[1271/1488 eta 17 min] cs_reduce2 n=262144 b=256: ok 
+[1272/1488 eta 17 min] cs_scan_shared n=8388608 b=512: ok 
+[1273/1488 eta 17 min] cs_reduce2 n=1048576 b=64: ok 
+[1274/1488 eta 17 min] hb_mandelbrot n=896 b=1024: ok 
+[1275/1488 eta 17 min] hb_heat2d n=3264 b=1024: ok 
+[1276/1488 eta 16 min] cs_conv_rows n=2048 b=256: ok 
+[1277/1488 eta 16 min] jacobi_thread n=4096 b=128: ok 
+[1278/1488 eta 16 min] hist_atomic n=12648448 b=64: ok 
+[1279/1488 eta 16 min] hist_privatized n=29360128 b=1024: ok 
+[1280/1488 eta 16 min] hb_layernorm n=3456 b=256: ok 
+[1281/1488 eta 16 min] cs_reduce1 n=16777216 b=256: ok 
+[1282/1488 eta 16 min] count_chars n=1048576 b=1024: ok 
+[1283/1488 eta 16 min] jacobi_thread n=16384 b=256: ok 
+[1284/1488 eta 16 min] sgemm_naive n=1792 b=64: ok 
+[1285/1488 eta 16 min] cs_reduce3 n=262144 b=64: ok 
+[1286/1488 eta 16 min] cs_black_scholes n=67108864 b=256: ok 
+[1287/1488 eta 16 min] hb_scan_bcao n=33554432 b=128: ok 
+[1288/1488 eta 16 min] hb_layernorm n=3456 b=64: ok 
+[1289/1488 eta 15 min] cs_scan_shared n=2097152 b=256: ok 
+[1290/1488 eta 15 min] hb_entropy n=4032 b=512: ok 
+[1291/1488 eta 15 min] hb_lombscargle n=65536 b=128: ok 
+[1292/1488 eta 15 min] sgemm_naive n=416 b=256: ok 
+[1293/1488 eta 15 min] vec_div_1pt n=67108864 b=128: ok 
+[1294/1488 eta 15 min] hb_lombscargle n=172032 b=256: ok 
+[1295/1488 eta 15 min] hb_laplace3d n=48 b=64: ok 
+[1296/1488 eta 15 min] cs_reduce2 n=4194304 b=128: ok 
+[1297/1488 eta 15 min] hb_mandelbrot n=896 b=256: ok 
+[1298/1488 eta 15 min] cs_reduce2 n=262144 b=128: ok 
+[1299/1488 eta 15 min] cs_scan_shared n=131072 b=256: ok 
+[1300/1488 eta 15 min] jacobi_thread n=16384 b=512: ok 
+[1301/1488 eta 15 min] cs_fdtd3d n=32 b=512: ok 
+[1302/1488 eta 14 min] hb_stencil1d n=393216 b=512: ok 
+[1303/1488 eta 14 min] cs_recursive_gaussian n=16384 b=1024: ok 
+[1304/1488 eta 14 min] hb_softmax n=1152 b=256: ok 
+[1305/1488 eta 14 min] vec_div n=65536 b=512: ok 
+[1306/1488 eta 14 min] cs_reduce2 n=268435456 b=128: ok 
+[1307/1488 eta 14 min] jacobi_warp n=4096 b=64: ok 
+[1308/1488 eta 14 min] trig_accurate n=33554432 b=256: ok 
+[1309/1488 eta 14 min] hb_entropy n=448 b=256: ok 
+[1310/1488 eta 14 min] hb_conv1d n=10616832 b=64: ok 
+[1311/1488 eta 14 min] cs_fwt_radix4 n=33554432 b=256: ok 
+[1312/1488 eta 14 min] hist_privatized n=5505024 b=1024: ok 
+[1313/1488 eta 14 min] count_chars n=1073741824 b=512: ok 
+[1314/1488 eta 14 min] trig_fast n=8388608 b=512: ok 
+[1315/1488 eta 14 min] trig_accurate n=8388608 b=64: ok 
+[1316/1488 eta 13 min] jacobi_thread n=2048 b=512: ok 
+[1317/1488 eta 13 min] cs_scalar_prod n=512 b=512: ok 
+[1318/1488 eta 13 min] hb_hausdorff n=8388608 b=128: ok 
+[1319/1488 eta 13 min] cs_scalar_prod n=2048 b=512: ok 
+[1320/1488 eta 13 min] sieve_global n=1048576 b=128: ok 
+[1321/1488 eta 13 min] hb_jenkins_hash n=24576 b=64: ok 
+[1322/1488 eta 13 min] cs_conv_rows n=4096 b=1024: ok 
+[1323/1488 eta 13 min] hb_conv1d n=393216 b=512: ok 
+[1324/1488 eta 13 min] cs_reduce2 n=268435456 b=256: ok 
+[1325/1488 eta 13 min] hb_jenkins_hash n=73728 b=64: ok 
+[1326/1488 eta 13 min] jacobi_thread n=512 b=512: ok 
+[1327/1488 eta 13 min] jacobi_thread n=1024 b=1024: ok 
+[1328/1488 eta 13 min] count_chars n=16777216 b=128: ok 
+[1329/1488 eta 12 min] cs_nbody n=32768 b=256: ok 
+[1330/1488 eta 12 min] transpose_naive n=4096 b=64: ok 
+[1331/1488 eta 12 min] vec_div_1pt n=65536 b=1024: ok 
+[1332/1488 eta 12 min] hb_bsearch n=7962624 b=64: ok 
+[1333/1488 eta 12 min] cs_reduce0 n=4194304 b=1024: ok 
+[1334/1488 eta 12 min] hb_layernorm n=31104 b=512: ok 
+[1335/1488 eta 12 min] transpose_tiled n=1024 b=1024: ok 
+[1336/1488 eta 12 min] cs_reduce2 n=262144 b=1024: ok 
+[1337/1488 eta 12 min] vec_mul n=262144 b=64: ok 
+[1338/1488 eta 12 min] sieve_global n=268435456 b=64: ok 
+[1339/1488 eta 12 min] cs_reduce2 n=16777216 b=64: ok 
+[1340/1488 eta 12 min] cs_reduce2 n=1048576 b=256: ok 
+[1341/1488 eta 11 min] vec_div_1pt n=4194304 b=1024: ok 
+[1342/1488 eta 11 min] vec_div_1pt n=16777216 b=1024: ok 
+[1343/1488 eta 11 min] cs_nbody n=32768 b=64: ok 
+[1344/1488 eta 11 min] hb_softmax_warp n=3456 b=128: ok 
+[1345/1488 eta 11 min] cs_reduce1 n=67108864 b=128: ok 
+[1346/1488 eta 11 min] trig_fast n=524288 b=256: ok 
+[1347/1488 eta 11 min] fp64_rational n=16777216 b=256: ok 
+[1348/1488 eta 11 min] vec_div n=16777216 b=512: ok 
+[1349/1488 eta 11 min] hb_stencil1d n=1179648 b=256: ok 
+[1350/1488 eta 11 min] jacobi_warp n=8192 b=64: ok 
+[1351/1488 eta 11 min] hb_conv1d n=131072 b=64: ok 
+[1352/1488 eta 11 min] cs_fwt_radix4 n=524288 b=128: ok 
+[1353/1488 eta 11 min] vec_div n=16777216 b=1024: ok 
+[1354/1488 eta 10 min] trig_accurate n=131072 b=256: ok 
+[1355/1488 eta 10 min] cs_reduce6 n=262144 b=256: ok 
+[1356/1488 eta 10 min] sieve_global n=16777216 b=256: ok 
+[1357/1488 eta 10 min] hb_laplace3d n=80 b=512: ok 
+[1358/1488 eta 10 min] cs_nbody n=131072 b=512: ok 
+[1359/1488 eta 10 min] transpose_naive n=1024 b=1024: ok 
+[1360/1488 eta 10 min] hb_stencil1d n=10616832 b=1024: ok 
+[1361/1488 eta 10 min] count_chars n=16777216 b=64: ok 
+[1362/1488 eta 10 min] hb_lombscargle n=3211264 b=64: ok 
+[1363/1488 eta 10 min] cs_reduce0 n=262144 b=512: ok 
+[1364/1488 eta 10 min] hist_atomic n=1048576 b=512: ok 
+[1365/1488 eta 10 min] vec_mul n=16777216 b=64: ok 
+[1366/1488 eta 10 min] sieve_shared n=1048576 b=256: ok 
+[1367/1488 eta 9 min] cs_black_scholes n=1048576 b=1024: ok 
+[1368/1488 eta 9 min] cs_reduce6 n=67108864 b=256: ok 
+[1369/1488 eta 9 min] hb_silu n=1179648 b=256: ok 
+[1370/1488 eta 9 min] hb_softmax_warp n=128 b=512: ok 
+[1371/1488 eta 9 min] trig_accurate n=134217728 b=128: ok 
+[1372/1488 eta 9 min] hb_spmv_csr n=55296 b=256: ok 
+[1373/1488 eta 9 min] hb_bsearch n=884736 b=512: ok 
+[1374/1488 eta 9 min] transpose_tiled n=4096 b=256: ok 
+[1375/1488 eta 9 min] hb_conv1d n=3538944 b=256: ok 
+[1376/1488 eta 9 min] cs_recursive_gaussian n=1024 b=512: ok 
+[1377/1488 eta 9 min] hb_pnpoly n=15925248 b=256: ok 
+[1378/1488 eta 9 min] hb_jenkins_hash n=221184 b=1024: ok 
+[1379/1488 eta 9 min] jacobi_thread n=2048 b=256: ok 
+[1380/1488 eta 8 min] vec_div n=16777216 b=64: ok 
+[1381/1488 eta 8 min] hb_conv1d n=131072 b=256: ok 
+[1382/1488 eta 8 min] sieve_shared n=4194304 b=512: ok 
+[1383/1488 eta 8 min] hb_pnpoly n=65536 b=1024: ok 
+[1384/1488 eta 8 min] hb_conv1d n=10616832 b=128: ok 
+[1385/1488 eta 8 min] hb_scan_bcao n=33554432 b=512: ok 
+[1386/1488 eta 8 min] hb_mandelbrot n=1536 b=1024: ok 
+[1387/1488 eta 8 min] vec_div n=65536 b=128: ok 
+[1388/1488 eta 8 min] hist_privatized n=1048576 b=128: ok 
+[1389/1488 eta 8 min] hb_conv1d n=1179648 b=1024: ok 
+[1390/1488 eta 8 min] hb_layernorm n=1152 b=128: ok 
+[1391/1488 eta 8 min] hb_heat2d n=576 b=128: ok 
+[1392/1488 eta 7 min] cs_scalar_prod n=128 b=128: ok 
+[1393/1488 eta 7 min] hb_softmax_warp n=384 b=64: ok 
+[1394/1488 eta 7 min] jacobi_warp n=2048 b=64: ok 
+[1395/1488 eta 7 min] cs_reduce0 n=1048576 b=1024: ok 
+[1396/1488 eta 7 min] hb_softmax n=1152 b=1024: ok 
+[1397/1488 eta 7 min] transpose_tiled n=2048 b=1024: ok 
+[1398/1488 eta 7 min] cs_reduce6 n=4194304 b=512: ok 
+[1399/1488 eta 7 min] hb_laplace3d n=512 b=128: ok 
+[1400/1488 eta 7 min] hist_privatized n=12648448 b=64: ok 
+[1401/1488 eta 7 min] trig_accurate n=134217728 b=256: ok 
+[1402/1488 eta 7 min] write_chars n=1048576 b=1024: ok 
+[1403/1488 eta 7 min] hb_heat2d n=5792 b=64: ok 
+[1404/1488 eta 7 min] hb_scan_bcao n=10616832 b=256: ok 
+[1405/1488 eta 6 min] hb_hausdorff n=3211264 b=64: ok 
+[1406/1488 eta 6 min] hb_hausdorff n=172032 b=64: ok 
+[1407/1488 eta 6 min] transpose_naive n=1024 b=512: ok 
+[1408/1488 eta 6 min] hb_scan_bcao n=131072 b=1024: ok 
+[1409/1488 eta 6 min] vec_mul n=65536 b=256: ok 
+[1410/1488 eta 6 min] hb_layernorm n=31104 b=1024: ok 
+[1411/1488 eta 6 min] cs_conv_cols n=8192 b=128: ok 
+[1412/1488 eta 6 min] hb_softmax_warp n=10368 b=128: ok 
+[1413/1488 eta 6 min] hb_spmv_csr n=165888 b=1024: ok 
+[1414/1488 eta 6 min] hb_lombscargle n=458752 b=128: ok 
+[1415/1488 eta 6 min] hb_heat2d n=1024 b=128: ok 
+[1416/1488 eta 6 min] hb_heat2d n=3264 b=64: ok 
+[1417/1488 eta 6 min] cs_recursive_gaussian n=512 b=128: ok 
+[1418/1488 eta 5 min] cs_reduce1 n=16777216 b=64: ok 
+[1419/1488 eta 5 min] sgemm_tiled n=1792 b=64: ok 
+[1420/1488 eta 5 min] hb_conv1d n=10616832 b=256: ok 
+[1421/1488 eta 5 min] trig_fast n=2097152 b=64: ok 
+[1422/1488 eta 5 min] vec_mul n=65536 b=1024: ok 
+[1423/1488 eta 5 min] write_chars n=67108864 b=256: ok 
+[1424/1488 eta 5 min] hb_pnpoly n=589824 b=128: ok 
+[1425/1488 eta 5 min] cs_conv_cols n=1024 b=128: ok 
+[1426/1488 eta 5 min] hb_lombscargle n=3211264 b=512: ok 
+[1427/1488 eta 5 min] jacobi_warp n=1024 b=256: ok 
+[1428/1488 eta 5 min] hist_atomic n=1048576 b=64: ok 
+[1429/1488 eta 5 min] cs_black_scholes n=67108864 b=1024: ok 
+[1430/1488 eta 5 min] hb_lombscargle n=172032 b=64: ok 
+[1431/1488 eta 4 min] hb_heat2d n=5792 b=1024: ok 
+[1432/1488 eta 4 min] hb_scan_bcao n=393216 b=1024: ok 
+[1433/1488 eta 4 min] hb_haversine n=5971968 b=256: ok 
+[1434/1488 eta 4 min] hist_privatized n=5505024 b=256: ok 
+[1435/1488 eta 4 min] hb_silu n=131072 b=1024: ok 
+[1436/1488 eta 4 min] cs_fwt_radix4 n=524288 b=512: ok 
+[1437/1488 eta 4 min] hist_atomic n=67108864 b=1024: ok 
+[1438/1488 eta 4 min] cs_conv_rows n=2048 b=128: ok 
+[1439/1488 eta 4 min] hb_stencil1d n=393216 b=64: ok 
+[1440/1488 eta 4 min] count_chars n=1048576 b=128: ok 
+[1441/1488 eta 4 min] hb_hausdorff n=8388608 b=64: ok 
+[1442/1488 eta 4 min] vec_div_1pt n=67108864 b=512: ok 
+[1443/1488 eta 4 min] hb_layernorm n=31104 b=64: ok 
+[1444/1488 eta 3 min] cs_black_scholes n=65536 b=512: ok 
+[1445/1488 eta 3 min] hb_pnpoly n=196608 b=512: ok 
+[1446/1488 eta 3 min] cs_reduce0 n=268435456 b=1024: ok 
+[1447/1488 eta 3 min] cs_recursive_gaussian n=4096 b=512: ok 
+[1448/1488 eta 3 min] hb_softmax_warp n=3456 b=512: ok 
+[1449/1488 eta 3 min] cs_reduce2 n=268435456 b=1024: ok 
+[1450/1488 eta 3 min] hb_softmax_warp n=31104 b=64: ok 
+[1451/1488 eta 3 min] sieve_global n=16777216 b=512: ok 
+[1452/1488 eta 3 min] cs_nbody n=16384 b=64: ok 
+[1453/1488 eta 3 min] hb_pnpoly n=65536 b=512: ok 
+[1454/1488 eta 3 min] jacobi_warp n=2048 b=256: ok 
+[1455/1488 eta 3 min] hb_softmax_warp n=10368 b=512: ok 
+[1456/1488 eta 2 min] hb_hausdorff n=65536 b=512: ok 
+[1457/1488 eta 2 min] cs_reduce3 n=268435456 b=64: ok 
+[1458/1488 eta 2 min] sieve_shared n=1048576 b=512: ok 
+[1459/1488 eta 2 min] cs_black_scholes n=1048576 b=128: ok 
+[1460/1488 eta 2 min] sieve_shared n=67108864 b=512: ok 
+[1461/1488 eta 2 min] cs_reduce0 n=1048576 b=128: ok 
+[1462/1488 eta 2 min] cs_black_scholes n=4194304 b=512: ok 
+[1463/1488 eta 2 min] trig_accurate n=524288 b=64: ok 
+[1464/1488 eta 2 min] transpose_tiled n=1024 b=256: ok 
+[1465/1488 eta 2 min] hb_hausdorff n=172032 b=512: ok 
+[1466/1488 eta 2 min] hb_jenkins_hash n=663552 b=64: ok 
+[1467/1488 eta 2 min] vec_div_1pt n=67108864 b=64: ok 
+[1468/1488 eta 2 min] jacobi_warp n=8192 b=128: ok 
+[1469/1488 eta 1 min] cs_conv_cols n=512 b=512: ok 
+[1470/1488 eta 1 min] hist_atomic n=2424832 b=1024: ok 
+[1471/1488 eta 1 min] hist_privatized n=12648448 b=512: ok 
+[1472/1488 eta 1 min] hb_conv1d n=1179648 b=128: ok 
+[1473/1488 eta 1 min] sgemm_naive n=416 b=512: ok 
+[1474/1488 eta 1 min] hb_spmv_csr n=165888 b=256: ok 
+[1475/1488 eta 1 min] hb_pnpoly n=1769472 b=1024: ok 
+[1476/1488 eta 1 min] transpose_naive n=4096 b=128: ok 
+[1477/1488 eta 1 min] hb_stencil1d n=131072 b=128: ok 
+[1478/1488 eta 1 min] hb_scan_bcao n=1179648 b=1024: ok 
+[1479/1488 eta 1 min] hb_hausdorff n=458752 b=1024: ok 
+[1480/1488 eta 1 min] transpose_naive n=8192 b=128: ok 
+[1481/1488 eta 1 min] hb_hausdorff n=65536 b=1024: ok 
+[1482/1488 eta 0 min] hb_pnpoly n=15925248 b=128: ok 
+[1483/1488 eta 0 min] jacobi_warp n=4096 b=1024: ok 
+[1484/1488 eta 0 min] cs_recursive_gaussian n=2048 b=256: ok 
+[1485/1488 eta 0 min] hb_softmax n=128 b=512: ok 
+[1486/1488 eta 0 min] hb_entropy n=1344 b=128: ok 
+[1487/1488 eta 0 min] cs_reduce3 n=1048576 b=128: ok 
+[1488/1488 eta 0 min] cs_recursive_gaussian n=4096 b=64: ok 
+[12:42:34] finished ncu: {'ok': 1488}
+# QC report: sweep `sweep1`
+
+- configurations: 1488 from 51 kernels
+- status: {'ok': 1486, 'unstable': 2}
+- ncu status: {'ok': 1488}
+- static features joined: 1488 / 1488
+- label CV (ok configs): median 0.0055, p90 0.0264, p99 0.0452
+- label < 2 us: 0; < 10 us: 105; batched labels: 105
+- label range: 2.51 us .. 80.3 ms
+- ncu time / event label (cold labels): median 0.961, IQR 0.916-0.981, n=1381
+- configs with other processes on GPU 0: 0
+- SM clock seen by nvidia-smi: [1350] MHz; temperature 52-57 C
+
+## Not ok
+
+| kernel | n | block | status | label_cv |
+|---|---|---|---|---|
+| sgemm_naive | 3072 | 64 | unstable | 0.0506 |
+| vec_mul | 262144 | 128 | unstable | 0.05313 |
+
+wrote data/processed/dataset.csv (1488 rows) and logs/step8/qc_sweep1.md
+Fri Nov 20 12:42:36 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.104.02             Driver Version: 595.104.02     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 2080 Ti     On  |   00000000:83:00.0 Off |                  N/A |
+| 32%   53C    P0             63W /  260W |       1MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA GeForce RTX 2080 Ti     On  |   00000000:84:00.0 Off |                  N/A |
+|  0%   29C    P8             16W /  260W |       1MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+=== Fri Nov 20 12:42:36 PM EST 2026 done sweep1
