@@ -1,0 +1,86 @@
+# LLM models used in the study. Model IDs are pinned (no "-latest" aliases).
+#
+# billing:
+#   free_tier  key has no billing account; cost is logged at list price as "nominal" only
+#   paid       real money: run_llm.py refuses unless --allow-spend and a --budget cap are given
+#   rental     self-hosted on a rented GPU (Vast.ai); token cost 0, rental cost tracked separately
+# Prices are USD per 1M tokens (reasoning/thinking tokens are billed as output).
+
+gemini-3.1-flash-lite:
+  provider: gemini
+  model_id: gemini-3.1-flash-lite
+  version: 3.1-flash-lite-05-2026          # from the Gemini ListModels API, 2026-11-20
+  tier: cheap
+  billing: free_tier
+  price_in_per_m: 0.25
+  price_out_per_m: 1.50
+  price_source: "Gemini pricing page via docs/PROJECT_PLAN.md (fetched 2026-11-19)"
+  max_output_tokens: 32768
+  temperature: null                         # null = provider default
+  generation_extra:
+    thinkingConfig: {includeThoughts: true}
+
+gemini-3.1-flash-lite-think:                # same model with reasoning on (default level spent 0 thinking tokens)
+  provider: gemini
+  model_id: gemini-3.1-flash-lite
+  version: 3.1-flash-lite-05-2026
+  tier: cheap
+  billing: free_tier
+  price_in_per_m: 0.25
+  price_out_per_m: 1.50
+  price_source: "Gemini pricing page via docs/PROJECT_PLAN.md (fetched 2026-11-19)"
+  max_output_tokens: 32768
+  temperature: null
+  generation_extra:
+    thinkingConfig: {includeThoughts: true, thinkingLevel: high}
+
+gemini-3.5-flash:
+  provider: gemini
+  model_id: gemini-3.5-flash
+  version: 3.5-flash-05-2026                # from the Gemini ListModels API, 2026-11-20
+  tier: cheap
+  billing: free_tier
+  price_in_per_m: null                      # not verified yet: look up before any paid use
+  price_out_per_m: null
+  price_source: null
+  max_output_tokens: 32768
+  temperature: null
+  generation_extra:
+    thinkingConfig: {includeThoughts: true}
+
+claude-opus-5-5:
+  provider: anthropic
+  model_id: claude-opus-5-5
+  version: claude-opus-5-5
+  tier: frontier
+  billing: paid
+  price_in_per_m: 4.00
+  price_out_per_m: 20.00
+  price_source: "Anthropic pricing via the claude-api reference (cached 2026-11-03) and docs/PROJECT_PLAN.md"
+  max_output_tokens: 32000
+  effort: high                              # Opus 5.5 default is medium; thinking is always on (adaptive)
+
+claude-haiku-5-5:
+  provider: anthropic
+  model_id: claude-haiku-5-5
+  version: claude-haiku-5-5
+  tier: cheap
+  billing: paid
+  price_in_per_m: 0.10
+  price_out_per_m: 0.50
+  price_source: "Anthropic pricing via the claude-api reference (cached 2026-11-03) and docs/PROJECT_PLAN.md"
+  max_output_tokens: 32000
+  effort: high
+
+qwen3-coder-30b-a3b:
+  provider: openai_compat                   # vLLM OpenAI-compatible server on Vast.ai
+  model_id: Qwen/Qwen3-Coder-30B-A3B-Instruct
+  version: null                             # pin the Hugging Face revision hash when the server is started
+  base_url_env: VLLM_BASE_URL               # e.g. http://<vast-ip>:8000/v1 (set in .env)
+  tier: open
+  billing: rental
+  price_in_per_m: 0.0
+  price_out_per_m: 0.0
+  price_source: "self-hosted"
+  max_output_tokens: 16384
+  temperature: 0.7

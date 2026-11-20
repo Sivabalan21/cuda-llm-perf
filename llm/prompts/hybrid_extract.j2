@@ -1,0 +1,40 @@
+Analyse a CUDA program and describe the work it does as formulas. Do not predict the runtime.
+
+{% include "_context.j2" %}
+
+## Task
+For ONE call of `launch`, give each quantity below as a formula in the variables `n` (problem
+size) and `block` (block size). The grid size is whatever the host code computes; write it in
+terms of n and block.
+
+Formula rules: use only `n`, `block`, numbers, `+ - * / **`, parentheses and the functions
+`log`, `log2`, `sqrt`, `ceil`, `floor`, `min`, `max`. No other names, no Python, no code.
+
+Quantities:
+- fp32_flops: FP32 floating-point operations executed by all threads, counted the way the GPU
+  executes them: add, subtract, multiply = 1 each, fused multiply-add = 2. A division, square root
+  or transcendental function (expf, sinf, ...) compiles (with -O3, no fast-math) into several
+  instructions: count those instructions, not 1.
+- fp64_flops: the same for FP64 (double) operations.
+- int_ops: integer instructions executed by all threads (index arithmetic, comparisons, bit
+  operations, loop counters), approximately.
+- dram_bytes_read, dram_bytes_written: bytes moved between DRAM and the L2 cache. The L2 is
+  5.5 MiB and is flushed before each call, so data that is reused while it is still in the L2 is
+  read from DRAM only once.
+- launches: number of kernel launches in one call of `launch`.
+- syncs_per_block: number of __syncthreads() executed per block.
+
+Also give:
+- access_pattern: one of "coalesced", "strided", "random", "tiled_shared", "mixed";
+- uses_atomics: one of "none", "shared", "global";
+- reuse_notes: one or two sentences on data reuse and caching;
+- checklist: how you counted divisions, transcendental functions and FMAs.
+
+## Answer format
+Return only this JSON object (all formulas are strings):
+{"fp32_flops": "<formula>", "fp64_flops": "<formula>", "int_ops": "<formula>",
+ "dram_bytes_read": "<formula>", "dram_bytes_written": "<formula>",
+ "launches": "<formula>", "syncs_per_block": "<formula>",
+ "access_pattern": "<one of the five>", "uses_atomics": "<none|shared|global>",
+ "reuse_notes": "<text>",
+ "checklist": {"division": "<text>", "transcendentals": "<text>", "fma_counted_as_2": true}}

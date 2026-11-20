@@ -1,0 +1,24 @@
+Predict the runtime of a CUDA program on a specific GPU.
+
+{% include "_context.j2" %}
+
+## Configurations
+Predict the runtime for every configuration below ({{ configs | length }} rows). The grid size is
+what the host code computes for that n and block.
+
+{{ config_table }}
+
+## How to answer
+First reason step by step in the "analysis" field: what one call of `launch` executes; the
+floating-point work, integer work and DRAM traffic as functions of n; which resource limits the
+runtime (DRAM bandwidth, compute, latency / low occupancy, atomics, synchronisation, launch
+overhead) and how this changes with n; and how the block size changes occupancy, waves and the
+grid. Then convert this into runtimes using the GPU numbers above.
+
+## Answer format
+Return only this JSON object:
+{"analysis": "<your step-by-step reasoning>",
+ "predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

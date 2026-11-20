@@ -1,0 +1,62 @@
+{
+ "key": "1e672e01ab243d6579661628785c4e65d675ef925587543f2236b5f462a3354b",
+ "request": {
+  "model_id": "gemini-3.1-flash-lite",
+  "model_version_config": "3.1-flash-lite-05-2026",
+  "system": "You are an expert in CUDA programming and GPU performance analysis. You answer with a single JSON object exactly in the requested format, with no text before or after it.",
+  "sample": 0,
+  "params": {
+   "temperature": null,
+   "max_output_tokens": 32768,
+   "effort": null,
+   "generation_extra": {
+    "thinkingConfig": {
+     "includeThoughts": true
+    }
+   }
+  },
+  "prompt_sha256": "3c57f181d31499e02bfc4095b407b82fbaa78f1e3e013ba88faffbe033b618d0"
+ },
+ "response": {
+  "text": "{\n  \"fp32_flops\": \"20 * n\",\n  \"fp64_flops\": \"0\",\n  \"int_ops\": \"7 * n\",\n  \"dram_bytes_read\": \"8 * n\",\n  \"dram_bytes_written\": \"4 * n\",\n  \"launches\": \"1\",\n  \"syncs_per_block\": \"0\",\n  \"access_pattern\": \"coalesced\",\n  \"uses_atomics\": \"none\",\n  \"reuse_notes\": \"Data is read once per element and stored once; since the arrays exceed the L2 cache size (5.5 MiB), no temporal reuse is possible.\",\n  \"checklist\": {\n    \"division\": \"The floating-point division is estimated as 20 instructions based on the reciprocal and refinement steps typical for sm_75.\",\n    \"transcendentals\": \"None used.\",\n    \"fma_counted_as_2\": true\n  }\n}",
+  "reasoning": "",
+  "input_tokens": 1738,
+  "output_tokens": 223,
+  "reasoning_tokens": 0,
+  "finish_reason": "STOP",
+  "model_version": "gemini-3.1-flash-lite",
+  "raw": {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "{\n  \"fp32_flops\": \"20 * n\",\n  \"fp64_flops\": \"0\",\n  \"int_ops\": \"7 * n\",\n  \"dram_bytes_read\": \"8 * n\",\n  \"dram_bytes_written\": \"4 * n\",\n  \"launches\": \"1\",\n  \"syncs_per_block\": \"0\",\n  \"access_pattern\": \"coalesced\",\n  \"uses_atomics\": \"none\",\n  \"reuse_notes\": \"Data is read once per element and stored once; since the arrays exceed the L2 cache size (5.5 MiB), no temporal reuse is possible.\",\n  \"checklist\": {\n    \"division\": \"The floating-point division is estimated as 20 instructions based on the reciprocal and refinement steps typical for sm_75.\",\n    \"transcendentals\": \"None used.\",\n    \"fma_counted_as_2\": true\n  }\n}",
+        "thoughtSignature": "EqEBCp4BAWkUfRMOeuj1B4qA4kS6RJ0SKF6JNBjW4q2hWmwjp/Pa88UG6Zr7kL6vt7NNlpi8Hfr+KfPaHGqk13CC1s1ZPpeUS4qkx4IZ5x9XbvMbpT/IX7VGHHXNhh0gBUt3e6vzOvHcZ9sWkUWu9MVn3LgbPLp3rpMGtCXeNdCMwW+jcb5OJSYQksgpmhGHuYNIZbPHz/pVrO8dhpltTRlKBBQ="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1738,
+    "candidatesTokenCount": 223,
+    "totalTokenCount": 1961,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1738
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "modelVersion": "gemini-3.1-flash-lite",
+   "responseId": "2pIAa5aiKc7BiLMP5pKc8Qw"
+  },
+  "latency_s": 1.68
+ },
+ "cached_at": "2026-11-20T13:35:07-05:00"
+}

@@ -1,0 +1,62 @@
+{
+ "key": "bf157e7cab74b3ddb4bd8a2f802fb6c9e4621252fa7246558e047a71e53473db",
+ "request": {
+  "model_id": "gemini-3.1-flash-lite",
+  "model_version_config": "3.1-flash-lite-05-2026",
+  "system": "You are an expert in CUDA programming and GPU performance analysis. You answer with a single JSON object exactly in the requested format, with no text before or after it.",
+  "sample": 0,
+  "params": {
+   "temperature": null,
+   "max_output_tokens": 32768,
+   "effort": null,
+   "generation_extra": {
+    "thinkingConfig": {
+     "includeThoughts": true
+    }
+   }
+  },
+  "prompt_sha256": "7338c64a6ccf9c20c5ceac360dd599c6ea1e20c325e6519b6d1ef56cde420b03"
+ },
+ "response": {
+  "text": "{\"fp32_flops\": \"n * (784 + 784 + 784 * 3)\", \"fp64_flops\": \"0\", \"int_ops\": \"n * (784 * 6 + 10)\", \"dram_bytes_read\": \"n * 784 * 4\", \"dram_bytes_written\": \"n * 784 * 4\", \"launches\": \"1\", \"syncs_per_block\": \"0\", \"access_pattern\": \"coalesced\", \"uses_atomics\": \"none\", \"reuse_notes\": \"Each thread processes a unique row; input is read once per thread and output is written once, with no inter-thread reuse.\", \"checklist\": {\"division\": \"Each of the 784 outputs per row involves 1 floating point division.\", \"transcendentals\": \"Each of the 784 outputs per row involves 1 expf call for sum and 1 expf call for final value, plus the max sum loop. Total 2 * 784 expf calls per row.\", \"fma_counted_as_2\": true}}",
+  "reasoning": "",
+  "input_tokens": 2898,
+  "output_tokens": 256,
+  "reasoning_tokens": 0,
+  "finish_reason": "STOP",
+  "model_version": "gemini-3.1-flash-lite",
+  "raw": {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "{\"fp32_flops\": \"n * (784 + 784 + 784 * 3)\", \"fp64_flops\": \"0\", \"int_ops\": \"n * (784 * 6 + 10)\", \"dram_bytes_read\": \"n * 784 * 4\", \"dram_bytes_written\": \"n * 784 * 4\", \"launches\": \"1\", \"syncs_per_block\": \"0\", \"access_pattern\": \"coalesced\", \"uses_atomics\": \"none\", \"reuse_notes\": \"Each thread processes a unique row; input is read once per thread and output is written once, with no inter-thread reuse.\", \"checklist\": {\"division\": \"Each of the 784 outputs per row involves 1 floating point division.\", \"transcendentals\": \"Each of the 784 outputs per row involves 1 expf call for sum and 1 expf call for final value, plus the max sum loop. Total 2 * 784 expf calls per row.\", \"fma_counted_as_2\": true}}",
+        "thoughtSignature": "EqEBCp4BAWkUfRNELkM+B3C6b8SLhWVI6NjDGIpdDNyHGrSmZqYqkqXz/tzYR7OMfcGWw3JrempR2y4cMycJPN4wP34jmwFgzd3Y3qI2oA5TU5D36n90adWW1ZAG/RYqpBKaOnSpDLb3UjidUwtokJC8o62CU69f1kBTDgT96ExOOaOpf37bNTGWW15iB85Ig3qkppXONhEYPnqCwFd2lomaP+U="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2898,
+    "candidatesTokenCount": 256,
+    "totalTokenCount": 3154,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2898
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "modelVersion": "gemini-3.1-flash-lite",
+   "responseId": "6JIAa7idIM-pxdIP8_fFSA"
+  },
+  "latency_s": 1.76
+ },
+ "cached_at": "2026-11-20T13:35:21-05:00"
+}

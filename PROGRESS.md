@@ -15,7 +15,10 @@ every sweep config verifies, so a recurrence is marked `wrong`). Smoke run (8 ti
 `tests/test_baselines.py` (11 tests; full suite 124 passed, 3 skipped). To do: rerun on cuda2 after sweep2 finishes,
 to confirm the results reproduce with the CIMS venv.
 sweep2 (timing-only repeat for drift) was started on cuda2 on 2026-11-20, in the afternoon.
-**Next: step 11** (LLM clients, cache, ledger, dry run); waiting for "go".
+**Step 11: DONE for the cheap tier (2026-11-20)**: `llm/` (clients, cache, ledger, context, prompts, parse, run_llm), with
+`tests/test_llm.py` (51 tests; full suite 175 passed, 3 skipped). 7 free Gemini calls made; all returned valid JSON.
+Frontier tier (needs an Anthropic key and a budget OK) and open tier (Vast.ai, Monday) are still to be checked.
+**Next: step 12** (direct runs: zero-shot, CoT, few-shot on the cheap model); waiting for "go".
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
@@ -204,6 +207,39 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
     across blocks within (kernel, n) in step 16.
   - The < 10 µs subset is best served by uncalibrated B1 (0.141), because B2 fits one overhead for all kernels.
 
+- **Step 11 done for the cheap tier** (laptop; the API calls run from the laptop, never on cuda2).
+  - `llm/models.yaml`: pinned model IDs with billing type and prices. The Gemini IDs come from the ListModels API on 2026-11-20:
+    `gemini-3.1-flash-lite` = version `3.1-flash-lite-05-2026`.
+  - `llm/clients.py`:
+    - Gemini via REST with `requests`;
+    - Anthropic via the official SDK, lazily imported: adaptive thinking, summarized thinking text, effort high,
+      **no server-side fallbacks** (they would swap the model being evaluated);
+    - an OpenAI-compatible client for vLLM;
+    - retries with backoff.
+  - `llm/store.py`:
+    - The cache is one JSON file per sample, keyed by sha256(model, system, prompt, sample, params). It stores the
+      full response, the reasoning text and the raw JSON. Prompts are deduplicated into `llm/cache/prompts/`.
+    - The ledger is `llm/ledger.jsonl`, with tokens and list-price cost per call.
+    - The budget guard refuses paid models without `--allow-spend` and `--budget`.
+  - `llm/context.py`: what the model sees.
+    - Kernel source with **all comments stripped** (origin, notes) and common headers inlined.
+    - The GPU block (specs + measured ceilings + launch overhead) and the measurement protocol (cold-L2 events;
+      warm batched if < 10 µs).
+    - The n meaning, and the (n, block, grid) table.
+    - Never any tag, label or counter; tests check this.
+  - Prompts: `llm/prompts/{system.txt,_context.j2,direct_zero.j2,direct_cot.j2,hybrid_extract.j2}`. Few-shot comes in step 12.
+  - `llm/parse.py`: JSON extraction and validation. Formulas are **token-whitelisted before sympify**; tests cover
+    23 injection or invalid cases.
+  - Dry run: prompts are 1.5k–3.7k tokens. The estimate for the frontier run (Opus 5.5, all 51 kernels, direct_cot,
+    K=3, 6k output tokens assumed) is **~$20 at list price**. The real cost depends on reasoning length.
+  - Free Gemini test calls (`results/llm/step11_dryrun/`): 3 kernels (vec_div, cs_reduce6, hb_softmax) ×
+    {direct_zero, hybrid_extract}, plus 1 call with thinking on. **All 7 returned valid JSON; all formulas parse.**
+    - The default `gemini-3.1-flash-lite` used **0 thinking tokens**. Added the `gemini-3.1-flash-lite-think` config
+      (`thinkingLevel: high`): 3,728 thinking tokens for vec_div hybrid, and the summary is cached.
+    - Sanity check only (3 kernels, K=1, not a result): direct_zero median |log10| 0.39–0.46 per kernel; vec_div
+      hybrid counted IEEE division as ~20 FLOPs/element.
+  - Ledger so far: 7 calls, 18.8k input / 10.1k output tokens, $0.02 nominal (free tier, **$0 billed**).
+
 ## Open problems
 - hb_silu failed verification once in the probe (n=33554432) but passed every rerun and all 30 sweep1 configs. Cause unknown;
   diagnostics are in place.
@@ -251,6 +287,13 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   - B2 uses smooth-max (p = 8) of the FLOP, byte and INT terms × wave tail ceil(w)/w × occupancy penalty max(1, knee/occ),
     plus an overhead term. It is fitted with robust least squares on log10 time.
   - B5 runs only on size_extrap.
+- LLM setup (step 11):
+  - The cheap tier is Gemini on the user's personal-Gmail AI Studio key (free tier, no billing account). NYU accounts
+    cannot create Cloud projects. The key lives only in the laptop's git-ignored `.env`.
+  - The frontier tier (Anthropic) is optional, pending the user's decision on spending.
+  - Direct prompts ask for the whole configuration grid in one call (log10 µs + 80% interval).
+  - The hybrid prompt asks for formulas in n and block, with gpuFLOPBench-style counting rules (FMA = 2; count the
+    emitted instructions for division/transcendentals).
 - Missing LLM predictions: count them (coverage) and score the rest. How a failed LLM answer is handled (retry, or a
   fallback value) is decided in step 11.
 - No sizes were shrunk after the probe. The largest launch is 80 ms (sweep1).

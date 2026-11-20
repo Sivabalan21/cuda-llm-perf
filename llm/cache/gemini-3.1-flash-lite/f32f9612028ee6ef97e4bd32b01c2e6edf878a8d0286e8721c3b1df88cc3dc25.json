@@ -1,0 +1,62 @@
+{
+ "key": "f32f9612028ee6ef97e4bd32b01c2e6edf878a8d0286e8721c3b1df88cc3dc25",
+ "request": {
+  "model_id": "gemini-3.1-flash-lite",
+  "model_version_config": "3.1-flash-lite-05-2026",
+  "system": "You are an expert in CUDA programming and GPU performance analysis. You answer with a single JSON object exactly in the requested format, with no text before or after it.",
+  "sample": 0,
+  "params": {
+   "temperature": null,
+   "max_output_tokens": 32768,
+   "effort": null,
+   "generation_extra": {
+    "thinkingConfig": {
+     "includeThoughts": true
+    }
+   }
+  },
+  "prompt_sha256": "4408d6c8fc036dbee636b2607f84b1d6600b652cc6ee65048796795b7d39fd19"
+ },
+ "response": {
+  "text": "{\"fp32_flops\": \"0\", \"fp64_flops\": \"0\", \"int_ops\": \"4*n + 15*min(ceil(n/(2.0*block)), 1024*68/block)*block + 120\", \"dram_bytes_read\": \"4*n\", \"dram_bytes_written\": \"4*min(ceil(n/(2.0*block)), 1024*68/block)\", \"launches\": \"1\", \"syncs_per_block\": \"4\", \"access_pattern\": \"coalesced\", \"uses_atomics\": \"none\", \"reuse_notes\": \"Input data is read once from DRAM per element using coalesced global memory access. There is no inter-block data reuse.\", \"checklist\": {\"division\": \"Divisions by constants in index calculations are optimized to integer multiplication/shifts.\", \"transcendentals\": \"None present.\", \"fma_counted_as_2\": true}}",
+  "reasoning": "",
+  "input_tokens": 3645,
+  "output_tokens": 223,
+  "reasoning_tokens": 0,
+  "finish_reason": "STOP",
+  "model_version": "gemini-3.1-flash-lite",
+  "raw": {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "{\"fp32_flops\": \"0\", \"fp64_flops\": \"0\", \"int_ops\": \"4*n + 15*min(ceil(n/(2.0*block)), 1024*68/block)*block + 120\", \"dram_bytes_read\": \"4*n\", \"dram_bytes_written\": \"4*min(ceil(n/(2.0*block)), 1024*68/block)\", \"launches\": \"1\", \"syncs_per_block\": \"4\", \"access_pattern\": \"coalesced\", \"uses_atomics\": \"none\", \"reuse_notes\": \"Input data is read once from DRAM per element using coalesced global memory access. There is no inter-block data reuse.\", \"checklist\": {\"division\": \"Divisions by constants in index calculations are optimized to integer multiplication/shifts.\", \"transcendentals\": \"None present.\", \"fma_counted_as_2\": true}}",
+        "thoughtSignature": "EqEBCp4BAWkUfRPk4ccrbYdmJvz36jktJfEoaeVBHG3r6zhDOjG1By8zCo3bx3guF+oEr6Z+Vd2Y3OyfTJRyzLg7qsBVlVEW2YvIIm6X4NNUWVP56+z0XpHXEp59hqX0HjNSHdXxd92k694Ys6SipaWgDHizVmPiURuz9VJZa+zOmn1Fj8UOHOR4aKYqL7qitBXIL7p0cTjHGHKE4RJ8VEYd+EI="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 3645,
+    "candidatesTokenCount": 223,
+    "totalTokenCount": 3868,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 3645
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "modelVersion": "gemini-3.1-flash-lite",
+   "responseId": "4ZIAa4flGNWRytMPmPqy0AI"
+  },
+  "latency_s": 1.94
+ },
+ "cached_at": "2026-11-20T13:35:14-05:00"
+}

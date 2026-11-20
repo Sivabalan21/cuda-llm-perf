@@ -1,0 +1,62 @@
+{
+ "key": "c9e132c4a410f98235e84902f8248c0eb2786c8b3df6f02f3de3db35d1deb801",
+ "request": {
+  "model_id": "gemini-3.1-flash-lite",
+  "model_version_config": "3.1-flash-lite-05-2026",
+  "system": "You are an expert in CUDA programming and GPU performance analysis. You answer with a single JSON object exactly in the requested format, with no text before or after it.",
+  "sample": 0,
+  "params": {
+   "temperature": null,
+   "max_output_tokens": 32768,
+   "effort": null,
+   "generation_extra": {
+    "thinkingConfig": {
+     "includeThoughts": true
+    }
+   }
+  },
+  "prompt_sha256": "ed6a2b30d2c16d80f797359e28e3b3b763367d9fbd2a28a9c7cba703edddf190"
+ },
+ "response": {
+  "text": "{\"predictions\": [\n  {\"n\": 128, \"block\": 64, \"log10_runtime_us\": 2.05, \"log10_low_us\": 2.00, \"log10_high_us\": 2.10},\n  {\"n\": 128, \"block\": 128, \"log10_runtime_us\": 2.02, \"log10_low_us\": 1.98, \"log10_high_us\": 2.08},\n  {\"n\": 128, \"block\": 256, \"log10_runtime_us\": 2.00, \"log10_low_us\": 1.95, \"log10_high_us\": 2.05},\n  {\"n\": 128, \"block\": 512, \"log10_runtime_us\": 2.00, \"log10_low_us\": 1.95, \"log10_high_us\": 2.05},\n  {\"n\": 128, \"block\": 1024, \"log10_runtime_us\": 2.01, \"log10_low_us\": 1.96, \"log10_high_us\": 2.06},\n  {\"n\": 384, \"block\": 64, \"log10_runtime_us\": 2.30, \"log10_low_us\": 2.25, \"log10_high_us\": 2.35},\n  {\"n\": 384, \"block\": 128, \"log10_runtime_us\": 2.26, \"log10_low_us\": 2.21, \"log10_high_us\": 2.31},\n  {\"n\": 384, \"block\": 256, \"log10_runtime_us\": 2.24, \"log10_low_us\": 2.19, \"log10_high_us\": 2.29},\n  {\"n\": 384, \"block\": 512, \"log10_runtime_us\": 2.22, \"log10_low_us\": 2.17, \"log10_high_us\": 2.27},\n  {\"n\": 384, \"block\": 1024, \"log10_runtime_us\": 2.22, \"log10_low_us\": 2.17, \"log10_high_us\": 2.27},\n  {\"n\": 1152, \"block\": 64, \"log10_runtime_us\": 2.75, \"log10_low_us\": 2.70, \"log10_high_us\": 2.80},\n  {\"n\": 1152, \"block\": 128, \"log10_runtime_us\": 2.71, \"log10_low_us\": 2.66, \"log10_high_us\": 2.76},\n  {\"n\": 1152, \"block\": 256, \"log10_runtime_us\": 2.68, \"log10_low_us\": 2.63, \"log10_high_us\": 2.73},\n  {\"n\": 1152, \"block\": 512, \"log10_runtime_us\": 2.66, \"log10_low_us\": 2.61, \"log10_high_us\": 2.71},\n  {\"n\": 1152, \"block\": 1024, \"log10_runtime_us\": 2.66, \"log10_low_us\": 2.61, \"log10_high_us\": 2.71},\n  {\"n\": 3456, \"block\": 64, \"log10_runtime_us\": 3.20, \"log10_low_us\": 3.15, \"log10_high_us\": 3.25},\n  {\"n\": 3456, \"block\": 128, \"log10_runtime_us\": 3.16, \"log10_low_us\": 3.11, \"log10_high_us\": 3.21},\n  {\"n\": 3456, \"block\": 256, \"log10_runtime_us\": 3.13, \"log10_low_us\": 3.08, \"log10_high_us\": 3.18},\n  {\"n\": 3456, \"block\": 512, \"log10_runtime_us\": 3.11, \"log10_low_us\": 3.06, \"log10_high_us\": 3.16},\n  {\"n\": 3456, \"block\": 1024, \"log10_runtime_us\": 3.11, \"log10_low_us\": 3.06, \"log10_high_us\": 3.16},\n  {\"n\": 10368, \"block\": 64, \"log10_runtime_us\": 3.66, \"log10_low_us\": 3.61, \"log10_high_us\": 3.71},\n  {\"n\": 10368, \"block\": 128, \"log10_runtime_us\": 3.62, \"log10_low_us\": 3.57, \"log10_high_us\": 3.67},\n  {\"n\": 10368, \"block\": 256, \"log10_runtime_us\": 3.59, \"log10_low_us\": 3.54, \"log10_high_us\": 3.64},\n  {\"n\": 10368, \"block\": 512, \"log10_runtime_us\": 3.57, \"log10_low_us\": 3.52, \"log10_high_us\": 3.62},\n  {\"n\": 10368, \"block\": 1024, \"log10_runtime_us\": 3.56, \"log10_low_us\": 3.51, \"log10_high_us\": 3.61},\n  {\"n\": 31104, \"block\": 64, \"log10_runtime_us\": 4.14, \"log10_low_us\": 4.09, \"log10_high_us\": 4.19},\n  {\"n\": 31104, \"block\": 128, \"log10_runtime_us\": 4.10, \"log10_low_us\": 4.05, \"log10_high_us\": 4.15},\n  {\"n\": 31104, \"block\": 256, \"log10_runtime_us\": 4.07, \"log10_low_us\": 4.02, \"log10_high_us\": 4.12},\n  {\"n\": 31104, \"block\": 512, \"log10_runtime_us\": 4.05, \"log10_low_us\": 4.00, \"log10_high_us\": 4.10},\n  {\"n\": 31104, \"block\": 1024, \"log10_runtime_us\": 4.04, \"log10_low_us\": 3.99, \"log10_high_us\": 4.09}\n]}",
+  "reasoning": "",
+  "input_tokens": 2992,
+  "output_tokens": 1926,
+  "reasoning_tokens": 0,
+  "finish_reason": "STOP",
+  "model_version": "gemini-3.1-flash-lite",
+  "raw": {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "{\"predictions\": [\n  {\"n\": 128, \"block\": 64, \"log10_runtime_us\": 2.05, \"log10_low_us\": 2.00, \"log10_high_us\": 2.10},\n  {\"n\": 128, \"block\": 128, \"log10_runtime_us\": 2.02, \"log10_low_us\": 1.98, \"log10_high_us\": 2.08},\n  {\"n\": 128, \"block\": 256, \"log10_runtime_us\": 2.00, \"log10_low_us\": 1.95, \"log10_high_us\": 2.05},\n  {\"n\": 128, \"block\": 512, \"log10_runtime_us\": 2.00, \"log10_low_us\": 1.95, \"log10_high_us\": 2.05},\n  {\"n\": 128, \"block\": 1024, \"log10_runtime_us\": 2.01, \"log10_low_us\": 1.96, \"log10_high_us\": 2.06},\n  {\"n\": 384, \"block\": 64, \"log10_runtime_us\": 2.30, \"log10_low_us\": 2.25, \"log10_high_us\": 2.35},\n  {\"n\": 384, \"block\": 128, \"log10_runtime_us\": 2.26, \"log10_low_us\": 2.21, \"log10_high_us\": 2.31},\n  {\"n\": 384, \"block\": 256, \"log10_runtime_us\": 2.24, \"log10_low_us\": 2.19, \"log10_high_us\": 2.29},\n  {\"n\": 384, \"block\": 512, \"log10_runtime_us\": 2.22, \"log10_low_us\": 2.17, \"log10_high_us\": 2.27},\n  {\"n\": 384, \"block\": 1024, \"log10_runtime_us\": 2.22, \"log10_low_us\": 2.17, \"log10_high_us\": 2.27},\n  {\"n\": 1152, \"block\": 64, \"log10_runtime_us\": 2.75, \"log10_low_us\": 2.70, \"log10_high_us\": 2.80},\n  {\"n\": 1152, \"block\": 128, \"log10_runtime_us\": 2.71, \"log10_low_us\": 2.66, \"log10_high_us\": 2.76},\n  {\"n\": 1152, \"block\": 256, \"log10_runtime_us\": 2.68, \"log10_low_us\": 2.63, \"log10_high_us\": 2.73},\n  {\"n\": 1152, \"block\": 512, \"log10_runtime_us\": 2.66, \"log10_low_us\": 2.61, \"log10_high_us\": 2.71},\n  {\"n\": 1152, \"block\": 1024, \"log10_runtime_us\": 2.66, \"log10_low_us\": 2.61, \"log10_high_us\": 2.71},\n  {\"n\": 3456, \"block\": 64, \"log10_runtime_us\": 3.20, \"log10_low_us\": 3.15, \"log10_high_us\": 3.25},\n  {\"n\": 3456, \"block\": 128, \"log10_runtime_us\": 3.16, \"log10_low_us\": 3.11, \"log10_high_us\": 3.21},\n  {\"n\": 3456, \"block\": 256, \"log10_runtime_us\": 3.13, \"log10_low_us\": 3.08, \"log10_high_us\": 3.18},\n  {\"n\": 3456, \"block\": 512, \"log10_runtime_us\": 3.11, \"log10_low_us\": 3.06, \"log10_high_us\": 3.16},\n  {\"n\": 3456, \"block\": 1024, \"log10_runtime_us\": 3.11, \"log10_low_us\": 3.06, \"log10_high_us\": 3.16},\n  {\"n\": 10368, \"block\": 64, \"log10_runtime_us\": 3.66, \"log10_low_us\": 3.61, \"log10_high_us\": 3.71},\n  {\"n\": 10368, \"block\": 128, \"log10_runtime_us\": 3.62, \"log10_low_us\": 3.57, \"log10_high_us\": 3.67},\n  {\"n\": 10368, \"block\": 256, \"log10_runtime_us\": 3.59, \"log10_low_us\": 3.54, \"log10_high_us\": 3.64},\n  {\"n\": 10368, \"block\": 512, \"log10_runtime_us\": 3.57, \"log10_low_us\": 3.52, \"log10_high_us\": 3.62},\n  {\"n\": 10368, \"block\": 1024, \"log10_runtime_us\": 3.56, \"log10_low_us\": 3.51, \"log10_high_us\": 3.61},\n  {\"n\": 31104, \"block\": 64, \"log10_runtime_us\": 4.14, \"log10_low_us\": 4.09, \"log10_high_us\": 4.19},\n  {\"n\": 31104, \"block\": 128, \"log10_runtime_us\": 4.10, \"log10_low_us\": 4.05, \"log10_high_us\": 4.15},\n  {\"n\": 31104, \"block\": 256, \"log10_runtime_us\": 4.07, \"log10_low_us\": 4.02, \"log10_high_us\": 4.12},\n  {\"n\": 31104, \"block\": 512, \"log10_runtime_us\": 4.05, \"log10_low_us\": 4.00, \"log10_high_us\": 4.10},\n  {\"n\": 31104, \"block\": 1024, \"log10_runtime_us\": 4.04, \"log10_low_us\": 3.99, \"log10_high_us\": 4.09}\n]}",
+        "thoughtSignature": "EqEBCp4BAWkUfRNV53Ed6MJB3Esr2+YVy/4vpjgt/QB5nJqrW2XLPDNtkb2yyJcXSSDiL4V/F5a74MzXwkqe/cr6o9+J7FI7F6sbaHTEPRAvbfh2XaOJXwpUnwzUFi/RvyJ2FhkUIVsLFK1GWd1zD/6MorcxDAIm7lP6H1L1lUIZAOiw/BBPKXqVPPpjwIvvq7M6CG0f6fnCba6Y4UDsOOdBMPo="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2992,
+    "candidatesTokenCount": 1926,
+    "totalTokenCount": 4918,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2992
+     }
+    ],
+    "serviceTier": "standard"
+   },
+   "modelVersion": "gemini-3.1-flash-lite",
+   "responseId": "zZIAa5WpKMuho_UP8ejJsAw"
+  },
+  "latency_s": 5.1
+ },
+ "cached_at": "2026-11-20T13:34:58-05:00"
+}
