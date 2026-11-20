@@ -1,8 +1,7 @@
 # Progress log
 
 ## Current step
-**Step 5** (coursework kernels + variants): 10 programs in `kernels/novel/` with `meta.yaml`; `harness/build.py`,
-`harness/check_kernels.py`; 28 local tests pass (incl. the CPU prime reference vs known π(N)). **Waiting for the cuda2 run.**
+**Step 5: DONE (2026-11-20).** Next: step 6 / 6b (more kernels). Waiting for "go". Saturday 11-21 checkpoint still applies.
 Week-1 exit criterion ("one kernel timed (CV < 5%) and profiled; ceilings stored") is met.
 Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
 (final zip due 2026-11-25).
@@ -82,6 +81,18 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   and label-condition FP32 equals 96% of the 1350 MHz peak (it would be 75% at the 1635 MHz boost). Label and ncu conditions
   therefore run at the same clock, which also explains event ≈ ncu time (365 vs 360 µs in steps 2/3). To confirm, run `nvidia-smi -q -d CLOCK -i 0`
   (applications/locked clocks) at the next session.
+
+- **Step 5 done on cuda2** (`logs/step5/check_cuda2.jsonl`): all 10 kernels build with nvcc and match the CPU reference
+  at 3 sizes (block 256) plus blocks 64/1024 at the smallest size; 31/31 tests pass. Timed sanity runs (middle size, block 256, cold):
+
+  | kernel | n | median µs | CV | note |
+  |---|---|---|---|---|
+  | vec_div / vec_fdividef / vec_mul / vec_div_1pt | 4,194,304 | 95.97 / 95.94 / 95.76 / 94.94 | ≤0.6% | all ~524 GB/s: memory-bound, so the division cost is hidden at this size |
+  | jacobi_warp | 2048 | 42.13 | 1.4% | |
+  | jacobi_thread | 2048 | 473.09 | 1.3% | **11.2× slower than warp-per-row (uncoalesced)**, the headline case study |
+  | sieve_shared / sieve_global | 10^7 | 239.31 / 349.58 | 0.2% / 0.9% | global atomics 1.46× slower |
+  | count_chars | 10^7 | 14.34 | 1.9% | |
+  | write_chars | 10^7 | 190.46 | 1.4% | |
 
 ## Open problems
 - **Tiny-kernel label policy (decide in step 8):** at n = 2^16, cold (5.95 µs) vs batched-warm (2.48 µs) differ by 2.4×.
