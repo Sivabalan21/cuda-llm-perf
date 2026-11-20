@@ -163,6 +163,8 @@ def test_prompts_render_and_list_every_config(all_contexts):
     labels = pd.read_csv(CX.DATASET, usecols=["kernel", "label_us"])
     for strategy in R.STRATEGIES:
         for name, ctx in list(all_contexts.items())[:: 5]:
+            if strategy == "direct_fewshot":
+                ctx = R.build_context(strategy, name)
             system, prompt = R.render(strategy, ctx)
             assert "{{" not in prompt and ctx["n_meaning"] in prompt
             if strategy.startswith("direct"):

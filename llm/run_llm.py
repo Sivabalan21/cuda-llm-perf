@@ -41,7 +41,7 @@ from llm import store as ST  # noqa: E402
 import build as B  # noqa: E402
 
 PROMPTS = ROOT / "llm" / "prompts"
-STRATEGIES = ["direct_zero", "direct_cot", "hybrid_extract"]
+STRATEGIES = ["direct_zero", "direct_cot", "direct_fewshot", "hybrid_extract"]
 CHARS_PER_TOKEN = 3.5          # rough estimate for code-heavy prompts (dry run only)
 
 
@@ -53,6 +53,15 @@ def env():
 def render(strategy, ctx):
     system = (PROMPTS / "system.txt").read_text(encoding="utf-8").strip()
     return system, env().get_template(f"{strategy}.j2").render(**ctx)
+
+
+def build_context(strategy, name, shots=2):
+    ctx = CX.context(name)
+    if strategy == "direct_fewshot":
+        from llm import retrieve
+        ctx["example_names"] = retrieve.neighbors(name, k=shots)          # training folds only
+        ctx["examples"] = [retrieve.example(e) for e in ctx["example_names"]]
+    return ctx
 
 
 def est_tokens(text):
@@ -114,6 +123,7 @@ def main(argv=None):
     ap.add_argument("--strategy", choices=STRATEGIES)
     ap.add_argument("--kernels", nargs="*", help="default: all kernels")
     ap.add_argument("-k", "--samples", type=int, default=1, help="samples per prompt (median is taken)")
+    ap.add_argument("--shots", type=int, default=2, help="direct_fewshot: number of retrieved training kernels")
     ap.add_argument("--run", default=None, help="output folder name under results/llm/")
     ap.add_argument("--dry-run", action="store_true", help="render prompts and estimate tokens/cost; no API calls")
     ap.add_argument("--count-tokens", action="store_true", help="dry run: exact token count via the free Gemini countTokens API")
@@ -121,6 +131,7 @@ def main(argv=None):
     ap.add_argument("--allow-spend", action="store_true", help="required for billing: paid models")
     ap.add_argument("--budget", type=float, default=0.0, help="USD cap on billed cost in the whole ledger")
     ap.add_argument("--sleep", type=float, default=0.0, help="seconds between uncached calls (free-tier rate limits)")
+    ap.add_argument("--max-errors", type=int, default=3, help="stop after this many failed calls in a row")
     ap.add_argument("--save-prompt", default=None, help="dry run: write the first rendered prompt to this file")
     args = ap.parse_args(argv)
 
@@ -142,7 +153,7 @@ def main(argv=None):
         print(f"{'kernel':<24} {'configs':>7} {'prompt chars':>12} {'est. in tokens':>14}" +
               ("  exact tokens" if counter else ""))
         for i, name in enumerate(names):
-            ctx = CX.context(name)
+            ctx = build_context(args.strategy, name, args.shots)
             system, prompt = render(args.strategy, ctx)
             if i == 0 and args.save_prompt:
                 Path(args.save_prompt).write_text(system + "\n\n" + prompt, encoding="utf-8")
@@ -166,13 +177,15 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     client = CL.make_client(cfg)
     ledger, cache = ST.Ledger(), ST.Cache()
-    preds = {}
+    preds, consecutive_errors = {}, 0
     with (out / "samples.jsonl").open("a", encoding="utf-8", newline="\n") as f:
         for name in names:
-            ctx = CX.context(name)
+            ctx = build_context(args.strategy, name, args.shots)
             system, prompt = render(args.strategy, ctx)
             for s in range(args.samples):
                 meta = {"run": run, "model_cfg": args.model, "kernel": name, "strategy": args.strategy, "sample": s}
+                if "example_names" in ctx:
+                    meta["examples"] = ctx["example_names"]
                 try:
                     resp, cached = run_one(cfg, client, ledger, cache, system, prompt, s, args, meta)
                 except ST.BudgetError as e:
@@ -181,7 +194,13 @@ def main(argv=None):
                 except CL.LLMError as e:
                     print(f"{name} sample {s}: ERROR {e}", flush=True)
                     f.write(json.dumps({**meta, "status": "error", "error": str(e)[:500]}) + "\n")
+                    consecutive_errors += 1
+                    if consecutive_errors >= args.max_errors:
+                        print(f"STOP: {consecutive_errors} errors in a row (quota or outage?); rerun later to resume "
+                              "(finished samples are cached)", file=sys.stderr)
+                        return 3
                     continue
+                consecutive_errors = 0
                 res = parse_answer(args.strategy, resp["text"], ctx["configs"])
                 rec = {**meta, "model_version": resp.get("model_version"), "cached": cached,
                        "input_tokens": resp.get("input_tokens"), "output_tokens": resp.get("output_tokens"),
