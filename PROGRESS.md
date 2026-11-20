@@ -1,7 +1,9 @@
 # Progress log
 
 ## Current step
-**Step 6/6b: DONE (2026-11-20).** 51 kernels build and are correct on cuda2. Next: step 7 (static features). Waiting for "go".
+**Step 6/6b: DONE (2026-11-20).** 51 kernels build and are correct on cuda2.
+**Step 7** (static features): `harness/static_features.py` + `harness/occupancy.py` written; 82 local tests pass.
+**Waiting for the cuda2 run** (static tables + occupancy validation against ncu launch stats).
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
@@ -128,6 +130,9 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
 - Timing harness (step 2): `cold` mode = 1 launch per sample, L2 flushed (2×L2 memset) before each launch, outside the
   timed region. If the cold median is < 10 µs, a `batched` mode also runs (B back-to-back launches, ~2 ms per batch, **warm L2**).
   Both get recorded; the label policy for tiny configs is decided with real data in step 8. Note for the report: batched = warm cache.
+- Static features are keyed per compiled FUNCTION (demangled name + template args, e.g. `sgemm_tiled<16>`), because
+  templated kernels compile to a different function per block size. Configurations get joined via the ncu kernel name in step 8.
+  Occupancy/waves come from `harness/occupancy.py` (Turing rules), validated against ncu launch statistics.
 - Dataset files are CSV, not parquet (no pyarrow needed; ~2k rows).
 - Course PDF rule: no software that isn't present or working on CIMS. LLM responses get cached in the repo so the evaluation reruns on CIMS without API keys.
 - ncu runs with `TMPDIR=/tmp/$USER`, `--clock-control base --cache-control all --csv --page raw`.
