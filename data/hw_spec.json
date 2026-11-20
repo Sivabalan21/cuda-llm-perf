@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-11-20T00:30:09-05:00",
+  "recorded_at": "2026-11-20T00:33:43-05:00",
   "host": "cuda2.cims.nyu.edu",
   "os": "Linux-5.14.0-687.61.1.el9_8.x86_64-x86_64-with-glibc2.34",
   "cuda_visible_devices": "0",
@@ -8,7 +8,7 @@
     "nvcc_path": "/usr/local/stow/cuda-12.6/bin/nvcc",
     "ncu": "2024.3.2.0",
     "ncu_path": "/usr/local/stow/cuda-12.6/bin/ncu",
-    "python": "3.9.25",
+    "python": "3.12.7",
     "nvcc_flags": "-O3 -arch=sm_75"
   },
   "nvidia_smi": [
