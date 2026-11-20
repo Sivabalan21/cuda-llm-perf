@@ -1,4 +1,4 @@
-# QC report: sweep `sweep1`
+# QC report: sweep `sweep1` (repeat `sweep2`)
 
 - configurations: 1488 from 51 kernels
 - status: {'ok': 1486, 'unstable': 2}
@@ -10,6 +10,7 @@
 - ncu time / event label (cold labels): median 0.961, IQR 0.916-0.981, n=1381
 - configs with other processes on GPU 0: 0
 - SM clock seen by nvidia-smi: [1350] MHz; temperature 52-57 C
+- drift (repeat / label): median 1.001, p5 0.994, p95 1.019, n=1488
 
 ## Not ok
 
