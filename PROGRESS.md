@@ -2,8 +2,7 @@
 
 ## Current step
 **Step 6/6b: DONE (2026-11-20).** 51 kernels build and are correct on cuda2.
-**Step 7** (static features): `harness/static_features.py` + `harness/occupancy.py` written; 82 local tests pass.
-**Waiting for the cuda2 run** (static tables + occupancy validation against ncu launch stats).
+**Step 7: DONE (2026-11-20).** Next: step 8 (largest-size probe, `run_sweep.py`, ncu pass, dataset + QC). Waiting for "go".
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
@@ -106,6 +105,15 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   9 own_new, 14 cuda-samples @ 0ec046d5, 18 HeCBench @ 4426c9fb. PolyBench was skipped (the repo has no licence grant).
   Contrast pairs seen in the middle-size timings: reduce0→reduce6 47→15 µs; hist_atomic vs hist_privatized 207 vs 14 µs (15×);
   softmax thread-per-row vs warp-per-row 746 vs 106 µs (7×); trig accurate vs fast 43 vs 21 µs; jacobi thread vs warp 11×.
+
+- **Step 7 done on cuda2** (`data/static/functions.csv`, `data/static/sass_opcodes.json`, `logs/step7/occupancy_validation.json`):
+  87 compiled functions from 51 programs (templated kernels give one function per instantiation), no register spills.
+  `harness/occupancy.py` matches ncu launch statistics in **102/102** launches (2 block sizes × 51 programs). Allocated
+  registers = max(ptxas, 16) matches ncu in 102/102 (ptxas 8–14 → 16 allocated); static smem matches in all cases.
+  The first validation run found 4 mismatches, all from harness bugs, now fixed: ncu prints smem ≥ 1000 B as `Kbyte/block`
+  (the parser read 32768 B as 32.768); and bool template args differ between ncu (0/1) and cu++filt (false/true).
+  DRAM bytes / times were never affected (base units). The second run crashed after writing its results (NameError in a
+  print), so the results were analysed from the pushed JSON; that bug is fixed too.
 
 ## Open problems
 - Sweep-time risk at the largest sizes (extrapolated from middle-size timings, NOT measured): cs_recursive_gaussian

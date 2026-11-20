@@ -247,7 +247,8 @@ def main(argv=None):
         return 0
     res = validate(names, rows)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    (LOG_DIR / "occupancy_validation.json").write_text(json.dumps(res, indent=1) + "\n")
+    suffix = "" if not args.names else "_" + "_".join(args.names)[:80]
+    (LOG_DIR / f"occupancy_validation{suffix}.json").write_text(json.dumps(res, indent=1) + "\n")
     errs = [r for r in res if "error" in r]
     ok = [r for r in res if r.get("match")]
     bad = [r for r in res if "error" not in r and not r.get("match")]
