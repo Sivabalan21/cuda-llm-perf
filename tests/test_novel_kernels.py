@@ -1,4 +1,4 @@
-"""Checks for kernels/novel/: metadata is complete and valid (no GPU), and every
+"""Checks for kernels/novel/ and kernels/public/: metadata is complete and valid (no GPU), and every
 kernel builds and matches its CPU reference at its smallest size (GPU only)."""
 import shutil
 import subprocess
@@ -16,7 +16,7 @@ import check_kernels as C  # noqa: E402
 REQUIRED = ["name", "group", "origin", "source", "kernel_function", "n_meaning", "launch", "check_sizes",
             "access_pattern", "uses_shared", "uses_atomics", "divergence", "precision", "bound_expected"]
 ALLOWED = {
-    "origin": {"hecbench", "own_coursework", "own_variant", "own_new", "obfuscated", "public"},
+    "origin": {"hecbench", "cuda_samples", "polybench", "own_coursework", "own_variant", "own_new", "obfuscated"},
     "access_pattern": {"coalesced", "strided", "irregular", "scattered", "tiled_shared", "random"},
     "uses_atomics": {"none", "shared", "global"},
     "divergence": {"none", "low", "moderate", "high"},
@@ -32,14 +32,23 @@ def test_expected_kernels_present():
 
 @pytest.mark.parametrize("name", NAMES)
 def test_meta(name):
-    m = yaml.safe_load((B.KDIR / name / "meta.yaml").read_text())
+    kdir = B.kernel_dir(name)
+    m = yaml.safe_load((kdir / "meta.yaml").read_text())
     for k in REQUIRED:
         assert k in m, f"{name}: missing {k}"
     assert m["name"] == name
     for k, allowed in ALLOWED.items():
         assert m[k] in allowed, f"{name}: {k}={m[k]!r}"
     assert len(m["check_sizes"]) == 3 and m["check_sizes"] == sorted(m["check_sizes"])
-    src = (B.KDIR / name / "k.cu").read_text()
+    if "sweep_sizes" in m:
+        assert len(m["sweep_sizes"]) == 6 and m["sweep_sizes"] == sorted(m["sweep_sizes"])
+    if "valid_blocks" in m:
+        assert set(m["valid_blocks"]) <= {64, 128, 256, 512, 1024} and len(m["valid_blocks"]) >= 3
+    if m["origin"] in ("hecbench", "cuda_samples", "polybench"):
+        for k in ("source_url", "source_commit", "license"):
+            assert m.get(k), f"{name}: public kernel needs {k}"
+        assert "GPL" not in str(m["license"]).upper(), f"{name}: GPL licence not allowed"
+    src = (kdir / "k.cu").read_text()
     assert f"__global__ void {m['kernel_function']}(" in src, f"{name}: kernel_function not in k.cu"
 
 

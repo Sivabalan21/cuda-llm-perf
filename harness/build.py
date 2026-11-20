@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build benchmark programs: kernels/novel/<name>/k.cu -> build/novel/<name>.
+"""Build benchmark programs: kernels/{novel,public}/<name>/k.cu -> build/kernels/<name>.
 
 Every program is compiled with the project flags (nvcc -O3 -arch=sm_75) plus
 -Xptxas -v; the ptxas resource report (registers, shared memory, spills) is
-saved next to the binary as build/novel/<name>.ptxas.txt for static features.
+saved next to the binary as build/kernels/<name>.ptxas.txt for static features.
 
     source env/modules.sh
-    python harness/build.py                 # build all kernels in kernels/novel/
+    python harness/build.py                 # build all kernels in kernels/novel/ and kernels/public/
     python harness/build.py vec_div jacobi_warp
     python harness/build.py --list
 """
@@ -16,15 +16,26 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KDIR = ROOT / "kernels" / "novel"
-BDIR = ROOT / "build" / "novel"
+KDIR = ROOT / "kernels" / "novel"          # own kernels (coursework, variants, new)
+SUITE_DIRS = [KDIR, ROOT / "kernels" / "public"]  # public = HeCBench / cuda-samples / PolyBench extracts
+BDIR = ROOT / "build" / "kernels"
 NVCC_FLAGS = ["-O3", "-arch=sm_75", "-Xptxas", "-v"]
-HEADERS = [ROOT / "harness" / h for h in ("timing.cuh", "stats.h", "bench_util.cuh")] + \
-          sorted((KDIR / "common").glob("*.h"))
+HEADERS = [ROOT / "harness" / h for h in ("timing.cuh", "stats.h", "bench_util.cuh")]
 
 
 def kernel_names():
-    return sorted(p.parent.name for p in KDIR.glob("*/k.cu"))
+    names = [p.parent.name for d in SUITE_DIRS for p in d.glob("*/k.cu")]
+    dup = {n for n in names if names.count(n) > 1}
+    if dup:
+        raise RuntimeError(f"duplicate kernel names across suites: {sorted(dup)}")
+    return sorted(names)
+
+
+def kernel_dir(name):
+    for d in SUITE_DIRS:
+        if (d / name / "k.cu").exists():
+            return d / name
+    raise FileNotFoundError(f"no kernel named {name}")
 
 
 def binary(name):
@@ -33,11 +44,10 @@ def binary(name):
 
 def build(name, force=False):
     """Compile one kernel program; returns the binary path. Raises on compile error."""
-    src = KDIR / name / "k.cu"
-    if not src.exists():
-        raise FileNotFoundError(src)
+    kdir = kernel_dir(name)
+    src = kdir / "k.cu"
     out = binary(name)
-    deps = [src, *HEADERS]
+    deps = [src, *HEADERS, *sorted((kdir.parent / "common").glob("*.h"))]
     if not force and out.exists() and all(out.stat().st_mtime >= d.stat().st_mtime for d in deps):
         return out
     BDIR.mkdir(parents=True, exist_ok=True)

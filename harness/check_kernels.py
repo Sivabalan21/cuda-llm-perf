@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Correctness check (step 5): every kernel vs. its CPU reference.
 
-For each kernel in kernels/novel/: run `--check` at the 3 sizes in its
+For each kernel in kernels/novel/ and kernels/public/: run `--check` at the 3 sizes in its
 meta.yaml (block 256), plus the smallest size at blocks 64 and 1024. Then one
 timed run at the middle size (block 256) as a sanity check of the timing path.
 
@@ -25,11 +25,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "harness"))
 import build as B  # noqa: E402
 
-LOG_DIR = ROOT / "logs" / "step5"
+LOG_DIR = ROOT / "logs" / "kernel_checks"
 
 
 def meta(name):
-    return yaml.safe_load((B.KDIR / name / "meta.yaml").read_text())
+    return yaml.safe_load((B.kernel_dir(name) / "meta.yaml").read_text())
 
 
 def run(name, n, block, check=True, timeout=600):
@@ -42,9 +42,11 @@ def run(name, n, block, check=True, timeout=600):
 
 
 def plan(name, quick=False):
-    sizes = meta(name)["check_sizes"]
-    cases = [(sizes[0], 256)] if quick else [(n, 256) for n in sizes]
-    cases += [(sizes[0], 64), (sizes[0], 1024)]
+    m = meta(name)
+    sizes, blocks = m["check_sizes"], m.get("valid_blocks", [64, 128, 256, 512, 1024])
+    mid = 256 if 256 in blocks else blocks[len(blocks) // 2]
+    cases = [(sizes[0], mid)] if quick else [(n, mid) for n in sizes]
+    cases += [(sizes[0], b) for b in (min(blocks), max(blocks)) if b != mid]
     return cases
 
 
@@ -69,7 +71,7 @@ def main(argv=None):
             continue
         cases = [(n, b, True) for n, b in plan(name, args.quick)]
         if not args.no_time and not args.quick:
-            cases.append((meta(name)["check_sizes"][1], 256, False))
+            cases.append((meta(name)["check_sizes"][1], plan(name)[0][1], False))
         for n, block, check in cases:
             r = run(name, n, block, check)
             results.append(r)
