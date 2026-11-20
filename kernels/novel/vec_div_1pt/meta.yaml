@@ -10,6 +10,13 @@ check_sizes:
 - 65536
 - 4194304
 - 67108864
+sweep_sizes:
+- 65536
+- 262144
+- 1048576
+- 4194304
+- 16777216
+- 67108864
 access_pattern: coalesced
 uses_shared: false
 uses_atomics: none
@@ -17,3 +24,8 @@ divergence: none
 precision: fp32
 bound_expected: memory
 notes: no grid-stride loop; differs from vec_div only in work distribution.
+oracle_formulas:
+  fp32_flops: 'n'
+  fp64_flops: '0'
+  dram_bytes: '12*n'
+  note: 'semantic FLOPs (a division counts as 1) and compulsory DRAM bytes (each input read once, each output written once), derived by hand before data collection; write_chars text size uses pi(n) ~ n/ln(n) primes x ~11 chars'

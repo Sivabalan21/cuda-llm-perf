@@ -10,6 +10,13 @@ check_sizes:
 - 256
 - 2048
 - 8192
+sweep_sizes:
+- 512
+- 1024
+- 2048
+- 4096
+- 8192
+- 16384
 access_pattern: coalesced
 uses_shared: false
 uses_atomics: none
@@ -17,3 +24,8 @@ divergence: low
 precision: fp32
 bound_expected: memory
 notes: warp reads a row contiguously; x_old re-read by every row (L2/L1 reuse); __shfl_down_sync reduction.
+oracle_formulas:
+  fp32_flops: '2*n**2 + 2*n'
+  fp64_flops: '0'
+  dram_bytes: '4*n**2 + 16*n'
+  note: 'semantic FLOPs (a division counts as 1) and compulsory DRAM bytes (each input read once, each output written once), derived by hand before data collection; write_chars text size uses pi(n) ~ n/ln(n) primes x ~11 chars'

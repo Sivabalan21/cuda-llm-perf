@@ -10,6 +10,13 @@ check_sizes:
 - 100000
 - 10000000
 - 300000000
+sweep_sizes:
+- 1048576
+- 4194304
+- 16777216
+- 67108864
+- 268435456
+- 1073741824
 access_pattern: coalesced
 uses_shared: false
 uses_atomics: none
@@ -17,3 +24,8 @@ divergence: high
 precision: int
 bound_expected: compute_int
 notes: data-dependent loop over set bits (__ffs) and a digit-count loop (integer divides by 10).
+oracle_formulas:
+  fp32_flops: '0'
+  fp64_flops: '0'
+  dram_bytes: 'n/16 + n/8'
+  note: 'semantic FLOPs (a division counts as 1) and compulsory DRAM bytes (each input read once, each output written once), derived by hand before data collection; write_chars text size uses pi(n) ~ n/ln(n) primes x ~11 chars'

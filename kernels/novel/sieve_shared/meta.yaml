@@ -10,6 +10,13 @@ check_sizes:
 - 100000
 - 10000000
 - 1000000000
+sweep_sizes:
+- 1048576
+- 4194304
+- 16777216
+- 67108864
+- 268435456
+- 1073741824
 access_pattern: irregular
 uses_shared: true
 uses_atomics: shared
@@ -17,3 +24,8 @@ divergence: moderate
 precision: int
 bound_expected: latency_atomics
 notes: atomicOr on shared memory; small primes block-cooperative, large primes one per thread (load imbalance).
+oracle_formulas:
+  fp32_flops: '0'
+  fp64_flops: '0'
+  dram_bytes: 'n/16'
+  note: 'semantic FLOPs (a division counts as 1) and compulsory DRAM bytes (each input read once, each output written once), derived by hand before data collection; write_chars text size uses pi(n) ~ n/ln(n) primes x ~11 chars'
