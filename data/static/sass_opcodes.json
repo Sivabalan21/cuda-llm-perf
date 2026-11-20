@@ -397,7 +397,7 @@
   "ULDC": 1,
   "USHF": 2
  },
- "cs_reduce6::reduce6<int,128,false>": {
+ "cs_reduce6::reduce6<int,128,0>": {
   "BAR": 4,
   "BMOV": 2,
   "BRA": 6,
@@ -419,7 +419,7 @@
   "STS": 2,
   "WARPSYNC": 1
  },
- "cs_reduce6::reduce6<int,128,true>": {
+ "cs_reduce6::reduce6<int,128,1>": {
   "BAR": 4,
   "BMOV": 2,
   "BRA": 6,
@@ -441,7 +441,7 @@
   "STS": 2,
   "WARPSYNC": 1
  },
- "cs_reduce6::reduce6<int,256,false>": {
+ "cs_reduce6::reduce6<int,256,0>": {
   "BAR": 4,
   "BMOV": 2,
   "BRA": 6,
@@ -462,7 +462,7 @@
   "STS": 3,
   "WARPSYNC": 1
  },
- "cs_reduce6::reduce6<int,256,true>": {
+ "cs_reduce6::reduce6<int,256,1>": {
   "BAR": 4,
   "BMOV": 2,
   "BRA": 6,
@@ -484,7 +484,7 @@
   "STS": 3,
   "WARPSYNC": 1
  },
- "cs_reduce6::reduce6<int,512,false>": {
+ "cs_reduce6::reduce6<int,512,0>": {
   "BAR": 4,
   "BMOV": 2,
   "BRA": 6,
@@ -506,7 +506,7 @@
   "STS": 4,
   "WARPSYNC": 1
  },
- "cs_reduce6::reduce6<int,512,true>": {
+ "cs_reduce6::reduce6<int,512,1>": {
   "BAR": 4,
   "BMOV": 2,
   "BRA": 6,
@@ -528,7 +528,7 @@
   "STS": 4,
   "WARPSYNC": 1
  },
- "cs_reduce6::reduce6<int,64,false>": {
+ "cs_reduce6::reduce6<int,64,0>": {
   "BAR": 4,
   "BMOV": 2,
   "BRA": 6,
@@ -549,7 +549,7 @@
   "STS": 1,
   "WARPSYNC": 1
  },
- "cs_reduce6::reduce6<int,64,true>": {
+ "cs_reduce6::reduce6<int,64,1>": {
   "BAR": 4,
   "BMOV": 2,
   "BRA": 6,
