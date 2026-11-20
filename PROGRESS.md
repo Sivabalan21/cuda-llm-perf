@@ -10,7 +10,12 @@ every sweep config verifies, so a recurrence is marked `wrong`). Smoke run (8 ti
 **Step 8: DONE (2026-11-20).** sweep1 ran on cuda2 Fri 2026-11-20 morning, finishing at 12:42 EST. Dataset:
 `data/processed/dataset.csv` (1488 rows); results are under "Done". Optional: a timing-only repeat sweep `sweep2` for drift.
 **Step 9: DONE (2026-11-20)** (laptop only): `eval/splits.py` writes `data/splits.json`; `eval/metrics.py` holds the metrics;
-`tests/test_eval.py` has 21 tests; the full suite gives 113 passed, 3 skipped. On cuda2's pinned venv, test_eval also passes (21/21). **Next: step 10** (baselines B0–B5); waiting for "go".
+`tests/test_eval.py` has 21 tests; the full suite gives 113 passed, 3 skipped. On cuda2's pinned venv, test_eval also passes (21/21).
+**Step 10: DONE on the laptop (2026-11-20)**: `models/baselines.py` (B0–B5), `results/baselines/{table.md,metrics.json,preds_*.csv}`,
+`tests/test_baselines.py` (11 tests; full suite 124 passed, 3 skipped). To do: rerun on cuda2 after sweep2 finishes,
+to confirm the results reproduce with the CIMS venv.
+sweep2 (timing-only repeat for drift) was started on cuda2 on 2026-11-20, in the afternoon.
+**Next: step 11** (LLM clients, cache, ledger, dry run); waiting for "go".
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
@@ -170,6 +175,35 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   - regret mean 0.7%, but **top-1 hit only 72%**. Many (kernel, n) pairs have near-tied blocks, so a ~4% measurement
     difference flips the argmin. Lead with regret rather than hit rate.
 
+- **Step 10 done** (laptop, Python 3.13 with the pinned scipy-compatible / **xgboost 2.1.1**; run time 20 s):
+  `python models/baselines.py`. Headline subset, median |log10 error| (gm ratio) / per-kernel Spearman / block regret mean:
+
+  | baseline | group_kfold | novel | random_kfold | size_extrap |
+  |---|---|---|---|---|
+  | B0 median-per-size | 0.502 (3.68×) / 0.98 / 13% | 0.508 | 0.466 | 1.471 (size positions unseen) |
+  | B1 roofline, ncu counts | 0.319 (3.19×) / 0.98 / 29% | 0.387 | 0.319 | 0.227 |
+  | B2 calibrated roofline + occ/waves | **0.135 (1.64×)** / 0.98 / 24% | **0.161** | 0.125 | 0.088 |
+  | B3 XGBoost static | 0.562 (4.86×) / 0.96 / 13% | 0.515 | **0.037** | 0.617 |
+  | B4 XGBoost static + ncu counts | 0.157 (1.82×) / 0.98 / **5.9%** | 0.182 | **0.025** | 0.296 |
+  | B5 log-log extrapolation (same kernel) | — | — | — | **0.051** |
+
+  Full table: `results/baselines/table.md`. Findings:
+  - **Leakage gap:** B3 is 0.037 on the random split but 0.562 on the grouped split (15×), the same effect Braun et al. report.
+    B4 shows the same gap (0.025 vs 0.157).
+  - **Best grouped baseline:** B2, the calibrated roofline (1.64×). Its fitted parameters are stable across folds:
+    - BW efficiency 0.87–0.94 (vs the triad ceiling);
+    - FP32 efficiency 0.60–0.72;
+    - INT efficiency 0.23–0.31;
+    - overhead 2.6–3.9 µs;
+    - occupancy knee 0.10–0.29.
+  - **Block choice is the weak spot of the analytical models.** B1 is block-blind (its regret equals a random pick, 29%), and
+    B2's occupancy/tail terms only get it to 24%. B4 reaches 5.9% (p90 13.5%). This is where the hybrid needs learned
+    calibration.
+  - **Per-kernel Spearman is ~0.96–0.98 even for B0**, because n dominates (runtime span ≥ 35× per kernel). Trend fidelity
+    across sizes is therefore easy, and the discriminating trend metric is block regret. Consider also reporting Spearman
+    across blocks within (kernel, n) in step 16.
+  - The < 10 µs subset is best served by uncalibrated B1 (0.141), because B2 fits one overhead for all kernels.
+
 ## Open problems
 - hb_silu failed verification once in the probe (n=33554432) but passed every rerun and all 30 sweep1 configs. Cause unknown;
   diagnostics are in place.
@@ -209,6 +243,14 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   - GroupKFold is implemented in plain Python (greedy, balanced, seeded) instead of sklearn's GroupKFold, so the folds are
     reproducible and balanced. sklearn 1.5's GroupKFold has no shuffle.
   - Unstable rows stay in splits.json; `metrics.train_mask` / `subsets` exclude them from training and scoring.
+- Baselines (step 10):
+  - XGBoost uses the native `xgb.train` API (no sklearn needed). Fixed hyper-parameters: depth 5, eta 0.05, 500 rounds,
+    subsample/colsample 0.8, seed 0, 4 threads. Target log10(label). No tuning on test folds.
+  - B4 uses ncu counts only (FLOPs, int instructions, DRAM bytes, intensity) plus the B1 time. It does not use measured
+    durations or throughput % (they encode the label).
+  - B2 uses smooth-max (p = 8) of the FLOP, byte and INT terms × wave tail ceil(w)/w × occupancy penalty max(1, knee/occ),
+    plus an overhead term. It is fitted with robust least squares on log10 time.
+  - B5 runs only on size_extrap.
 - Missing LLM predictions: count them (coverage) and score the rest. How a failed LLM answer is handled (retry, or a
   fallback value) is decided in step 11.
 - No sizes were shrunk after the probe. The largest launch is 80 ms (sweep1).
