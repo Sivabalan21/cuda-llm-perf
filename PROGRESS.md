@@ -7,8 +7,9 @@
 `build_dataset.py` (join + QC), `overnight.sh` written; 92 local tests pass. Probe: 50/51 kernels fine at their largest
 size (max launch 65 ms, so no sizes shrunk); hb_silu failed once at n=33554432 but passed 4/4 reruns (intermittent, cause unknown;
 every sweep config verifies, so a recurrence is marked `wrong`). Smoke run (8 timing + 4 ncu configs) passed end to end.
-**sweep1 started Sat 2026-11-21 morning** on cuda2 (`nohup bash harness/overnight.sh sweep1`, PID 2663318, 1488 configs;
-GPU 0 idle beforehand, `ulimit -t` unlimited). Waiting for it to finish (timing, then ncu, then dataset + QC).
+**Step 8: DONE (2026-11-20).** sweep1 ran on cuda2 Fri 2026-11-20 morning, finishing at 12:42 EST. Dataset:
+`data/processed/dataset.csv` (1488 rows); results are under "Done". Optional: a timing-only repeat sweep `sweep2` for drift.
+**Next: step 9** (splits + metrics); waiting for "go".
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
@@ -121,13 +122,36 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   DRAM bytes / times were never affected (base units). The second run crashed after writing its results (NameError in a
   print), so the results were analysed from the pushed JSON; that bug is fixed too.
 
+- **Step 8 done on cuda2** (sweep1; `data/raw/sweep/sweep1/{timing,ncu}.jsonl`, `data/processed/dataset.csv`,
+  `logs/step8/qc_sweep1.md`, `logs/step8/overnight_sweep1.log`).
+  - Probe: all 51 kernels are fine at their largest size (max single launch 65 ms), so no sizes were shrunk.
+  - sweep1: 51 kernels × 6 sizes × valid blocks = **1488 configurations**.
+    - Timing pass: 1486 `ok`, 2 `unstable`. Both are just over the 5% CV gate after 2 retries: sgemm_naive n=3072 b=64
+      (CV 5.06%) and vec_mul n=262144 b=128 (CV 5.31%). They stay in the file but are excluded from headline numbers.
+    - ncu pass: 1488/1488 ok. Static features joined 1488/1488 (templated kernels included).
+  - Label CV (ok configs): median 0.55%, p90 2.6%, p99 4.5%.
+  - Labels range from 2.51 µs to 80.3 ms. None are < 2 µs. 105 are < 10 µs; they use the batched (warm-L2) label and are
+    reported separately. The most common kernels among them: count_chars 10, hb_silu 8, transpose_tiled 7, transpose_naive 6.
+  - Conditions: nvidia-smi showed 1350 MHz on every sample, GPU temperature 52–57 °C, and no other process on GPU 0 for any configuration.
+  - **ncu time / event label** (cold labels, n=1381): median 0.961, IQR 0.916–0.981. The per-kernel median ranges from 0.88
+    (hb_layernorm, hb_jenkins_hash) to 0.99. ncu excludes the launch overhead. For batched labels the median is 1.16, because
+    ncu flushes the cache and the batched label is warm-L2.
+  - The occupancy calculator matches ncu's theoretical occupancy in **1488/1488** configurations.
+  - Block-size sensitivity, as max/min label over the blocks of each (kernel, n): median 1.27×, p90 2.65×. 22% of
+    (kernel, n) pairs are flat (< 1.05×), so the block-choice regret metric has signal.
+  - Within-kernel label span (max/min over sizes): at least 35× for every kernel.
+  - **Hand oracle formulas vs ncu** (own kernels; for step 14 feature-error analysis):
+    - DRAM bytes: ncu/oracle ≈ 0.95–1.03 for vec_* and jacobi_*. The oracle is off for count_chars (0.75), write_chars (0.84),
+      sieve_global (1.53) and sieve_shared (0.40), where the `n/16`-style formulas ignore cache reuse and atomic traffic.
+      The ncu value is the reference.
+    - FP32 FLOPs: vec_div and vec_div_1pt count **10× the oracle in ncu**. An IEEE `/` compiles to a reciprocal plus Newton
+      refinement (about 10 FP32 instructions), while `__fdividef` is 1×. A useful example for the report: "FLOPs" depend on
+      the counting convention.
+
 ## Open problems
-- Sweep-time risk at the largest sizes (extrapolated from middle-size timings, NOT measured): cs_recursive_gaussian
-  (1.75 ms at 1024 → ~450 ms at 16384), cs_nbody (~200 ms at 131072?), hb_lombscargle (~100 ms). Probe the largest sizes
-  before the sweep (step 8) and shrink them if needed.
-- **Tiny-kernel label policy (decide in step 8):** at n = 2^16, cold (5.95 µs) vs batched-warm (2.48 µs) differ by 2.4×.
-  Cold single launches include a fixed ~2–3 µs launch/event overhead plus DRAM fetches, so the choice of label changes
-  small-size numbers a lot. Both get recorded; the report must say which one is used.
+- hb_silu failed verification once in the probe (n=33554432) but passed every rerun and all 30 sweep1 configs. Cause unknown;
+  diagnostics are in place.
+- Hand oracle DRAM formulas are inaccurate for sieve_* / count_chars / write_chars (see step 8). Fix or document them before step 14.
 - Deadline: the course PDF puts the final submission on **2026-11-25** (presentations Dec 2/9). The 7-week plan does not fit.
   Decide at the Sat 11-21 checkpoint.
 - 4 GB home quota: HeCBench is a large repo, so use a sparse/shallow clone of only the selected programs.
@@ -155,6 +179,10 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   (no torch/conda module; system python has no torch), and a user-space torch install (~2–3 GB) would nearly fill the 4 GB quota.
   The report and readme.txt say training ran off-CIMS (like the API models); the predictions are cached so the evaluation reruns on CIMS.
 - Own kernels: 5 from coursework + variants + ~5 new.
+- **Label policy (step 8):** label = cold median (L2 flushed), unless the cold median is < 10 µs; then label = batched
+  (warm-L2) median. The `label_mode` column records which one. In sweep1, 105/1488 labels are batched. The < 10 µs results
+  are reported separately, and < 2 µs would be excluded (none occurred).
+- No sizes were shrunk after the probe. The largest launch is 80 ms (sweep1).
 
 ## Commands run
 - 2026-11-20, cuda2 (step 1): `git clone github-cllp:Sivabalan21/cuda-llm-perf.git`; `source env/modules.sh`;
@@ -163,5 +191,8 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
 - 2026-11-20, cuda2: module/package check. `python-3.12` module exists. System python 3.9.25 has numpy 1.23.5, scipy 1.9.3,
   matplotlib 3.4.3, yaml, jinja2, requests; it lacks pandas, sklearn, sympy, xgboost, pyarrow. cmake at /usr/bin/cmake. PyPI reachable (HTTP 200);
   api.anthropic.com reachable (HTTP 404 on HEAD /, i.e. the server answered).
+- 2026-11-20, cuda2 (step 8): `python harness/probe_sizes.py`; smoke `run_sweep.py --run smoke ... --limit`;
+  `nohup bash harness/overnight.sh sweep1 > logs/step8/overnight_sweep1.log 2>&1 &`. The timing pass finished at 10:46
+  (`{'ok': 1486, 'unstable': 2}`), ncu + dataset at 12:42 (`ncu status: {'ok': 1488}`, `wrote data/processed/dataset.csv (1488 rows)`).
 - 2026-11-19 23:58 EST, cuda2: `bash ~/day1_check.sh cuda-12.6`. ncu failed with InterprocessLockFailed.
 - 2026-11-20, cuda2: `bash ~/day1_check.sh cuda-12.6` (with the TMPDIR fix). All checks passed; key outputs above.
