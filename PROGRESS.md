@@ -9,7 +9,8 @@ size (max launch 65 ms, so no sizes shrunk); hb_silu failed once at n=33554432 b
 every sweep config verifies, so a recurrence is marked `wrong`). Smoke run (8 timing + 4 ncu configs) passed end to end.
 **Step 8: DONE (2026-11-20).** sweep1 ran on cuda2 Fri 2026-11-20 morning, finishing at 12:42 EST. Dataset:
 `data/processed/dataset.csv` (1488 rows); results are under "Done". Optional: a timing-only repeat sweep `sweep2` for drift.
-**Next: step 9** (splits + metrics); waiting for "go".
+**Step 9: DONE (2026-11-20)** (laptop only): `eval/splits.py` writes `data/splits.json`; `eval/metrics.py` holds the metrics;
+`tests/test_eval.py` has 21 tests; the full suite gives 113 passed, 3 skipped. **Next: step 10** (baselines B0–B5); waiting for "go".
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
@@ -148,6 +149,27 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
       refinement (about 10 FP32 instructions), while `__fdividef` is 1×. A useful example for the report: "FLOPs" depend on
       the counting convention.
 
+- **Step 9 done** (laptop). `python eval/splits.py` writes `data/splits.json` (seed 0) with four splits:
+  - `group_kfold` (primary): 5 folds by meta `group` (34 groups), with 294/300/294/306/294 test rows. No group or kernel
+    appears on both sides of any fold.
+  - `random_kfold`: the leakage control.
+  - `novel`: train on 930 public rows, test on 558 rows (19 own kernels, 8 groups).
+  - `size_extrap`: per kernel, the 2 largest sizes are the test set (496 rows).
+
+  `eval/metrics.py` implements the planned metrics on the subsets headline (ok and ≥ 2 µs), lt10us and ge10us:
+  - log10 error, gm ratio, bias, MdAPE/MAPE, within-10/25/50%/2×;
+  - per-kernel Spearman/Kendall (median + IQR, with the number of NaN kernels) and the global values;
+  - block regret (mean / median / p90, top-1 hit), tie-averaged.
+
+  Missing or ≤ 0 predictions are counted (coverage), not silently dropped. CLI:
+  `python eval/metrics.py --pred p.csv [--split group_kfold]`.
+
+  **Sanity reference, not a model:** I scored the measured ncu kernel time as a "prediction" of the label. Headline:
+  - median |log10| 0.018, within-10% 74%;
+  - per-kernel Spearman median 0.998;
+  - regret mean 0.7%, but **top-1 hit only 72%**. Many (kernel, n) pairs have near-tied blocks, so a ~4% measurement
+    difference flips the argmin. Lead with regret rather than hit rate.
+
 ## Open problems
 - hb_silu failed verification once in the probe (n=33554432) but passed every rerun and all 30 sweep1 configs. Cause unknown;
   diagnostics are in place.
@@ -182,6 +204,13 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
 - **Label policy (step 8):** label = cold median (L2 flushed), unless the cold median is < 10 µs; then label = batched
   (warm-L2) median. The `label_mode` column records which one. In sweep1, 105/1488 labels are batched. The < 10 µs results
   are reported separately, and < 2 µs would be excluded (none occurred).
+- Splits (step 9):
+  - The novel-kernel holdout trains on **all public kernels (HeCBench + cuda-samples)**, not HeCBench only.
+  - GroupKFold is implemented in plain Python (greedy, balanced, seeded) instead of sklearn's GroupKFold, so the folds are
+    reproducible and balanced. sklearn 1.5's GroupKFold has no shuffle.
+  - Unstable rows stay in splits.json; `metrics.train_mask` / `subsets` exclude them from training and scoring.
+- Missing LLM predictions: count them (coverage) and score the rest. How a failed LLM answer is handled (retry, or a
+  fallback value) is decided in step 11.
 - No sizes were shrunk after the probe. The largest launch is 80 ms (sweep1).
 
 ## Commands run
