@@ -1,0 +1,29 @@
+[
+  {
+    "kernel_name": "vecadd(const float *, const float *, float *, int)",
+    "block_dim": "(256, 1, 1)",
+    "grid_dim": "(65536, 1, 1)",
+    "ncu_time_ns": 360544.0,
+    "sm_clock_hz": 1342905000.0,
+    "fp32_flops": 16777216.0,
+    "fp64_flops": 0.0,
+    "int_inst": 83886080.0,
+    "dram_read_bytes": 134282304.0,
+    "dram_write_bytes": 66002080.00000001,
+    "dram_bytes": 200284384.0,
+    "arith_intensity": 0.08376697006991818,
+    "achieved_occupancy_pct": 88.116338,
+    "theoretical_occupancy_pct": 100.0,
+    "sm_throughput_pct": 12.739356,
+    "mem_throughput_pct": 85.978258,
+    "regs_per_thread": 16.0,
+    "block_size": 256.0,
+    "grid_size": 65536.0,
+    "waves_per_sm": 240.94,
+    "smem_per_block_bytes": 0.0,
+    "occ_limit_blocks": 16.0,
+    "occ_limit_registers": 16.0,
+    "occ_limit_shared_mem": 16.0,
+    "occ_limit_warps": 4.0
+  }
+]
