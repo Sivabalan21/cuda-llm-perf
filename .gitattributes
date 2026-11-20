@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ncu-rep binary
+*.parquet binary
+*.png binary
+*.pdf binary

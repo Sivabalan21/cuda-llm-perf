@@ -1,0 +1,63 @@
+# Progress log
+
+## Current step
+Day-one verification on cuda2: **DONE (2026-11-20). ncu verdict: GO.**
+Next: checklist step 1 (`env/modules.sh` + Python env; record versions into `hw_spec.json`). Waiting for "go"
+and for the Python decision (see Open problems).
+
+## Day-one results (cuda2, log: `logs/day1/day1_cuda2.log`, second run, which is the final one)
+- Host / OS: cuda2.cims.nyu.edu, RHEL 9.9, kernel 5.14.0-687.61.1.el9_8.
+- GPUs: 2× RTX 2080 Ti, cc 7.5, 11264 MiB, driver 595.104.02 (driver CUDA 13.2). Both idle, no processes.
+  Max SM clock 2160 MHz.
+- Device 0 properties (cudaGetDeviceProperties): 68 SMs, L2 = 5,767,168 B (5.5 MiB), smem/block 48 KiB,
+  smem/SM 64 KiB, 65,536 regs/SM, 1024 max threads/SM (= 32 warps), clockRate 1635 MHz, memclk 7000 MHz,
+  bus 352-bit (theoretical 616 GB/s).
+- CUDA modules: cuda-11.4, 12.2, 12.4, **12.6 (used)**, 13.0. No separate nsight/ncu module.
+- nvcc 12.6 (V12.6.85), `/usr/local/stow/cuda-12.6/bin/nvcc`. Nsight Compute **2024.3.2.0** (part of cuda-12.6). nsys present too.
+- ncu defaults: `--clock-control base`, `--cache-control all` (as planned; we still pass them explicitly).
+  Under ncu the SM clock was ~1345 MHz (`sm__cycles_elapsed.avg.per_second`), so base-clock locking works.
+- `RmProfilingAdminOnly: 0`, so counters are open to non-admin users. No CIMS ticket needed.
+- **ncu lock-file issue (solved):** `/tmp/nsight-compute-lock` belongs to another user (mode 0646), and the first run failed with
+  `InterprocessLockFailed`. Fix: `export TMPDIR=/tmp/$USER` before running ncu. **Every ncu wrapper must set this.**
+- **All planned metric names are valid** on this ncu/GPU: the full list in docs/PROJECT_PLAN.md ran without a metric error,
+  including the † ones. `sm__maximum_warps_per_active_cycle_pct` is not in `--query-metrics`, but it is collected
+  (a derived metric). `--page raw` also gives `launch__waves_per_multiprocessor`, `launch__occupancy_limit_{blocks,registers,shared_mem,warps}`
+  and `sm__maximum_warps_avg_per_active_cycle` for free.
+- Smoke kernel `a[i]=a[i]*2+1`, n = 2^24 floats (64 MiB), block 256: compiles (ptxas: 8 regs, no spills) and runs.
+  Measured with ncu (full list, base clock, cache flushed):
+
+  | metric | value | expected | note |
+  |---|---|---|---|
+  | `gpu__time_duration.sum` | 245.28 µs | — | ≈ 542 GB/s effective, ≈ 88% of 616 GB/s theoretical |
+  | `dram__bytes_read.sum` | 67,131,072 B | 67,108,864 | +0.03% |
+  | `dram__bytes_write.sum` | 65,869,376 B | 67,108,864 | −1.8%: ~1.2 MB of dirty lines were still in L2 when the kernel ended |
+  | `..._ffma_pred_on.sum` | 16,777,216 | n | exact |
+  | `..._integer_pred_on.sum` | 50,331,648 | — | 3n (index math) |
+  | `launch__registers_per_thread` | 16 | ptxas said 8 | use ncu / occupancy API for allocated registers, not raw ptxas |
+  | `launch__waves_per_multiprocessor` | 240.94 | 65536 / (68·4) | matches the planned waves formula |
+  | `sm__warps_active.avg.pct_of_peak_sustained_active` | 83.25% | theoretical 100% | |
+- Python: system `python3` is **3.9.25**; no conda on PATH.
+- Disk: home on NFS, 4 GB quota (195 MB used). Local `/` (includes /tmp) is 90% full, 6.4 GB free.
+
+## Done
+- `env/day1_check.sh`: day-one verification script (sets a private TMPDIR, writes `day1_<host>.log`).
+- Day-one verification on cuda2: GO on ncu. Log in `logs/day1/`.
+
+## Open problems
+- **Python 3.9 on cuda2** but the plan requires 3.10+. Options: (a) user-space Miniforge or uv-managed Python 3.11 in `$HOME`
+  (~0.5–1 GB of the 4 GB quota), (b) check `module avail python`, (c) keep CIMS-side code 3.9-compatible. **Decision needed.**
+- 4 GB home quota: HeCBench is a large repo, so use a sparse/shallow clone of only the selected programs.
+- `/tmp` on cuda2 is 90% full, so keep ncu reports and large files out of /tmp (TMPDIR only holds the lock file and small temp files).
+- DRAM-write undercount from L2-resident dirty lines (−1.8% at 64 MiB). This gets worse at small sizes near L2 capacity.
+  Keep it in mind when comparing LLM byte formulas against ncu (feature-error analysis).
+
+## Decisions
+- Measurement GPU: cuda2 RTX 2080 Ti, device 0 (sm_75).
+- Toolchain: `module load cuda-12.6` (nvcc 12.6.85, ncu 2024.3.2). cuda-13.0 is available but not used.
+- ncu runs with `TMPDIR=/tmp/$USER`, `--clock-control base --cache-control all --csv --page raw`.
+- Open-model inference: Vast.ai; CIMS fallback on cuda2 device 1.
+- Own kernels: 5 from coursework + variants + ~5 new.
+
+## Commands run
+- 2026-11-19 23:58 EST, cuda2: `bash ~/day1_check.sh cuda-12.6`. ncu failed with InterprocessLockFailed.
+- 2026-11-20, cuda2: `bash ~/day1_check.sh cuda-12.6` (with the TMPDIR fix). All checks passed; key outputs above.

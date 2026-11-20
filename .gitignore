@@ -1,0 +1,11 @@
+.env
+*.ncu-rep
+*.nsys-rep
+__pycache__/
+*.pyc
+.venv/
+build/
+bin/
+*.o
+# NOTE: data/ and llm/cache/ are intentionally committed so the evaluation
+# can be rerun on CIMS without network access or a GPU.
