@@ -1,0 +1,13 @@
+# Pinned Python dependencies (installed into .venv by env/setup_venv.sh on CIMS).
+# Python 3.12 (CIMS module python-3.12).
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.2
+scikit-learn==1.5.1
+xgboost-cpu==2.1.1
+sympy==1.13.1
+matplotlib==3.9.2
+PyYAML==6.0.1
+Jinja2==3.1.4
+requests==2.32.3
+pytest==8.3.2

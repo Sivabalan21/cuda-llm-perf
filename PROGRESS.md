@@ -1,9 +1,10 @@
 # Progress log
 
 ## Current step
-Day-one verification on cuda2: **DONE (2026-11-20). ncu verdict: GO.**
-Next: checklist step 1 (`env/modules.sh` + Python env; record versions into `hw_spec.json`). Waiting for "go"
-and for the Python decision (see Open problems).
+**Step 1** (env + versions into `data/hw_spec.json`): code written and tested locally (parser tests pass). **Waiting
+for the cuda2 run** (one-time GitHub deploy key + clone, then `env/setup_venv.sh` + `env/record_env.py`).
+Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whether to switch to the 5-day plan
+(final zip due 2026-11-25).
 
 ## Day-one results (cuda2, log: `logs/day1/day1_cuda2.log`, second run, which is the final one)
 - Host / OS: cuda2.cims.nyu.edu, RHEL 9.9, kernel 5.14.0-687.61.1.el9_8.
@@ -42,9 +43,12 @@ and for the Python decision (see Open problems).
 ## Done
 - `env/day1_check.sh`: day-one verification script (sets a private TMPDIR, writes `day1_<host>.log`).
 - Day-one verification on cuda2: GO on ncu. Log in `logs/day1/`.
+- Step 1 code: `env/modules.sh`, `env/setup_venv.sh`, `env/requirements.txt`, `env/devprops.cu`, `env/record_env.py`,
+  `tests/test_record_env.py` (5 tests pass locally on Python 3.13).
 
 ## Open problems
-- **Python 3.9 on cuda2** but the plan requires 3.10+. Decided 2026-11-20 (see Decisions). Gets done in step 1.
+- Deadline: the course PDF puts the final submission on **2026-11-25** (presentations Dec 2/9). The 7-week plan does not fit.
+  Decide at the Sat 11-21 checkpoint.
 - 4 GB home quota: HeCBench is a large repo, so use a sparse/shallow clone of only the selected programs.
 - `/tmp` on cuda2 is 90% full, so keep ncu reports and large files out of /tmp (TMPDIR only holds the lock file and small temp files).
 - DRAM-write undercount from L2-resident dirty lines (−1.8% at 64 MiB). This gets worse at small sizes near L2 capacity.
@@ -53,13 +57,18 @@ and for the Python decision (see Open problems).
 ## Decisions
 - Measurement GPU: cuda2 RTX 2080 Ti, device 0 (sm_75).
 - Toolchain: `module load cuda-12.6` (nvcc 12.6.85, ncu 2024.3.2). cuda-13.0 is available but not used.
-- Python on cuda2 (2026-11-20): use a CIMS `python` module ≥3.10 if `module avail python` has one; otherwise a uv-managed
-  Python 3.11 + `.venv` in the project dir, with `UV_CACHE_DIR=/tmp/$USER/uv-cache` so the cache stays off the 4 GB home quota.
-  Not chosen: keeping code 3.9-compatible.
+- Python on cuda2 (revised 2026-11-20): CIMS module `python-3.12` plus a project `.venv` with pinned `env/requirements.txt`,
+  installed from PyPI on cuda2 (PyPI is reachable from cuda2). System python3 3.9 lacks pandas, sklearn, sympy, xgboost and pyarrow.
+  Reason: the course PDF requires everything to work on CIMS, and this setup is created and run on CIMS. `xgboost-cpu` keeps the venv small.
+- Dataset files are CSV, not parquet (no pyarrow needed; ~2k rows).
+- Course PDF rule: no software that isn't present or working on CIMS. LLM responses get cached in the repo so the evaluation reruns on CIMS without API keys.
 - ncu runs with `TMPDIR=/tmp/$USER`, `--clock-control base --cache-control all --csv --page raw`.
 - Open-model inference: Vast.ai; CIMS fallback on cuda2 device 1.
 - Own kernels: 5 from coursework + variants + ~5 new.
 
 ## Commands run
+- 2026-11-20, cuda2: module/package check. `python-3.12` module exists. System python 3.9.25 has numpy 1.23.5, scipy 1.9.3,
+  matplotlib 3.4.3, yaml, jinja2, requests; it lacks pandas, sklearn, sympy, xgboost, pyarrow. cmake at /usr/bin/cmake. PyPI reachable (HTTP 200);
+  api.anthropic.com reachable (HTTP 404 on HEAD /, i.e. the server answered).
 - 2026-11-19 23:58 EST, cuda2: `bash ~/day1_check.sh cuda-12.6`. ncu failed with InterprocessLockFailed.
 - 2026-11-20, cuda2: `bash ~/day1_check.sh cuda-12.6` (with the TMPDIR fix). All checks passed; key outputs above.
