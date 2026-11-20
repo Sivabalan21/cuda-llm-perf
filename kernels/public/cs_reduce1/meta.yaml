@@ -1,0 +1,34 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_reduce1
+group: cs_reduction
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/2_Concepts_and_Techniques/reduction/reduction_kernel.cu
+kernel_function: reduce1
+n_meaning: number of int elements to reduce (4 bytes each)
+launch: grid = ceil(n / B), one element per thread; dynamic smem = B ints
+check_sizes:
+- 100000
+- 1048576
+- 16777216
+sweep_sizes:
+- 262144
+- 1048576
+- 4194304
+- 16777216
+- 67108864
+- 268435456
+access_pattern: coalesced
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: int
+bound_expected: memory (4 B/element) but limited by shared-memory bank conflicts and log2(B) barriers
+notes: contiguous active threads (index = 2*s*tid), so little divergence, but the strided shared index causes 2-way..32-way
+  bank conflicts.
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/2_Concepts_and_Techniques/reduction/reduction_kernel.cu
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- kernel code unchanged (SharedMemory helper copied with it)
+- 'host main() new: int inputs rand() & 0xFF as upstream (fixed seed), one first-level launch timed, per-block partial sums
+  checked exactly against a CPU reference'

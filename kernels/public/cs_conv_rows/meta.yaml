@@ -1,0 +1,34 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_conv_rows
+group: cs_convolution_separable
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/2_Concepts_and_Techniques/convolutionSeparable/convolutionSeparable.cu
+kernel_function: convolutionRowsKernel
+n_meaning: image width = height (N x N floats, multiple of 128); input and output images
+launch: block = 16 x (B/16) threads (upstream 16 x 4, i.e. B = 64); grid = (N / 128, N / (B/16)); each thread computes 8 outputs
+check_sizes:
+- 256
+- 1024
+- 4096
+sweep_sizes:
+- 512
+- 1024
+- 2048
+- 4096
+- 8192
+- 16384
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: memory (8 B per pixel + 25% halo reload); 17 taps from __constant__ c_Kernel
+notes: radius-8 row filter; shared tile of (8+2)*16 floats per block row; halo loads guarded at the image edge. Inputs are
+  integers 0..15 (as upstream) so the check is exact. Static smem = 640*(B/16) bytes (40 KB at B = 1024).
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/2_Concepts_and_Techniques/convolutionSeparable/convolutionSeparable.cu
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- ROWS_BLOCKDIM_Y changed from '#define ROWS_BLOCKDIM_Y 4' to a template parameter of the kernel (block height = B/16); kernel
+  body unchanged
+- 'host main() new: inputs as upstream main.cpp (srand(200), rand() % 16); CPU reference = convolutionRowCPU'

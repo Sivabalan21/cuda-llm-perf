@@ -1,0 +1,43 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_reduce6
+group: cs_reduction
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/2_Concepts_and_Techniques/reduction/reduction_kernel.cu
+kernel_function: reduce6
+n_meaning: number of int elements to reduce (4 bytes each)
+launch: grid = min(ceil(n / (2B)), SMs * maxThreadsPerSM / B) blocks (upstream caps at 64 blocks); grid-stride loop; template
+  instantiated per block size and per isPow2(n); dynamic smem = B ints
+check_sizes:
+- 100000
+- 1048576
+- 16777216
+sweep_sizes:
+- 262144
+- 1048576
+- 4194304
+- 16777216
+- 67108864
+- 268435456
+access_pattern: coalesced
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: int
+bound_expected: 'memory: should approach DRAM bandwidth (many elements per thread, unrolled tree, warp shuffle)'
+notes: 'Brent''s optimisation: each thread sums many elements (two per trip when n is a power of two) before an unrolled shared-memory
+  tree and a warp-shuffle finish. Sweep sizes are powers of two (nIsPow2 = true path); the first check size is not (false
+  path).'
+valid_blocks:
+- 64
+- 128
+- 256
+- 512
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/2_Concepts_and_Techniques/reduction/reduction_kernel.cu
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- kernel code unchanged (SharedMemory helper copied with it)
+- 'host main() new: int inputs rand() & 0xFF as upstream (fixed seed), one first-level launch timed, per-block partial sums
+  checked exactly against a CPU reference'
+- grid cap changed from upstream maxBlocks = 64 to one full wave of the GPU (SMs * maxThreadsPerSM / B); B = 1024 not used
+  (the unrolled tree only handles blockSize <= 512, as in upstream's switch)

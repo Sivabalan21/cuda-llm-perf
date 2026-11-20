@@ -1,0 +1,39 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_fdtd3d
+group: cs_fdtd3d
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/5_Domain_Specific/FDTD3d/inc/FDTD3dGPUKernel.cuh
+kernel_function: FiniteDifferencesKernel
+n_meaning: inner volume edge N (multiple of 32); N^3 floats plus a 4-cell halo on every side; input and output volumes
+launch: 'block = 32 x (B/32) (upstream: x = k_blockDimX = 32, 4 = RADIUS <= y <= k_blockDimMaxY = 16); grid = (N/32, N/(B/32));
+  each thread marches over all N z-planes'
+check_sizes:
+- 32
+- 96
+- 256
+sweep_sizes:
+- 32
+- 64
+- 128
+- 256
+- 384
+- 512
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: memory (8 B per point + x/y halo reloads); 25-point stencil = 25 flops per point
+notes: z-neighbours kept in registers (register queue), xy-plane plus halo in a static shared tile; two barriers per z-plane;
+  halo loads by edge threads (ltidx/ltidy < 4). One time step timed.
+valid_blocks:
+- 128
+- 256
+- 512
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/5_Domain_Specific/FDTD3d/inc/FDTD3dGPUKernel.cuh
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- 'kernel code unchanged except whitespace: ''__global__ void'' and the kernel name joined onto one line; the ''#include "FDTD3dGPU.h"''
+  line dropped and its k_blockDimX / k_blockDimMaxY macros copied'
+- host main() new, following src/FDTD3dGPU.cu (padding offset, block shape, coefficients 0.1, inputs uniform [0,1] with srand(0))

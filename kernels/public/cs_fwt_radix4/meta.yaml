@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_fwt_radix4
+group: cs_fast_walsh_transform
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/5_Domain_Specific/fastWalshTransform/fastWalshTransform_kernel.cuh
+kernel_function: fwtBatch2Kernel
+n_meaning: vector length (power of two >= 4096); one radix-4 pass with stride n/4
+launch: grid = n / (4B) blocks (upstream grid(N / (4*THREAD_N), M) with M = 1 vector), 4 elements per thread
+check_sizes:
+- 4096
+- 65536
+- 4194304
+sweep_sizes:
+- 131072
+- 524288
+- 2097152
+- 8388608
+- 33554432
+- 134217728
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: memory (16 B read + 16 B written per thread; 8 B per element)
+notes: 'the first (largest-stride) global-memory pass of fwtBatchGPU: 4 coalesced streams n/4 apart, 8 adds/subs per thread.
+  Exact check (integer inputs).'
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/5_Domain_Specific/fastWalshTransform/fastWalshTransform_kernel.cuh
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- kernel code unchanged
+- 'host main() new: out-of-place (d_Output != d_Input) so repeated launches are idempotent; upstream runs the pass in place'

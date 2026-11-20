@@ -1,0 +1,33 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_scalar_prod
+group: cs_scalar_prod
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/2_Concepts_and_Techniques/scalarProd/scalarProd_kernel.cuh
+kernel_function: scalarProdGPU
+n_meaning: number of vector pairs (VECTOR_N); each vector has 4096 floats (ELEMENT_N, as upstream)
+launch: grid = 128 blocks (upstream), block-stride loop over vector pairs; any B (threads loop over ACCUM_N = 1024 accumulators)
+check_sizes:
+- 8
+- 256
+- 4096
+sweep_sizes:
+- 32
+- 128
+- 512
+- 2048
+- 8192
+- 32768
+access_pattern: coalesced
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: memory (8 B per multiply-add) at large n; at small n only n of the 128 blocks have work
+notes: 1024 strided accumulators per vector in shared memory, then a 10-step tree reduction with a barrier per step; __mul24
+  index arithmetic. With the grid fixed at 128 blocks (< 2 per SM), occupancy depends strongly on B.
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/2_Concepts_and_Techniques/scalarProd/scalarProd_kernel.cuh
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- kernel code unchanged
+- 'host main() new: inputs uniform [0,1] (fixed seed), VECTOR_N = --n, ELEMENT_N = 4096'

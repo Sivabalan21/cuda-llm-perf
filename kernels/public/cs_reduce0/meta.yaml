@@ -1,0 +1,35 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_reduce0
+group: cs_reduction
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/2_Concepts_and_Techniques/reduction/reduction_kernel.cu
+kernel_function: reduce0
+n_meaning: number of int elements to reduce (4 bytes each)
+launch: grid = ceil(n / B), one element per thread; dynamic smem = B ints
+check_sizes:
+- 100000
+- 1048576
+- 16777216
+sweep_sizes:
+- 262144
+- 1048576
+- 4194304
+- 16777216
+- 67108864
+- 268435456
+access_pattern: coalesced
+uses_shared: true
+uses_atomics: none
+divergence: high
+precision: int
+bound_expected: memory (4 B/element) in principle, but the modulo test and divergent interleaved steps make it instruction/latency
+  bound; expected well below DRAM bandwidth
+notes: 'interleaved addressing: in step s only threads with tid % 2s == 0 work, so every warp stays divergent; integer % is
+  expensive. log2(B) steps, each with a block barrier.'
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/2_Concepts_and_Techniques/reduction/reduction_kernel.cu
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- kernel code unchanged (SharedMemory helper copied with it)
+- 'host main() new: int inputs rand() & 0xFF as upstream (fixed seed), one first-level launch timed, per-block partial sums
+  checked exactly against a CPU reference'

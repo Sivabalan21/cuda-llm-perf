@@ -1,0 +1,36 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_recursive_gaussian
+group: cs_recursive_gaussian
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/5_Domain_Specific/recursiveGaussian/recursiveGaussian_kernel.cuh
+kernel_function: d_recursiveGaussian_rgba
+n_meaning: image width = height (N x N RGBA8 pixels, 4 bytes each); input and output images
+launch: grid = ceil(N / B), one thread per image column (upstream iDivUp(width, nthreads), nthreads = 64)
+check_sizes:
+- 256
+- 1024
+- 4096
+sweep_sizes:
+- 512
+- 1024
+- 2048
+- 4096
+- 8192
+- 16384
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: none
+precision: fp32
+bound_expected: latency (only N threads, each a sequential 2N-step dependent loop); memory traffic ~20 B per pixel
+notes: Deriche IIR Gaussian (sigma 10), causal + anti-causal pass per column; parallelism grows only linearly with N while
+  work grows as N^2. Verify allows +-2 per 8-bit channel (FMA contraction vs host rounding, 8-bit quantisation between the
+  passes).
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/5_Domain_Specific/recursiveGaussian/recursiveGaussian_kernel.cuh
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- kernel code (and rgbaFloatToInt / rgbaIntToFloat) unchanged
+- float4 operators from helper_math.h re-implemented in kernels/public/common/samples_helper_math.h
+- 'host main() new: random RGBA8 image, coefficients as gaussianFilterRGBA (sigma 10, order 0); only the first (column) d_recursiveGaussian_rgba
+  launch is timed'

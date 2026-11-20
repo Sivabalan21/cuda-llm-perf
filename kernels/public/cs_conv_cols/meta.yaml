@@ -1,0 +1,40 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_conv_cols
+group: cs_convolution_separable
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/2_Concepts_and_Techniques/convolutionSeparable/convolutionSeparable.cu
+kernel_function: convolutionColumnsKernel
+n_meaning: image width = height (N x N floats, multiple of 512); input and output images
+launch: block = 16 x (B/16) threads (upstream 16 x 8, i.e. B = 128); grid = (N / 16, N / (8 * B/16)); each thread computes
+  8 outputs
+check_sizes:
+- 512
+- 1024
+- 4096
+sweep_sizes:
+- 512
+- 1024
+- 2048
+- 4096
+- 8192
+- 16384
+access_pattern: tiled_shared
+uses_shared: true
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: memory (8 B per pixel + 25% halo reload); only 16 floats = 64 B contiguous per row per block
+notes: radius-8 column filter; each warp reads two 64-byte row segments, so DRAM sector use differs from the row pass. Padded
+  shared tile (+1 column). Exact check (integer inputs). Static smem = 64*(10*B/16 + 1) bytes (41 KB at B = 1024).
+valid_blocks:
+- 128
+- 256
+- 512
+- 1024
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/2_Concepts_and_Techniques/convolutionSeparable/convolutionSeparable.cu
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- COLUMNS_BLOCKDIM_Y changed from '#define COLUMNS_BLOCKDIM_Y 8' to a template parameter of the kernel (block height = B/16;
+  B = 64 would give height 4 < KERNEL_RADIUS, which upstream asserts against); kernel body unchanged
+- 'host main() new: inputs as upstream main.cpp (srand(200), rand() % 16); CPU reference = convolutionColumnCPU'

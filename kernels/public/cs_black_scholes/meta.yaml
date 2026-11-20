@@ -1,0 +1,35 @@
+# Tags fixed 2026-11-20, before any data collection. Do not edit after the sweep.
+name: cs_black_scholes
+group: cs_black_scholes
+origin: cuda_samples
+source: NVIDIA/cuda-samples cpp/5_Domain_Specific/BlackScholes/BlackScholes_kernel.cuh
+kernel_function: BlackScholesGPU
+n_meaning: number of options (even); 5 float arrays of n (3 inputs, call and put outputs)
+launch: grid = ceil((n/2) / B), two options per thread via float2 (upstream DIV_UP(OPT_N/2, 128), B = 128)
+check_sizes:
+- 1000
+- 100000
+- 4000000
+sweep_sizes:
+- 65536
+- 262144
+- 1048576
+- 4194304
+- 16777216
+- 67108864
+access_pattern: coalesced
+uses_shared: false
+uses_atomics: none
+divergence: low
+precision: fp32
+bound_expected: 'memory (20 B per option) with a heavy transcendental (MUFU) mix per option: __expf x3, __logf, rsqrtf, __fdividef
+  x3'
+notes: 'polynomial CND approximation; ''if (d > 0)'' compiles to a select. Verification: upstream L1-norm criterion (< 1e-6
+  for calls), 1e-5 for puts, max abs error < 1e-2.'
+source_url: https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/5_Domain_Specific/BlackScholes/BlackScholes_kernel.cuh
+source_commit: 0ec046d5e99d7214cc8e9fbac2cc1e66f3019878
+license: BSD-3-Clause (NVIDIA cuda-samples LICENSE, Copyright (c) 2022 NVIDIA CORPORATION)
+modifications:
+- removed '__launch_bounds__(128)' from BlackScholesGPU (otherwise launches with B > 128 fail); the rest of the kernel and
+  its device functions unchanged
+- 'host main() new: inputs and Riskfree/Volatility as upstream BlackScholes.cu (srand(5347)); CPU reference from BlackScholes_gold.cpp'
