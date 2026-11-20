@@ -4,8 +4,11 @@
 **Step 6/6b: DONE (2026-11-20).** 51 kernels build and are correct on cuda2.
 **Step 7: DONE (2026-11-20).**
 **Step 8** (sweep): `probe_sizes.py`, `run_sweep.py` (timing + ncu passes, resumable, CV gate, nvidia-smi logging),
-`build_dataset.py` (join + QC), `overnight.sh` written; 91 local tests pass. **Waiting for the cuda2 probe + smoke run**,
-then sweep1 overnight.
+`build_dataset.py` (join + QC), `overnight.sh` written; 92 local tests pass. Probe: 50/51 kernels fine at their largest
+size (max launch 65 ms, so no sizes shrunk); hb_silu failed once at n=33554432 but passed 4/4 reruns (intermittent, cause unknown;
+every sweep config verifies, so a recurrence is marked `wrong`). Smoke run (8 timing + 4 ncu configs) passed end to end.
+**sweep1 started Sat 2026-11-21 morning** on cuda2 (`nohup bash harness/overnight.sh sweep1`, PID 2663318, 1488 configs;
+GPU 0 idle beforehand, `ulimit -t` unlimited). Waiting for it to finish (timing, then ncu, then dataset + QC).
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
