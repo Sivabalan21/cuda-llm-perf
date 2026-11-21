@@ -106,9 +106,9 @@ gemma-4-31b:                                # open-weights model served by the G
   version: "001"                            # from the Gemini ListModels API, 2026-11-20
   tier: open
   billing: free_tier
-  price_in_per_m: null
-  price_out_per_m: null
-  price_source: null
+  price_in_per_m: 0.0                       # "Free of charge" (free tier); paid tier: "Not available"
+  price_out_per_m: 0.0
+  price_source: "aistudio.google.com/docs/pricing, Gemma 4 section (fetched 2026-11-21)"
   max_output_tokens: 32768
   temperature: null
   generation_extra: {}
