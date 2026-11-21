@@ -16,6 +16,7 @@ obfuscation:
 analysis:
 	$(PY) eval/collect.py
 	$(PY) eval/analysis.py
+	$(PY) eval/case_studies.py
 
 figures: analysis
 	$(PY) figures/make_figures.py
