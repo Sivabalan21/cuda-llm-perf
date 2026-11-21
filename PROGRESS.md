@@ -23,6 +23,14 @@ Frontier tier (needs an Anthropic key and a budget OK) and open tier (Vast.ai, M
 gemini-3.5-flash-lite-think (`step12_35lite`) it gives 0.257. Baselines: B2 0.135, B4 0.160. Paused at the daily quota:
 3.1 CoT 85/255, 3.1 few-shot 88/255, 3.5 CoT 140/240 (48 kernels). Rerun the same commands after 03:00 ET; they resume from the cache.
 Scoring: `python eval/llm_results.py --run step12 step12_35lite step12_35lite_cot ... --out results/llm/step12_summary`.
+**Step 12 DONE 2026-11-21** (plus step 15 frontier rows): 9 runs (3.1 Flash-Lite, 3.5 Flash-Lite K=5; 3.1 Pro K=3) x
+{zero, CoT, few-shot}, 51 kernels, 1,989 answers, all parsed. Free tier for the morning; from 13:55 a credited hackathon
+key (Tier 3, internal billing, usable until 21:00 ET; ledger cap $400). Table: `results/llm/step12_summary/summary.md`.
+Best LLM: Pro few-shot 0.182 median |log10| (B2 0.135, B4 0.160); Pro picks blocks as well as B4 (regret 5.1%).
+**Step 13 (go 2026-11-21):** `llm/obfuscate.py`, 20 public kernels in `kernels/obfuscated/`. cuda2 check
+(`python llm/obfuscate.py --build --check`): **20/20 OK** (correct at 2 sizes, identical ptxas registers/shared memory).
+Runs `step13_{35lite,pro}_{zero,cot}` (zero-shot and CoT only: few-shot retrieval would key on the original code).
+**Step 14 (go 2026-11-21):** `models/hybrid.py`; extraction runs `step14_{pro,35lite,31lite}`.
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
