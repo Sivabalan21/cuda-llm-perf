@@ -153,3 +153,135 @@ cs_conv_cols sample 1: ok (cached) in 8109 out 7886 tokens
 cs_conv_cols sample 2: ok (cached) in 8109 out 6756 tokens
 cs_conv_rows sample 0: ok in 8165 out 7403 tokens
 cs_conv_rows sample 1: ok in 8165 out 9198 tokens
+=== restart K=3 workers 3 (parallel) Sat Nov 21 17:39:31 EST 2026
+count_chars sample 0: ok (cached) in 8143 out 9340 tokens
+count_chars sample 1: ok (cached) in 8143 out 8788 tokens
+count_chars sample 2: ok (cached) in 8143 out 8494 tokens
+cs_black_scholes sample 0: ok (cached) in 8859 out 8612 tokens
+cs_black_scholes sample 1: ok (cached) in 8859 out 8725 tokens
+cs_black_scholes sample 2: ok (cached) in 8859 out 7241 tokens
+cs_conv_cols sample 0: ok (cached) in 8109 out 7468 tokens
+cs_conv_cols sample 1: ok (cached) in 8109 out 7886 tokens
+cs_conv_cols sample 2: ok (cached) in 8109 out 6756 tokens
+cs_conv_rows sample 0: ok (cached) in 8165 out 7403 tokens
+cs_conv_rows sample 1: ok (cached) in 8165 out 9198 tokens
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_fdtd3d sample 1: ok in 8991 out 5846 tokens
+cs_conv_rows sample 2: ok in 8165 out 5305 tokens
+  retry 1/5 in 32 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_fdtd3d sample 0: ok in 8991 out 7676 tokens
+  retry 1/5 in 25 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_fdtd3d sample 2: ok in 8991 out 7119 tokens
+cs_fwt_radix4 sample 0: ok in 8161 out 5972 tokens
+  retry 1/5 in 11 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_fwt_radix4 sample 1: ok in 8161 out 7759 tokens
+cs_fwt_radix4 sample 2: ok in 8161 out 7606 tokens
+cs_nbody sample 0: ok in 9299 out 8224 tokens
+  retry 1/5 in 9 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_nbody sample 1: ok in 9299 out 7355 tokens
+cs_nbody sample 2: ok in 9299 out 8666 tokens
+cs_recursive_gaussian sample 0: ok in 10726 out 8097 tokens
+  retry 1/5 in 14 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_recursive_gaussian sample 1: ok in 10726 out 8725 tokens
+cs_recursive_gaussian sample 2: ok in 10726 out 7776 tokens
+cs_reduce0 sample 0: ok in 9674 out 8384 tokens
+cs_reduce0 sample 1: ok in 9674 out 10168 tokens
+cs_reduce0 sample 2: ok in 9674 out 8438 tokens
+cs_reduce1 sample 0: ok in 9682 out 7385 tokens
+cs_reduce1 sample 1: ok in 9682 out 6832 tokens
+cs_reduce2 sample 0: ok in 9670 out 6993 tokens
+cs_reduce1 sample 2: ok in 9682 out 9925 tokens
+cs_reduce2 sample 1: ok in 9670 out 6295 tokens
+cs_reduce2 sample 2: ok in 9670 out 9736 tokens
+cs_reduce3 sample 1: ok in 9708 out 8580 tokens
+cs_reduce3 sample 0: ok in 9708 out 9801 tokens
+  retry 1/5 in 10 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 49 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_reduce3 sample 2: ok in 9708 out 6312 tokens
+cs_reduce6 sample 0: ok in 9906 out 6678 tokens
+cs_reduce6 sample 1: ok in 9906 out 7044 tokens
+cs_reduce6 sample 2: ok in 9906 out 6374 tokens
+cs_scalar_prod sample 0: ok in 7353 out 8964 tokens
+cs_scalar_prod sample 2: ok in 7353 out 9184 tokens
+cs_scalar_prod sample 1: ok in 7353 out 10754 tokens
+  retry 1/5 in 35 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_scan_shared sample 0: ok in 8651 out 8010 tokens
+cs_scan_shared sample 1: ok in 8651 out 8560 tokens
+cs_scan_shared sample 2: ok in 8651 out 8635 tokens
+fp64_rational sample 0: ok in 6849 out 7351 tokens
+fp64_rational sample 2: ok in 6849 out 6441 tokens
+fp64_rational sample 1: ok in 6849 out 8551 tokens
+hb_bsearch sample 0: ok in 6774 out 8371 tokens
+hb_bsearch sample 1: ok in 6774 out 8449 tokens
+hb_bsearch sample 2: ok in 6774 out 8494 tokens
+hb_conv1d sample 0: ok in 7111 out 9428 tokens
+hb_conv1d sample 2: ok in 7111 out 6484 tokens
+hb_conv1d sample 1: ok in 7111 out 8590 tokens
+  retry 1/5 in 8 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_entropy sample 0: ok in 9767 out 6762 tokens
+hb_entropy sample 1: ok in 9767 out 5608 tokens
+  retry 1/5 in 15 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_entropy sample 2: ok in 9767 out 7804 tokens
+hb_hausdorff sample 0: ok in 9254 out 8483 tokens
+hb_hausdorff sample 1: ok in 9254 out 7440 tokens
+  retry 1/5 in 31 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_hausdorff sample 2: ok in 9254 out 8895 tokens
+hb_haversine sample 1: ok in 8020 out 7089 tokens
+hb_haversine sample 0: ok in 8020 out 8929 tokens
+  retry 1/5 in 32 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_haversine sample 2: ok in 8020 out 6496 tokens
+hb_heat2d sample 0: ok in 7906 out 6448 tokens
+hb_heat2d sample 1: ok in 7906 out 7693 tokens
+hb_heat2d sample 2: ok in 7906 out 6380 tokens
+  retry 1/5 in 14 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_jenkins_hash sample 0: ok in 10017 out 7059 tokens
+hb_jenkins_hash sample 1: ok in 10017 out 6965 tokens
+hb_jenkins_hash sample 2: ok in 10017 out 6578 tokens
+hb_laplace3d sample 0: ok in 9785 out 8042 tokens
+=== restart K=3 workers 6 Sat Nov 21 18:54:45 EST 2026

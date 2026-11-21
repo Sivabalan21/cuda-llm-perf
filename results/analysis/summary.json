@@ -337,6 +337,27 @@
    "top1_hit": 0.2520833333333333
   },
   {
+   "method": "Gemma 4 31B few-shot",
+   "family": "Gemma 4 31B",
+   "strategy": "few-shot",
+   "variant": "",
+   "kernels": 23,
+   "rows": 660,
+   "median_abs_log10": 0.2210685103111378,
+   "ci_lo": 0.1288441176040649,
+   "ci_hi": 0.31614305151051497,
+   "within_2x": 0.6287878787878788,
+   "bias_log10": -0.03473208861713813,
+   "spearman_median": 0.9897720767193664,
+   "spearman_q25": 0.9846335019527854,
+   "spearman_q75": 0.993696927970311,
+   "regret_mean": 0.07992402729945203,
+   "regret_ci_lo": 0.03809895282633853,
+   "regret_ci_hi": 0.12552513570983978,
+   "regret_p90": 0.286468671600114,
+   "top1_hit": 0.286231884057971
+  },
+  {
    "method": "3.5 Flash-Lite CoT",
    "family": "3.5 Flash-Lite",
    "strategy": "CoT",
@@ -421,27 +442,6 @@
    "top1_hit": 0.3366013071895425
   },
   {
-   "method": "Gemma 4 31B few-shot",
-   "family": "Gemma 4 31B",
-   "strategy": "few-shot",
-   "variant": "",
-   "kernels": 4,
-   "rows": 114,
-   "median_abs_log10": 0.24208986850188924,
-   "ci_lo": 0.07648931832594585,
-   "ci_hi": 0.27799356702695777,
-   "within_2x": 0.7192982456140351,
-   "bias_log10": -0.0754719344921002,
-   "spearman_median": 0.990813442894559,
-   "spearman_q25": 0.9891331564429714,
-   "spearman_q75": 0.9929264780772746,
-   "regret_mean": 0.09072049445721612,
-   "regret_ci_lo": 0.006517818131445104,
-   "regret_ci_hi": 0.23162819465580153,
-   "regret_p90": 0.33007817674466455,
-   "top1_hit": 0.40624999999999994
-  },
-  {
    "method": "3.5 Flash-Lite zero-shot",
    "family": "3.5 Flash-Lite",
    "strategy": "zero-shot",
@@ -467,21 +467,21 @@
    "family": "Gemma 4 31B",
    "strategy": "zero-shot",
    "variant": "",
-   "kernels": 31,
-   "rows": 900,
-   "median_abs_log10": 0.26138222917760195,
-   "ci_lo": 0.18394578866415676,
-   "ci_hi": 0.32716834928954713,
-   "within_2x": 0.5788888888888889,
-   "bias_log10": -0.08578388170959148,
+   "kernels": 51,
+   "rows": 1486,
+   "median_abs_log10": 0.2597940198333534,
+   "ci_lo": 0.18432271166328418,
+   "ci_hi": 0.3265517075994262,
+   "within_2x": 0.5672947510094213,
+   "bias_log10": -0.0681262635266426,
    "spearman_median": 0.9773737225683304,
-   "spearman_q25": 0.9671363051305544,
-   "spearman_q75": 0.9868414653452305,
-   "regret_mean": 0.3119305719728338,
-   "regret_ci_lo": 0.1270409845628128,
-   "regret_ci_hi": 0.6059037339347795,
-   "regret_p90": 0.5422357250646802,
-   "top1_hit": 0.164247311827957
+   "spearman_q25": 0.9640453331492622,
+   "spearman_q75": 0.9866164183569586,
+   "regret_mean": 0.2753931394148274,
+   "regret_ci_lo": 0.14361313615192228,
+   "regret_ci_hi": 0.46480550697918566,
+   "regret_p90": 0.542249022135102,
+   "top1_hit": 0.21427015250544662
   },
   {
    "method": "3.5 Flash-Lite zero-shot [no grid]",
@@ -833,7 +833,7 @@
    "median_diff": -0.02800323090878165,
    "A_better_kernels": 32,
    "p": 0.019110588960474614,
-   "p_holm": 0.36310119024901766
+   "p_holm": 0.3822117792094923
   },
   {
    "A": "3.1 Pro hybrid H3 XGBoost",
@@ -844,7 +844,7 @@
    "median_diff": 0.017260223439914568,
    "A_better_kernels": 23,
    "p": 0.03036694960820756,
-   "p_holm": 0.5466050929477361
+   "p_holm": 0.5769720425559437
   },
   {
    "A": "3.1 Pro hybrid H3 XGBoost",
@@ -855,7 +855,7 @@
    "median_diff": -0.2894117837742889,
    "A_better_kernels": 43,
    "p": 2.5326887880746557e-06,
-   "p_holm": 5.825184212571708e-05
+   "p_holm": 6.0784530913791736e-05
   },
   {
    "A": "3.5 Flash-Lite hybrid H3 XGBoost",
@@ -866,7 +866,7 @@
    "median_diff": -0.2890960790650615,
    "A_better_kernels": 40,
    "p": 9.676608439382148e-06,
-   "p_holm": 0.00021288538566640726
+   "p_holm": 0.0002225619941057894
   },
   {
    "A": "3.1 Pro zero-shot",
@@ -943,7 +943,7 @@
    "median_diff": -0.015508709416865107,
    "A_better_kernels": 31,
    "p": 0.055852182035584695,
-   "p_holm": 0.9494870946049399
+   "p_holm": 1.0
   },
   {
    "A": "3.1 Pro few-shot",
@@ -959,13 +959,24 @@
   {
    "A": "Gemma 4 31B zero-shot",
    "B": "3.1 Pro zero-shot",
-   "kernels": 31,
-   "median_A": 0.27606170497043525,
-   "median_B": 0.24466376028091208,
+   "kernels": 51,
+   "median_A": 0.2452906938604298,
+   "median_B": 0.22183834202112118,
    "median_diff": 0.03320064073265211,
-   "A_better_kernels": 9,
-   "p": 0.014852074906229973,
-   "p_holm": 0.31189357303082943
+   "A_better_kernels": 15,
+   "p": 0.005370633528928203,
+   "p_holm": 0.11815393763642046
+  },
+  {
+   "A": "Gemma 4 31B few-shot",
+   "B": "3.1 Pro few-shot",
+   "kernels": 23,
+   "median_A": 0.19694221167861403,
+   "median_B": 0.18807461629611316,
+   "median_diff": 0.003648386592081776,
+   "A_better_kernels": 11,
+   "p": 0.8229274749755859,
+   "p_holm": 1.0
   },
   {
    "A": "3.5 Flash-Lite zero-shot [no GPU specs]",
@@ -998,7 +1009,7 @@
    "median_diff": 0.06005274833350538,
    "A_better_kernels": 13,
    "p": 0.017716664287365864,
-   "p_holm": 0.35433328574731726
+   "p_holm": 0.37204995003468316
   },
   {
    "A": "3.1 Pro zero-shot [no grid]",
