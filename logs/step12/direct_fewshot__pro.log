@@ -1,0 +1,6 @@
+cs_black_scholes sample 0: ok in 8859 out 21166 tokens
+cs_black_scholes sample 2: ok in 8859 out 23571 tokens
+cs_black_scholes sample 1: ok in 8859 out 24397 tokens
+count_chars sample 0: ok in 8143 out 25802 tokens
+cs_conv_cols sample 1: ok in 8109 out 28471 tokens
+count_chars sample 2: ok in 8143 out 31179 tokens

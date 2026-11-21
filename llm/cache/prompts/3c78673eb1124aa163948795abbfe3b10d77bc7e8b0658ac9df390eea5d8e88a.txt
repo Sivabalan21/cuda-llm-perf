@@ -1,0 +1,466 @@
+Predict the runtime of a CUDA program on a specific GPU. First you get 2 other programs
+with their runtimes measured on the same GPU in the same way, as reference points. They are different
+programs from the one you have to predict.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Reference program 1
+In this program, n = number of unknowns; A is n x n floats (one Jacobi iteration).
+```cuda
+#include <cmath>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+__global__ void jacobi_iteration_thread(const float *__restrict__ A,
+                                        const float *__restrict__ diag,
+                                        const float *__restrict__ b,
+                                        const float *__restrict__ x_old,
+                                        float *__restrict__ x_new,
+                                        int n, float err, int *not_done)
+{
+    const int stride = gridDim.x * blockDim.x;
+    for (int row = blockIdx.x * blockDim.x + threadIdx.x; row < n; row += stride) {
+        const float *Arow = A + (size_t)row * n;
+
+        float sum = 0.0f;
+        for (int j = 0; j < n; j++)
+            sum += Arow[j] * x_old[j];
+
+        float xn = (b[row] - sum) / diag[row];
+        x_new[row] = xn;
+        float rel = fabsf((xn - x_old[row]) / xn);
+        if (rel > err) *not_done = 1;
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "jacobi_thread", "number of unknowns (A is N x N floats)");
+  const int n = (int)a.n;
+  const size_t nn = (size_t)n * n;
+  std::vector<float> A(nn), diag(n), b(n), x(n), xnew(n);
+  srand(12345);
+  auto urand = []() { return (float)rand() / (float)RAND_MAX; };
+  for (int i = 0; i < n; i++) {
+    float off = 0.0f;
+    for (int j = 0; j < n; j++) {
+      float v = (j == i) ? 0.0f : 2.0f * urand() - 1.0f;
+      A[(size_t)i * n + j] = v;
+      off += fabsf(v);
+    }
+    diag[i] = off + 1.0f + urand();
+    b[i] = 20.0f * urand() - 10.0f;
+    x[i] = 2.0f * urand() - 1.0f;
+  }
+  const float err = 1e-6f;
+
+  float *d_A, *d_diag, *d_b, *d_x0, *d_x1;
+  int* d_not_done;
+  CUDA_CHECK(cudaMalloc(&d_A, nn * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_diag, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_b, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_x0, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_x1, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_not_done, sizeof(int)));
+  CUDA_CHECK(cudaMemcpy(d_A, A.data(), nn * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_diag, diag.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_b, b.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_x0, x.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_x1, 0, n * sizeof(float)));
+  CUDA_CHECK(cudaMemset(d_not_done, 0, sizeof(int)));
+
+  const int threads = a.block;
+  const long blocks = ((long)n + threads - 1) / threads;
+  auto launch = [&](cudaStream_t s) {
+    jacobi_iteration_thread<<<blocks, threads, 0, s>>>(d_A, d_diag, d_b, d_x0, d_x1, n, err, d_not_done);
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(xnew.data(), d_x1, n * sizeof(float), cudaMemcpyDeviceToHost));
+    for (int i = 0; i < n; i++) {
+      double s = 0, sabs = 0;
+      for (int j = 0; j < n; j++) {
+        double t = (double)A[(size_t)i * n + j] * x[j];
+        s += t;
+        sabs += fabs(t);
+      }
+      double want = (b[i] - s) / diag[i];
+      double scale = (fabs(b[i]) + sabs) / fabs(diag[i]);
+      if (fabs(xnew[i] - want) > 1e-3 * scale) return false;
+    }
+    return true;
+  };
+  int rc = bench::run("jacobi_thread", a, blocks, launch, verify);
+  cudaFree(d_A); cudaFree(d_diag); cudaFree(d_b); cudaFree(d_x0); cudaFree(d_x1); cudaFree(d_not_done);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 1:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 512 | 64 | 8 | 34.58 |
+| 512 | 128 | 4 | 63.5 |
+| 512 | 256 | 2 | 115.5 |
+| 512 | 512 | 1 | 218.9 |
+| 512 | 1024 | 1 | 218.4 |
+| 1024 | 64 | 16 | 64.5 |
+| 1024 | 128 | 8 | 124.9 |
+| 1024 | 256 | 4 | 236.9 |
+| 1024 | 512 | 2 | 436.5 |
+| 1024 | 1024 | 1 | 1043 |
+| 2048 | 64 | 32 | 126.9 |
+| 2048 | 128 | 16 | 247.1 |
+| 2048 | 256 | 8 | 462.2 |
+| 2048 | 512 | 4 | 910.6 |
+| 2048 | 1024 | 2 | 2107 |
+| 4096 | 64 | 64 | 435.7 |
+| 4096 | 128 | 32 | 481.3 |
+| 4096 | 256 | 16 | 938.7 |
+| 4096 | 512 | 8 | 1837 |
+| 4096 | 1024 | 4 | 4366 |
+| 8192 | 64 | 128 | 1730 |
+| 8192 | 128 | 64 | 1774 |
+| 8192 | 256 | 32 | 1852 |
+| 8192 | 512 | 16 | 3754 |
+| 8192 | 1024 | 8 | 8585 |
+| 16384 | 64 | 256 | 6558 |
+| 16384 | 128 | 128 | 6572 |
+| 16384 | 256 | 64 | 6469 |
+| 16384 | 512 | 32 | 7557 |
+| 16384 | 1024 | 16 | 1.756e+04 |
+
+## Reference program 2
+In this program, n = number of unknowns; A is n x n floats (one Jacobi iteration).
+```cuda
+#include <cmath>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+__global__ void jacobi_iteration(const float *__restrict__ A,
+                                 const float *__restrict__ diag,
+                                 const float *__restrict__ b,
+                                 const float *__restrict__ x_old,
+                                 float *__restrict__ x_new,
+                                 int n, float err, int *not_done)
+{
+    const int lane        = threadIdx.x & 31;
+    const int warp_global = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
+    const int warps_total = (gridDim.x * blockDim.x) >> 5;
+
+    for (int row = warp_global; row < n; row += warps_total) {
+        const float *Arow = A + (size_t)row * n;
+
+        float sum = 0.0f;
+        for (int j = lane; j < n; j += 32)
+            sum += Arow[j] * x_old[j];
+
+        for (int offset = 16; offset > 0; offset >>= 1)
+            sum += __shfl_down_sync(0xffffffffu, sum, offset);
+
+        if (lane == 0) {
+            float xn = (b[row] - sum) / diag[row];
+            x_new[row] = xn;
+            float rel = fabsf((xn - x_old[row]) / xn);
+            if (rel > err) *not_done = 1;
+        }
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "jacobi_warp", "number of unknowns (A is N x N floats)");
+  const int n = (int)a.n;
+  const size_t nn = (size_t)n * n;
+  std::vector<float> A(nn), diag(n), b(n), x(n), xnew(n);
+  srand(12345);
+  auto urand = []() { return (float)rand() / (float)RAND_MAX; };
+  for (int i = 0; i < n; i++) {
+    float off = 0.0f;
+    for (int j = 0; j < n; j++) {
+      float v = (j == i) ? 0.0f : 2.0f * urand() - 1.0f;
+      A[(size_t)i * n + j] = v;
+      off += fabsf(v);
+    }
+    diag[i] = off + 1.0f + urand();
+    b[i] = 20.0f * urand() - 10.0f;
+    x[i] = 2.0f * urand() - 1.0f;
+  }
+  const float err = 1e-6f;
+
+  float *d_A, *d_diag, *d_b, *d_x0, *d_x1;
+  int* d_not_done;
+  CUDA_CHECK(cudaMalloc(&d_A, nn * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_diag, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_b, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_x0, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_x1, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_not_done, sizeof(int)));
+  CUDA_CHECK(cudaMemcpy(d_A, A.data(), nn * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_diag, diag.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_b, b.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_x0, x.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_x1, 0, n * sizeof(float)));
+  CUDA_CHECK(cudaMemset(d_not_done, 0, sizeof(int)));
+
+  const int threads = a.block;
+  const long blocks = ((long)n * 32 + threads - 1) / threads;
+  auto launch = [&](cudaStream_t s) {
+    jacobi_iteration<<<blocks, threads, 0, s>>>(d_A, d_diag, d_b, d_x0, d_x1, n, err, d_not_done);
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(xnew.data(), d_x1, n * sizeof(float), cudaMemcpyDeviceToHost));
+    for (int i = 0; i < n; i++) {
+      double s = 0, sabs = 0;
+      for (int j = 0; j < n; j++) {
+        double t = (double)A[(size_t)i * n + j] * x[j];
+        s += t;
+        sabs += fabs(t);
+      }
+      double want = (b[i] - s) / diag[i];
+      double scale = (fabs(b[i]) + sabs) / fabs(diag[i]);
+      if (fabs(xnew[i] - want) > 1e-3 * scale) return false;
+    }
+    return true;
+  };
+  int rc = bench::run("jacobi_warp", a, blocks, launch, verify);
+  cudaFree(d_A); cudaFree(d_diag); cudaFree(d_b); cudaFree(d_x0); cudaFree(d_x1); cudaFree(d_not_done);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 2:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 512 | 64 | 256 | 4.534 |
+| 512 | 128 | 128 | 4.287 |
+| 512 | 256 | 64 | 4.376 |
+| 512 | 512 | 32 | 3.946 |
+| 512 | 1024 | 16 | 4.811 |
+| 1024 | 64 | 512 | 15.15 |
+| 1024 | 128 | 256 | 15.2 |
+| 1024 | 256 | 128 | 15.36 |
+| 1024 | 512 | 64 | 15.39 |
+| 1024 | 1024 | 32 | 15.87 |
+| 2048 | 64 | 1024 | 42 |
+| 2048 | 128 | 512 | 41.9 |
+| 2048 | 256 | 256 | 42.02 |
+| 2048 | 512 | 128 | 41.98 |
+| 2048 | 1024 | 64 | 42.83 |
+| 4096 | 64 | 2048 | 128 |
+| 4096 | 128 | 1024 | 128 |
+| 4096 | 256 | 512 | 128.6 |
+| 4096 | 512 | 256 | 128.3 |
+| 4096 | 1024 | 128 | 128.8 |
+| 8192 | 64 | 4096 | 472.5 |
+| 8192 | 128 | 2048 | 472.8 |
+| 8192 | 256 | 1024 | 473.5 |
+| 8192 | 512 | 512 | 472.8 |
+| 8192 | 1024 | 256 | 472.8 |
+| 16384 | 64 | 8192 | 1847 |
+| 16384 | 128 | 4096 | 1846 |
+| 16384 | 256 | 2048 | 1848 |
+| 16384 | 512 | 1024 | 1857 |
+| 16384 | 1024 | 512 | 1845 |
+
+## Program to predict
+In this program, n = number of rows (slices); each row has 784 floats (in + out = 6272 B per row).
+```cuda
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define SLICE_SIZE 784
+
+__global__ void softMax(const int numSlice, const int sliceSize,
+              const float* src, float* dest)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= numSlice) return;
+  float max_ = src[i * sliceSize];
+  for (int j = 0; j < sliceSize; j++) {
+    max_ = max(max_, src[i * sliceSize + j]);
+  }
+  float sum = 0;
+  for (int j = 0; j < sliceSize; j++) {
+    sum += expf(src[i * sliceSize + j] - max_);
+  }
+  for (int j = 0; j < sliceSize; j++) {
+    dest[i * sliceSize + j] = expf(src[i * sliceSize + j] - max_) / sum;
+  }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_softmax", "number of rows (each row = 784 floats)");
+  hb::require_block_std("hb_softmax", a.block);
+  hb::require(a.n * (long)SLICE_SIZE < (1L << 31), "hb_softmax", "n * 784 must fit in int");
+  const int numSlice = (int)a.n;
+  const int sliceSize = SLICE_SIZE;
+  const size_t numElem = (size_t)numSlice * sliceSize;
+
+  std::vector<float> in(numElem), out(numElem);
+  hb::Rng rng(2);
+  for (size_t i = 0; i < numElem; i++) in[i] = (float)(rng.u32() % 13);
+
+  float *d_in, *d_out;
+  CUDA_CHECK(cudaMalloc(&d_in, numElem * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_out, numElem * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(d_in, in.data(), numElem * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, numElem * sizeof(float)));
+
+  const long grid = ((long)numSlice + a.block - 1) / a.block;
+  auto launch = [&](cudaStream_t s) {
+    softMax<<<grid, a.block, 0, s>>>(numSlice, sliceSize, d_in, d_out);
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(out.data(), d_out, numElem * sizeof(float), cudaMemcpyDeviceToHost));
+    for (int i = 0; i < numSlice; i++) {
+      const float* x = &in[(size_t)i * sliceSize];
+      double m = x[0];
+      for (int j = 0; j < sliceSize; j++) m = std::max(m, (double)x[j]);
+      double sum = 0;
+      for (int j = 0; j < sliceSize; j++) sum += std::exp((double)x[j] - m);
+      for (int j = 0; j < sliceSize; j++) {
+        double want = std::exp((double)x[j] - m) / sum;
+        if (!bench::close_rel(out[(size_t)i * sliceSize + j], want, 1e-4, 1e-6)) return false;
+      }
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"slice_size\": %d", sliceSize);
+  int rc = bench::run("hb_softmax", a, grid, launch, verify, extra);
+  cudaFree(d_in); cudaFree(d_out);
+  return rc;
+}
+```
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 128 | 64 | 2 |
+| 128 | 128 | 1 |
+| 128 | 256 | 1 |
+| 128 | 512 | 1 |
+| 128 | 1024 | 1 |
+| 384 | 64 | 6 |
+| 384 | 128 | 3 |
+| 384 | 256 | 2 |
+| 384 | 512 | 1 |
+| 384 | 1024 | 1 |
+| 1152 | 64 | 18 |
+| 1152 | 128 | 9 |
+| 1152 | 256 | 5 |
+| 1152 | 512 | 3 |
+| 1152 | 1024 | 2 |
+| 3456 | 64 | 54 |
+| 3456 | 128 | 27 |
+| 3456 | 256 | 14 |
+| 3456 | 512 | 7 |
+| 3456 | 1024 | 4 |
+| 10368 | 64 | 162 |
+| 10368 | 128 | 81 |
+| 10368 | 256 | 41 |
+| 10368 | 512 | 21 |
+| 10368 | 1024 | 11 |
+| 31104 | 64 | 486 |
+| 31104 | 128 | 243 |
+| 31104 | 256 | 122 |
+| 31104 | 512 | 61 |
+| 31104 | 1024 | 31 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

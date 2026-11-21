@@ -1,0 +1,641 @@
+Predict the runtime of a CUDA program on a specific GPU. First you get 2 other programs
+with their runtimes measured on the same GPU in the same way, as reference points. They are different
+programs from the one you have to predict.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Reference program 1
+In this program, n = range: odd numbers up to n (bitmap of n/2 bits).
+```cuda
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- primes_host.h (inlined) ----
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+typedef unsigned long long u64;
+
+struct PrimeProblem {
+  u64 N;
+  unsigned int nbits, nwords;
+  std::vector<unsigned int> primes;
+  int nsmall;
+};
+
+static inline u64 isqrt_u64(u64 n) {
+  u64 r = (u64)sqrt((double)n);
+  while (r * r > n) r--;
+  while ((r + 1) * (r + 1) <= n) r++;
+  return r;
+}
+
+static inline std::vector<unsigned int> sieving_primes(u64 limit) {
+  std::vector<char> crossed(limit + 1, 0);
+  std::vector<unsigned int> primes;
+  for (u64 p = 3; p <= limit; p += 2) {
+    if (crossed[p]) continue;
+    primes.push_back((unsigned int)p);
+    for (u64 m = p * p; m <= limit; m += 2 * p) crossed[m] = 1;
+  }
+  return primes;
+}
+
+static inline PrimeProblem make_problem(long N, unsigned int small_prime) {
+  if (N < 3 || N > 4294967295L) {
+    fprintf(stderr, "N must be in [3, 2^32-1]\n");
+    std::exit(2);
+  }
+  PrimeProblem P;
+  P.N = (u64)N;
+  P.nbits = (unsigned int)((P.N - 1) / 2 + 1);
+  P.nwords = (P.nbits + 31) / 32;
+  P.primes = sieving_primes(isqrt_u64(P.N));
+  P.nsmall = 0;
+  while (P.nsmall < (int)P.primes.size() && P.primes[P.nsmall] <= small_prime) P.nsmall++;
+  return P;
+}
+
+static inline std::vector<unsigned int> cpu_bitmap(const PrimeProblem& P) {
+  std::vector<unsigned int> bm(P.nwords, 0);
+  bm[0] |= 1u;
+  for (unsigned int p : P.primes)
+    for (u64 k = ((u64)p * p) >> 1; k < P.nbits; k += p) bm[k >> 5] |= 1u << (k & 31);
+  return bm;
+}
+
+static inline int cpu_num_digits(unsigned int n) {
+  int d = 1;
+  while (n >= 10) { n /= 10; d++; }
+  return d;
+}
+
+static inline std::vector<u64> cpu_len(const PrimeProblem& P, const std::vector<unsigned int>& bm) {
+  std::vector<u64> len(P.nwords, 0);
+  for (unsigned int w = 0; w < P.nwords; w++)
+    for (int bit = 0; bit < 32; bit++) {
+      u64 k = (u64)w * 32 + bit;
+      if (k >= P.nbits || (bm[w] >> bit) & 1u) continue;
+      len[w] += 1 + cpu_num_digits((unsigned int)(2 * k + 1));
+    }
+  return len;
+}
+
+static inline std::string cpu_text(const PrimeProblem& P, const std::vector<unsigned int>& bm) {
+  std::string t = "2";
+  char buf[16];
+  for (u64 k = 0; k < P.nbits; k++)
+    if (!((bm[k >> 5] >> (k & 31)) & 1u)) {
+      snprintf(buf, sizeof buf, " %llu", 2 * k + 1);
+      t += buf;
+    }
+  return t;
+}
+
+// ---- end primes_host.h ----
+
+__device__ __forceinline__ unsigned int prime_bits(const unsigned int *bitmap, unsigned int w,
+                                                   unsigned int nbits)
+{
+    unsigned int bits = ~bitmap[w];
+    unsigned int first = w * 32;
+    if (nbits - first < 32) bits &= (1u << (nbits - first)) - 1;
+    return bits;
+}
+
+__device__ __forceinline__ int num_digits(unsigned int n)
+{
+    int d = 1;
+    while (n >= 10) { n /= 10; d++; }
+    return d;
+}
+
+__global__ void count_chars(const unsigned int *bitmap, unsigned int nbits, unsigned int nwords,
+                            u64 *len)
+{
+    unsigned int w = blockIdx.x * blockDim.x + threadIdx.x;
+    if (w >= nwords) return;
+
+    unsigned int bits = prime_bits(bitmap, w, nbits);
+    u64 total = 0;
+    while (bits) {
+        int b = __ffs(bits) - 1;
+        bits &= bits - 1;
+        total += 1 + num_digits(2 * (w * 32 + b) + 1);
+    }
+    len[w] = total;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "count_chars", "range of the prime bitmap: numbers up to N (3 .. 2^32-1)");
+  PrimeProblem P = make_problem(a.n, 1024);
+  std::vector<unsigned int> bm = cpu_bitmap(P);
+  const long wblocks = ((long)P.nwords + a.block - 1) / a.block;
+
+  unsigned int* d_bitmap;
+  u64* d_len;
+  CUDA_CHECK(cudaMalloc(&d_bitmap, sizeof(unsigned int) * P.nwords));
+  CUDA_CHECK(cudaMalloc(&d_len, sizeof(u64) * P.nwords));
+  CUDA_CHECK(cudaMemcpy(d_bitmap, bm.data(), sizeof(unsigned int) * P.nwords, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_len, 0xff, sizeof(u64) * P.nwords));
+
+  auto launch = [&](cudaStream_t s) {
+    count_chars<<<wblocks, a.block, 0, s>>>(d_bitmap, P.nbits, P.nwords, d_len);
+  };
+  auto verify = [&]() {
+    std::vector<u64> got(P.nwords);
+    CUDA_CHECK(cudaMemcpy(got.data(), d_len, sizeof(u64) * P.nwords, cudaMemcpyDeviceToHost));
+    return got == cpu_len(P, bm);
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"nwords\": %u", P.nwords);
+  int rc = bench::run("count_chars", a, wblocks, launch, verify, extra);
+  cudaFree(d_bitmap); cudaFree(d_len);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 1:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 1048576 | 64 | 256 | 4.281 |
+| 1048576 | 128 | 128 | 4.321 |
+| 1048576 | 256 | 64 | 4.329 |
+| 1048576 | 512 | 32 | 4.657 |
+| 1048576 | 1024 | 16 | 6.008 |
+| 4194304 | 64 | 1024 | 6.921 |
+| 4194304 | 128 | 512 | 6.904 |
+| 4194304 | 256 | 256 | 7.036 |
+| 4194304 | 512 | 128 | 6.479 |
+| 4194304 | 1024 | 64 | 6.526 |
+| 16777216 | 64 | 4096 | 20.48 |
+| 16777216 | 128 | 2048 | 20.45 |
+| 16777216 | 256 | 1024 | 20.58 |
+| 16777216 | 512 | 512 | 21.63 |
+| 16777216 | 1024 | 256 | 23.3 |
+| 67108864 | 64 | 16384 | 64.02 |
+| 67108864 | 128 | 8192 | 63.89 |
+| 67108864 | 256 | 4096 | 65.07 |
+| 67108864 | 512 | 2048 | 67.3 |
+| 67108864 | 1024 | 1024 | 77.06 |
+| 268435456 | 64 | 65536 | 243.6 |
+| 268435456 | 128 | 32768 | 244.1 |
+| 268435456 | 256 | 16384 | 248.5 |
+| 268435456 | 512 | 8192 | 257.6 |
+| 268435456 | 1024 | 4096 | 296.8 |
+| 1073741824 | 64 | 262144 | 948.6 |
+| 1073741824 | 128 | 131072 | 955 |
+| 1073741824 | 256 | 65536 | 966.7 |
+| 1073741824 | 512 | 32768 | 1002 |
+| 1073741824 | 1024 | 16384 | 1157 |
+
+## Reference program 2
+In this program, n = number of rows (B*T); each row has C=768 floats (in + out = 6144 B per row, plus mean/rstd).
+```cuda
+#include <cmath>
+#include <vector>
+
+#include <cooperative_groups.h>
+#include <cooperative_groups/reduce.h>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define CHANNELS 768
+
+__global__ void layernorm_forward_kernel1(float* __restrict__ out, float* __restrict__ mean, float* __restrict__ rstd,
+                                    const float*  __restrict__ inp, const float*  __restrict__ weight,
+                                    const float* __restrict__ bias, int N, int C) {
+    namespace cg = cooperative_groups;
+    cg::thread_block block = cg::this_thread_block();
+    cg::thread_block_tile<32> warp = cg::tiled_partition<32>(block);
+
+    int idx = blockIdx.x * warp.meta_group_size() + warp.meta_group_rank();
+    if(idx >= N) {
+        return;
+    }
+
+    const float* x = inp + idx * C;
+
+    float sum = 0.0f;
+    for (int i = warp.thread_rank(); i < C; i += warp.size()) {
+        sum += x[i];
+    }
+    sum = cg::reduce(warp, sum, cg::plus<float>{});
+    float m = sum / C;
+    if(warp.thread_rank() == 0 && mean != nullptr) {
+        __stcs(mean + idx, m);
+    }
+
+    sum = 0.0f;
+    for (int i = warp.thread_rank(); i < C; i += warp.size()) {
+        float diff = x[i] - m;
+        sum += diff * diff;
+    }
+    sum = cg::reduce(warp, sum, cg::plus<float>{});
+    float s = rsqrtf(sum / C + 1e-5f);
+    if(warp.thread_rank() == 0 && rstd != nullptr) {
+        __stcs(rstd + idx, s);
+    }
+
+    float* o = out + idx * C;
+    for (int c = warp.thread_rank(); c < C; c += warp.size()) {
+
+        float n = s * (__ldcs(x+c) - m);
+        __stcs(o+c, n * weight[c] + bias[c]);
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_layernorm", "number of rows (each row = 768 floats)");
+  hb::require_block_std("hb_layernorm", a.block);
+  hb::require(a.n * (long)CHANNELS < (1L << 31), "hb_layernorm", "n * 768 must fit in int");
+  const int N = (int)a.n, C = CHANNELS;
+  const size_t nel = (size_t)N * C;
+
+  std::vector<float> inp(nel), weight(C), bias(C), out(nel), mean(N), rstd(N);
+  hb::Rng rng(0);
+  for (size_t i = 0; i < nel; i++) inp[i] = rng.uniform(-1.f, 1.f);
+  for (int i = 0; i < C; i++) weight[i] = rng.uniform(-1.f, 1.f);
+  for (int i = 0; i < C; i++) bias[i] = rng.uniform(-1.f, 1.f);
+
+  float *d_out, *d_mean, *d_rstd, *d_inp, *d_weight, *d_bias;
+  CUDA_CHECK(cudaMalloc(&d_out, nel * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_mean, N * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_rstd, N * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_inp, nel * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_weight, C * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_bias, C * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(d_inp, inp.data(), nel * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_weight, weight.data(), C * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_bias, bias.data(), C * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, nel * sizeof(float)));
+  CUDA_CHECK(cudaMemset(d_mean, 0xff, N * sizeof(float)));
+  CUDA_CHECK(cudaMemset(d_rstd, 0xff, N * sizeof(float)));
+
+  const long grid = ((long)N * 32 + a.block - 1) / a.block;
+  auto launch = [&](cudaStream_t s) {
+    layernorm_forward_kernel1<<<grid, a.block, 0, s>>>(d_out, d_mean, d_rstd, d_inp, d_weight, d_bias, N, C);
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(out.data(), d_out, nel * sizeof(float), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(mean.data(), d_mean, N * sizeof(float), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(rstd.data(), d_rstd, N * sizeof(float), cudaMemcpyDeviceToHost));
+    for (int r = 0; r < N; r++) {
+      const float* x = &inp[(size_t)r * C];
+      double m = 0, v = 0;
+      for (int c = 0; c < C; c++) m += x[c];
+      m /= C;
+      for (int c = 0; c < C; c++) v += (x[c] - m) * (x[c] - m);
+      double s = 1.0 / std::sqrt(v / C + 1e-5);
+      if (!bench::close_rel(mean[r], m, 1e-4, 1e-5)) return false;
+      if (!bench::close_rel(rstd[r], s, 1e-4, 1e-5)) return false;
+      for (int c = 0; c < C; c++) {
+        double want = s * (x[c] - m) * weight[c] + bias[c];
+        if (!bench::close_rel(out[(size_t)r * C + c], want, 1e-4, 1e-4)) return false;
+      }
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"channels\": %d", C);
+  int rc = bench::run("hb_layernorm", a, grid, launch, verify, extra);
+  cudaFree(d_out); cudaFree(d_mean); cudaFree(d_rstd); cudaFree(d_inp); cudaFree(d_weight); cudaFree(d_bias);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 2:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 128 | 64 | 64 | 15.57 |
+| 128 | 128 | 32 | 15.68 |
+| 128 | 256 | 16 | 16.21 |
+| 128 | 512 | 8 | 17.5 |
+| 128 | 1024 | 4 | 20.35 |
+| 384 | 64 | 192 | 16.86 |
+| 384 | 128 | 96 | 16.94 |
+| 384 | 256 | 48 | 17.07 |
+| 384 | 512 | 24 | 18.43 |
+| 384 | 1024 | 12 | 20.78 |
+| 1152 | 64 | 576 | 27.25 |
+| 1152 | 128 | 288 | 26.78 |
+| 1152 | 256 | 144 | 27.15 |
+| 1152 | 512 | 72 | 27.73 |
+| 1152 | 1024 | 36 | 28.67 |
+| 3456 | 64 | 1728 | 73.47 |
+| 3456 | 128 | 864 | 75.68 |
+| 3456 | 256 | 432 | 75.06 |
+| 3456 | 512 | 216 | 76.9 |
+| 3456 | 1024 | 108 | 78.38 |
+| 10368 | 64 | 5184 | 185.2 |
+| 10368 | 128 | 2592 | 192.1 |
+| 10368 | 256 | 1296 | 195.2 |
+| 10368 | 512 | 648 | 220.6 |
+| 10368 | 1024 | 324 | 229.4 |
+| 31104 | 64 | 15552 | 481.4 |
+| 31104 | 128 | 7776 | 490.7 |
+| 31104 | 256 | 3888 | 493.3 |
+| 31104 | 512 | 1944 | 585.6 |
+| 31104 | 1024 | 972 | 680.5 |
+
+## Program to predict
+In this program, n = image side N (N x N pixels, 1 B in + 4 B float out = 5 N^2 bytes); pixel values 0..15.
+```cuda
+#include <cmath>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+template<int bsize_x, int bsize_y>
+__global__ void entropy_opt(
+       float *__restrict__ d_entropy,
+  const  char*__restrict__ d_val,
+  const float*__restrict__ d_logTable,
+  int height, int width)
+{
+  __shared__ int sd_count[16][bsize_y*bsize_x];
+
+  const int x = threadIdx.x + blockIdx.x * blockDim.x;
+  const int y = threadIdx.y + blockIdx.y * blockDim.y;
+  if (y >= height || x >= width) return;
+
+  const int idx = threadIdx.y*bsize_x + threadIdx.x;
+
+  for(int i = 0; i < 16;i++) sd_count[i][idx] = 0;
+
+  char total = 0;
+  for(int dy = -2; dy <= 2; dy++) {
+    for(int dx = -2; dx <= 2; dx++) {
+      int xx = x + dx,
+          yy = y + dy;
+
+      if(xx >= 0 && yy >= 0 && yy < height && xx < width) {
+        sd_count[d_val[yy*width+xx]][idx]++;
+        total++;
+      }
+    }
+  }
+
+  float entropy = 0;
+  for(int k = 0; k < 16; k++)
+    entropy -= d_logTable[sd_count[k][idx]];
+
+  entropy = entropy / total + __log2f(total);
+  d_entropy[y*width+x] = entropy;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_entropy", "image side N (N x N 4-bit pixels)");
+  static const int valid[] = {64, 128, 256, 512};
+  hb::require_block("hb_entropy", a.block, valid, 4);
+  hb::require(a.n <= 46340, "hb_entropy", "n must be <= 46340 (n*n fits in int)");
+  const int width = (int)a.n, height = (int)a.n;
+  const size_t pix = (size_t)width * height;
+
+  std::vector<char> input(pix);
+  std::vector<float> output(pix);
+  hb::Rng rng(123);
+  for (size_t i = 0; i < pix; i++) input[i] = (char)(rng.u32() % 16);
+
+  float logTable[26];
+  for (int i = 0; i <= 25; i++) logTable[i] = i <= 1 ? 0 : i*log2f(i);
+
+  char* d_input;
+  float *d_output, *d_logTable;
+  CUDA_CHECK(cudaMalloc(&d_input, pix));
+  CUDA_CHECK(cudaMalloc(&d_output, pix * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_logTable, sizeof(logTable)));
+  CUDA_CHECK(cudaMemcpy(d_input, input.data(), pix, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_logTable, logTable, sizeof(logTable), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_output, 0xff, pix * sizeof(float)));
+
+  const dim3 blk = hb::block2d(a.block);
+  const dim3 grid2((width + blk.x - 1) / blk.x, (height + blk.y - 1) / blk.y);
+  const long grid = (long)grid2.x * grid2.y;
+  auto launch = [&](cudaStream_t s) {
+    switch (a.block) {
+      case 64: entropy_opt<8, 8><<<grid2, blk, 0, s>>>(d_output, d_input, d_logTable, height, width); break;
+      case 128: entropy_opt<16, 8><<<grid2, blk, 0, s>>>(d_output, d_input, d_logTable, height, width); break;
+      case 256: entropy_opt<16, 16><<<grid2, blk, 0, s>>>(d_output, d_input, d_logTable, height, width); break;
+      case 512: entropy_opt<32, 16><<<grid2, blk, 0, s>>>(d_output, d_input, d_logTable, height, width); break;
+    }
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(output.data(), d_output, pix * sizeof(float), cudaMemcpyDeviceToHost));
+    double clog[26];
+    for (int c = 0; c <= 25; c++) clog[c] = c > 1 ? c * std::log2((double)c) : 0.0;
+    for (int y = 0; y < height; y++)
+      for (int x = 0; x < width; x++) {
+        int count[16] = {0};
+        int total = 0;
+        for (int dy = -2; dy <= 2; dy++)
+          for (int dx = -2; dx <= 2; dx++) {
+            int xx = x + dx, yy = y + dy;
+            if (xx >= 0 && yy >= 0 && yy < height && xx < width) {
+              count[(int)input[(size_t)yy * width + xx]]++;
+              total++;
+            }
+          }
+        double s = 0;
+        for (int k = 0; k < 16; k++) s += clog[count[k]];
+        double want = std::log2((double)total) - s / total;
+        if (!(std::fabs(output[(size_t)y * width + x] - want) <= 1e-4)) return false;
+      }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"block_x\": %u, \"block_y\": %u", blk.x, blk.y);
+  int rc = bench::run("hb_entropy", a, grid, launch, verify, extra);
+  cudaFree(d_input); cudaFree(d_output); cudaFree(d_logTable);
+  return rc;
+}
+```
+
+## Configurations
+Predict the runtime for every configuration below (24 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 448 | 64 | 3136 |
+| 448 | 128 | 1568 |
+| 448 | 256 | 784 |
+| 448 | 512 | 392 |
+| 768 | 64 | 9216 |
+| 768 | 128 | 4608 |
+| 768 | 256 | 2304 |
+| 768 | 512 | 1152 |
+| 1344 | 64 | 28224 |
+| 1344 | 128 | 14112 |
+| 1344 | 256 | 7056 |
+| 1344 | 512 | 3528 |
+| 2304 | 64 | 82944 |
+| 2304 | 128 | 41472 |
+| 2304 | 256 | 20736 |
+| 2304 | 512 | 10368 |
+| 4032 | 64 | 254016 |
+| 4032 | 128 | 127008 |
+| 4032 | 256 | 63504 |
+| 4032 | 512 | 31752 |
+| 7040 | 64 | 774400 |
+| 7040 | 128 | 387200 |
+| 7040 | 256 | 193600 |
+| 7040 | 512 | 96800 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

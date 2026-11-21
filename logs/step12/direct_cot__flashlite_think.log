@@ -1,0 +1,506 @@
+count_chars sample 0: unparsable in 3355 out 9216 tokens; problems: ['Invalid \\escape: line 1 column 171 (char 170)']
+count_chars sample 1: ok in 3355 out 10411 tokens
+count_chars sample 2: ok in 3355 out 15728 tokens
+count_chars sample 3: ok in 3355 out 14021 tokens
+count_chars sample 4: ok in 3355 out 9331 tokens
+cs_black_scholes sample 0: ok in 4023 out 10469 tokens
+cs_black_scholes sample 1: ok in 4023 out 10552 tokens
+cs_black_scholes sample 2: ok in 4023 out 10317 tokens
+cs_black_scholes sample 3: ok in 4023 out 10321 tokens
+cs_black_scholes sample 4: unparsable in 4023 out 7556 tokens; problems: ['Invalid \\escape: line 2 column 837 (char 838)']
+cs_conv_cols sample 0: ok in 3353 out 10973 tokens
+cs_conv_cols sample 1: ok in 3353 out 11869 tokens
+cs_conv_cols sample 2: ok in 3353 out 9863 tokens
+cs_conv_cols sample 3: ok in 3353 out 9889 tokens
+cs_conv_cols sample 4: ok in 3353 out 12286 tokens
+cs_conv_rows sample 0: ok in 3409 out 7655 tokens
+cs_conv_rows sample 1: ok in 3409 out 8505 tokens
+cs_conv_rows sample 2: unparsable in 3409 out 13798 tokens; problems: ['Invalid \\escape: line 1 column 417 (char 416)']
+cs_conv_rows sample 3: ok in 3409 out 10857 tokens
+cs_conv_rows sample 4: unparsable in 3409 out 8753 tokens; problems: ['Invalid \\escape: line 1 column 826 (char 825)']
+cs_fdtd3d sample 0: ok in 3442 out 10727 tokens
+cs_fdtd3d sample 1: ok in 3442 out 11299 tokens
+cs_fdtd3d sample 2: ok in 3442 out 12286 tokens
+cs_fdtd3d sample 3: ok in 3442 out 8323 tokens
+cs_fdtd3d sample 4: ok in 3442 out 6640 tokens
+cs_fwt_radix4 sample 0: ok in 2821 out 8697 tokens
+cs_fwt_radix4 sample 1: ok in 2821 out 9648 tokens
+cs_fwt_radix4 sample 2: ok in 2821 out 12552 tokens
+cs_fwt_radix4 sample 3: ok in 2821 out 8525 tokens
+cs_fwt_radix4 sample 4: ok in 2821 out 9551 tokens
+cs_nbody sample 0: ok in 4338 out 13763 tokens
+cs_nbody sample 1: ok in 4338 out 15287 tokens
+cs_nbody sample 2: ok in 4338 out 11120 tokens
+cs_nbody sample 3: ok in 4338 out 9706 tokens
+cs_nbody sample 4: ok in 4338 out 12713 tokens
+cs_recursive_gaussian sample 0: ok in 4415 out 16216 tokens
+cs_recursive_gaussian sample 1: ok in 4415 out 14834 tokens
+cs_recursive_gaussian sample 2: ok in 4415 out 18602 tokens
+cs_recursive_gaussian sample 3: ok in 4415 out 11887 tokens
+cs_recursive_gaussian sample 4: ok in 4415 out 16996 tokens
+cs_reduce0 sample 0: ok in 3134 out 9578 tokens
+cs_reduce0 sample 1: ok in 3134 out 9690 tokens
+cs_reduce0 sample 2: ok in 3134 out 10293 tokens
+cs_reduce0 sample 3: ok in 3134 out 10567 tokens
+cs_reduce0 sample 4: ok in 3134 out 9224 tokens
+cs_reduce1 sample 0: ok in 3142 out 11168 tokens
+cs_reduce1 sample 1: ok in 3142 out 10554 tokens
+cs_reduce1 sample 2: ok in 3142 out 11748 tokens
+cs_reduce1 sample 3: ok in 3142 out 8967 tokens
+cs_reduce1 sample 4: ok in 3142 out 8744 tokens
+cs_reduce2 sample 0: ok in 3130 out 9519 tokens
+cs_reduce2 sample 1: ok in 3130 out 13089 tokens
+cs_reduce2 sample 2: ok in 3130 out 10276 tokens
+cs_reduce2 sample 3: ok in 3130 out 10830 tokens
+cs_reduce2 sample 4: ok in 3130 out 11378 tokens
+cs_reduce3 sample 0: ok in 3168 out 7927 tokens
+cs_reduce3 sample 1: ok in 3168 out 5888 tokens
+cs_reduce3 sample 2: ok in 3168 out 12307 tokens
+cs_reduce3 sample 3: ok in 3168 out 11488 tokens
+cs_reduce3 sample 4: ok in 3168 out 9000 tokens
+cs_reduce6 sample 0: ok in 3875 out 11938 tokens
+cs_reduce6 sample 1: ok in 3875 out 7631 tokens
+cs_reduce6 sample 2: ok in 3875 out 9319 tokens
+cs_reduce6 sample 3: ok in 3875 out 9037 tokens
+cs_reduce6 sample 4: unparsable in 3875 out 7899 tokens; problems: ['Invalid \\escape: line 2 column 480 (char 481)']
+cs_scalar_prod sample 0: ok in 2597 out 7899 tokens
+cs_scalar_prod sample 1: ok in 2597 out 9740 tokens
+cs_scalar_prod sample 2: ok in 2597 out 8395 tokens
+cs_scalar_prod sample 3: ok in 2597 out 9045 tokens
+cs_scalar_prod sample 4: ok in 2597 out 8250 tokens
+cs_scan_shared sample 0: ok in 3189 out 9129 tokens
+cs_scan_shared sample 1: ok in 3189 out 10814 tokens
+cs_scan_shared sample 2: ok in 3189 out 11008 tokens
+cs_scan_shared sample 3: ok in 3189 out 9510 tokens
+cs_scan_shared sample 4: ok in 3189 out 13326 tokens
+fp64_rational sample 0: ok in 2317 out 11299 tokens
+fp64_rational sample 1: ok in 2317 out 8211 tokens
+fp64_rational sample 2: ok in 2317 out 7892 tokens
+fp64_rational sample 3: ok in 2317 out 12492 tokens
+fp64_rational sample 4: ok in 2317 out 9453 tokens
+hb_bsearch sample 0: ok in 3283 out 12089 tokens
+hb_bsearch sample 1: unparsable in 3283 out 13276 tokens; problems: ['Invalid \\escape: line 1 column 1198 (char 1197)']
+hb_bsearch sample 2: ok in 3283 out 10704 tokens
+hb_bsearch sample 3: ok in 3283 out 13915 tokens
+hb_bsearch sample 4: ok in 3283 out 11497 tokens
+count_chars sample 0: ok (cached) in 3355 out 9216 tokens
+count_chars sample 1: ok (cached) in 3355 out 10411 tokens
+count_chars sample 2: ok (cached) in 3355 out 15728 tokens
+count_chars sample 3: ok (cached) in 3355 out 14021 tokens
+count_chars sample 4: ok (cached) in 3355 out 9331 tokens
+cs_black_scholes sample 0: ok (cached) in 4023 out 10469 tokens
+cs_black_scholes sample 1: ok (cached) in 4023 out 10552 tokens
+cs_black_scholes sample 2: ok (cached) in 4023 out 10317 tokens
+cs_black_scholes sample 3: ok (cached) in 4023 out 10321 tokens
+cs_black_scholes sample 4: ok (cached) in 4023 out 7556 tokens
+cs_conv_cols sample 0: ok (cached) in 3353 out 10973 tokens
+cs_conv_cols sample 1: ok (cached) in 3353 out 11869 tokens
+cs_conv_cols sample 2: ok (cached) in 3353 out 9863 tokens
+cs_conv_cols sample 3: ok (cached) in 3353 out 9889 tokens
+cs_conv_cols sample 4: ok (cached) in 3353 out 12286 tokens
+cs_conv_rows sample 0: ok (cached) in 3409 out 7655 tokens
+cs_conv_rows sample 1: ok (cached) in 3409 out 8505 tokens
+cs_conv_rows sample 2: ok (cached) in 3409 out 13798 tokens
+cs_conv_rows sample 3: ok (cached) in 3409 out 10857 tokens
+cs_conv_rows sample 4: ok (cached) in 3409 out 8753 tokens
+cs_fdtd3d sample 0: ok (cached) in 3442 out 10727 tokens
+cs_fdtd3d sample 1: ok (cached) in 3442 out 11299 tokens
+cs_fdtd3d sample 2: ok (cached) in 3442 out 12286 tokens
+cs_fdtd3d sample 3: ok (cached) in 3442 out 8323 tokens
+cs_fdtd3d sample 4: ok (cached) in 3442 out 6640 tokens
+cs_fwt_radix4 sample 0: ok (cached) in 2821 out 8697 tokens
+cs_fwt_radix4 sample 1: ok (cached) in 2821 out 9648 tokens
+cs_fwt_radix4 sample 2: ok (cached) in 2821 out 12552 tokens
+cs_fwt_radix4 sample 3: ok (cached) in 2821 out 8525 tokens
+cs_fwt_radix4 sample 4: ok (cached) in 2821 out 9551 tokens
+cs_nbody sample 0: ok (cached) in 4338 out 13763 tokens
+cs_nbody sample 1: ok (cached) in 4338 out 15287 tokens
+cs_nbody sample 2: ok (cached) in 4338 out 11120 tokens
+cs_nbody sample 3: ok (cached) in 4338 out 9706 tokens
+cs_nbody sample 4: ok (cached) in 4338 out 12713 tokens
+cs_recursive_gaussian sample 0: ok (cached) in 4415 out 16216 tokens
+cs_recursive_gaussian sample 1: ok (cached) in 4415 out 14834 tokens
+cs_recursive_gaussian sample 2: ok (cached) in 4415 out 18602 tokens
+cs_recursive_gaussian sample 3: ok (cached) in 4415 out 11887 tokens
+cs_recursive_gaussian sample 4: ok (cached) in 4415 out 16996 tokens
+cs_reduce0 sample 0: ok (cached) in 3134 out 9578 tokens
+cs_reduce0 sample 1: ok (cached) in 3134 out 9690 tokens
+cs_reduce0 sample 2: ok (cached) in 3134 out 10293 tokens
+cs_reduce0 sample 3: ok (cached) in 3134 out 10567 tokens
+cs_reduce0 sample 4: ok (cached) in 3134 out 9224 tokens
+cs_reduce1 sample 0: ok (cached) in 3142 out 11168 tokens
+cs_reduce1 sample 1: ok (cached) in 3142 out 10554 tokens
+cs_reduce1 sample 2: ok (cached) in 3142 out 11748 tokens
+cs_reduce1 sample 3: ok (cached) in 3142 out 8967 tokens
+cs_reduce1 sample 4: ok (cached) in 3142 out 8744 tokens
+cs_reduce2 sample 0: ok (cached) in 3130 out 9519 tokens
+cs_reduce2 sample 1: ok (cached) in 3130 out 13089 tokens
+cs_reduce2 sample 2: ok (cached) in 3130 out 10276 tokens
+cs_reduce2 sample 3: ok (cached) in 3130 out 10830 tokens
+cs_reduce2 sample 4: ok (cached) in 3130 out 11378 tokens
+cs_reduce3 sample 0: ok (cached) in 3168 out 7927 tokens
+cs_reduce3 sample 1: ok (cached) in 3168 out 5888 tokens
+cs_reduce3 sample 2: ok (cached) in 3168 out 12307 tokens
+cs_reduce3 sample 3: ok (cached) in 3168 out 11488 tokens
+cs_reduce3 sample 4: ok (cached) in 3168 out 9000 tokens
+cs_reduce6 sample 0: ok (cached) in 3875 out 11938 tokens
+cs_reduce6 sample 1: ok (cached) in 3875 out 7631 tokens
+cs_reduce6 sample 2: ok (cached) in 3875 out 9319 tokens
+cs_reduce6 sample 3: ok (cached) in 3875 out 9037 tokens
+cs_reduce6 sample 4: ok (cached) in 3875 out 7899 tokens
+cs_scalar_prod sample 0: ok (cached) in 2597 out 7899 tokens
+cs_scalar_prod sample 1: ok (cached) in 2597 out 9740 tokens
+cs_scalar_prod sample 2: ok (cached) in 2597 out 8395 tokens
+cs_scalar_prod sample 3: ok (cached) in 2597 out 9045 tokens
+cs_scalar_prod sample 4: ok (cached) in 2597 out 8250 tokens
+cs_scan_shared sample 0: ok (cached) in 3189 out 9129 tokens
+cs_scan_shared sample 1: ok (cached) in 3189 out 10814 tokens
+cs_scan_shared sample 2: ok (cached) in 3189 out 11008 tokens
+cs_scan_shared sample 3: ok (cached) in 3189 out 9510 tokens
+cs_scan_shared sample 4: ok (cached) in 3189 out 13326 tokens
+fp64_rational sample 0: ok (cached) in 2317 out 11299 tokens
+fp64_rational sample 1: ok (cached) in 2317 out 8211 tokens
+fp64_rational sample 2: ok (cached) in 2317 out 7892 tokens
+fp64_rational sample 3: ok (cached) in 2317 out 12492 tokens
+fp64_rational sample 4: ok (cached) in 2317 out 9453 tokens
+hb_bsearch sample 0: ok (cached) in 3283 out 12089 tokens
+hb_bsearch sample 1: ok (cached) in 3283 out 13276 tokens
+hb_bsearch sample 2: ok (cached) in 3283 out 10704 tokens
+hb_bsearch sample 3: ok (cached) in 3283 out 13915 tokens
+hb_bsearch sample 4: ok (cached) in 3283 out 11497 tokens
+hb_conv1d sample 0: ok in 3463 out 7539 tokens
+hb_conv1d sample 1: ok in 3463 out 9575 tokens
+  retry 1/5 in 10 s: network error: ReadTimeout: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (re
+hb_conv1d sample 2: ok in 3463 out 9574 tokens
+hb_conv1d sample 3: ok in 3463 out 7122 tokens
+hb_conv1d sample 4: ok in 3463 out 11378 tokens
+hb_entropy sample 0: ok in 3712 out 12376 tokens
+hb_entropy sample 1: ok in 3712 out 7530 tokens
+hb_entropy sample 2: ok in 3712 out 7744 tokens
+hb_entropy sample 3: ok in 3712 out 11977 tokens
+hb_entropy sample 4: ok in 3712 out 10488 tokens
+hb_hausdorff sample 0: ok in 3507 out 8517 tokens
+hb_hausdorff sample 1: ok in 3507 out 14199 tokens
+hb_hausdorff sample 2: ok in 3507 out 8577 tokens
+hb_hausdorff sample 3: ok in 3507 out 12793 tokens
+hb_hausdorff sample 4: ok in 3507 out 13722 tokens
+hb_haversine sample 0: ok in 3489 out 8736 tokens
+hb_haversine sample 1: ok in 3489 out 8772 tokens
+hb_haversine sample 2: ok in 3489 out 10263 tokens
+hb_haversine sample 3: ok in 3489 out 11629 tokens
+hb_haversine sample 4: ok in 3489 out 7800 tokens
+hb_heat2d sample 0: ok in 3242 out 11972 tokens
+hb_heat2d sample 1: ok in 3242 out 6634 tokens
+hb_heat2d sample 2: ok in 3242 out 7921 tokens
+hb_heat2d sample 3: ok in 3242 out 14822 tokens
+hb_heat2d sample 4: ok in 3242 out 13575 tokens
+hb_jenkins_hash sample 0: ok in 4377 out 9422 tokens
+hb_jenkins_hash sample 1: ok in 4377 out 8652 tokens
+hb_jenkins_hash sample 2: ok in 4377 out 13958 tokens
+hb_jenkins_hash sample 3: ok in 4377 out 8116 tokens
+hb_jenkins_hash sample 4: ok in 4377 out 11297 tokens
+hb_laplace3d sample 0: ok in 4323 out 10122 tokens
+hb_laplace3d sample 1: ok in 4323 out 9207 tokens
+hb_laplace3d sample 2: ok in 4323 out 13918 tokens
+hb_laplace3d sample 3: ok in 4323 out 13505 tokens
+hb_laplace3d sample 4: ok in 4323 out 10557 tokens
+hb_layernorm sample 0: ok in 3942 out 14167 tokens
+hb_layernorm sample 1: ok in 3942 out 12315 tokens
+hb_layernorm sample 2: ok in 3942 out 10630 tokens
+hb_layernorm sample 3: ok in 3942 out 10750 tokens
+  retry 1/5 in 10 s: Gemini HTTP 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+hb_layernorm sample 4: ok in 3942 out 11581 tokens
+hb_lombscargle sample 0: ok in 4293 out 10205 tokens
+hb_lombscargle sample 1: ok in 4293 out 12030 tokens
+hb_lombscargle sample 2: ok in 4293 out 11366 tokens
+hb_lombscargle sample 3: ok in 4293 out 10233 tokens
+hb_lombscargle sample 4: ok in 4293 out 13674 tokens
+hb_mandelbrot sample 0: ok in 3449 out 7608 tokens
+hb_mandelbrot sample 1: ok in 3449 out 10382 tokens
+hb_mandelbrot sample 2: ok in 3449 out 7554 tokens
+hb_mandelbrot sample 3: ok in 3449 out 7263 tokens
+hb_mandelbrot sample 4: ok in 3449 out 12010 tokens
+hb_pnpoly sample 0: ok in 3624 out 14498 tokens
+hb_pnpoly sample 1: ok in 3624 out 9788 tokens
+  retry 1/5 in 10 s: Gemini HTTP 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+hb_pnpoly sample 2: ok in 3624 out 10525 tokens
+hb_pnpoly sample 3: ok in 3624 out 8674 tokens
+hb_pnpoly sample 4: ok in 3624 out 9583 tokens
+hb_scan_bcao sample 0: ok in 3759 out 11555 tokens
+hb_scan_bcao sample 1: ok in 3759 out 9322 tokens
+hb_scan_bcao sample 2: ok in 3759 out 13594 tokens
+hb_scan_bcao sample 3: ok in 3759 out 13672 tokens
+hb_scan_bcao sample 4: ok in 3759 out 7886 tokens
+hb_silu sample 0: ok in 3255 out 8901 tokens
+hb_silu sample 1: ok in 3255 out 10525 tokens
+hb_silu sample 2: ok in 3255 out 10454 tokens
+hb_silu sample 3: ok in 3255 out 10690 tokens
+hb_silu sample 4: ok in 3255 out 7244 tokens
+hb_softmax sample 0: ok in 3110 out 10517 tokens
+hb_softmax sample 1: ok in 3110 out 15321 tokens
+hb_softmax sample 2: ok in 3110 out 13773 tokens
+hb_softmax sample 3: ok in 3110 out 8824 tokens
+hb_softmax sample 4: ok in 3110 out 10132 tokens
+count_chars sample 1: ok (cached) in 3355 out 10411 tokens
+count_chars sample 2: ok (cached) in 3355 out 15728 tokens
+count_chars sample 3: ok (cached) in 3355 out 14021 tokens
+count_chars sample 0: ok (cached) in 3355 out 9216 tokens
+count_chars sample 4: ok (cached) in 3355 out 9331 tokens
+cs_black_scholes sample 0: ok (cached) in 4023 out 10469 tokens
+cs_black_scholes sample 1: ok (cached) in 4023 out 10552 tokens
+cs_black_scholes sample 2: ok (cached) in 4023 out 10317 tokens
+cs_black_scholes sample 3: ok (cached) in 4023 out 10321 tokens
+cs_black_scholes sample 4: ok (cached) in 4023 out 7556 tokens
+cs_conv_cols sample 0: ok (cached) in 3353 out 10973 tokens
+cs_conv_cols sample 1: ok (cached) in 3353 out 11869 tokens
+cs_conv_cols sample 2: ok (cached) in 3353 out 9863 tokens
+cs_conv_cols sample 3: ok (cached) in 3353 out 9889 tokens
+cs_conv_cols sample 4: ok (cached) in 3353 out 12286 tokens
+cs_conv_rows sample 0: ok (cached) in 3409 out 7655 tokens
+cs_conv_rows sample 1: ok (cached) in 3409 out 8505 tokens
+cs_conv_rows sample 2: ok (cached) in 3409 out 13798 tokens
+cs_conv_rows sample 3: ok (cached) in 3409 out 10857 tokens
+cs_conv_rows sample 4: ok (cached) in 3409 out 8753 tokens
+cs_fdtd3d sample 0: ok (cached) in 3442 out 10727 tokens
+cs_fdtd3d sample 1: ok (cached) in 3442 out 11299 tokens
+cs_fdtd3d sample 2: ok (cached) in 3442 out 12286 tokens
+cs_fdtd3d sample 3: ok (cached) in 3442 out 8323 tokens
+cs_fdtd3d sample 4: ok (cached) in 3442 out 6640 tokens
+cs_fwt_radix4 sample 0: ok (cached) in 2821 out 8697 tokens
+cs_fwt_radix4 sample 1: ok (cached) in 2821 out 9648 tokens
+cs_fwt_radix4 sample 2: ok (cached) in 2821 out 12552 tokens
+cs_fwt_radix4 sample 3: ok (cached) in 2821 out 8525 tokens
+cs_fwt_radix4 sample 4: ok (cached) in 2821 out 9551 tokens
+cs_nbody sample 0: ok (cached) in 4338 out 13763 tokens
+cs_nbody sample 1: ok (cached) in 4338 out 15287 tokens
+cs_nbody sample 2: ok (cached) in 4338 out 11120 tokens
+cs_nbody sample 3: ok (cached) in 4338 out 9706 tokens
+cs_nbody sample 4: ok (cached) in 4338 out 12713 tokens
+cs_recursive_gaussian sample 0: ok (cached) in 4415 out 16216 tokens
+cs_recursive_gaussian sample 1: ok (cached) in 4415 out 14834 tokens
+cs_recursive_gaussian sample 2: ok (cached) in 4415 out 18602 tokens
+cs_recursive_gaussian sample 3: ok (cached) in 4415 out 11887 tokens
+cs_recursive_gaussian sample 4: ok (cached) in 4415 out 16996 tokens
+cs_reduce0 sample 0: ok (cached) in 3134 out 9578 tokens
+cs_reduce0 sample 1: ok (cached) in 3134 out 9690 tokens
+cs_reduce0 sample 2: ok (cached) in 3134 out 10293 tokens
+cs_reduce0 sample 3: ok (cached) in 3134 out 10567 tokens
+cs_reduce0 sample 4: ok (cached) in 3134 out 9224 tokens
+cs_reduce1 sample 0: ok (cached) in 3142 out 11168 tokens
+cs_reduce1 sample 1: ok (cached) in 3142 out 10554 tokens
+cs_reduce1 sample 2: ok (cached) in 3142 out 11748 tokens
+cs_reduce1 sample 3: ok (cached) in 3142 out 8967 tokens
+cs_reduce1 sample 4: ok (cached) in 3142 out 8744 tokens
+cs_reduce2 sample 0: ok (cached) in 3130 out 9519 tokens
+cs_reduce2 sample 1: ok (cached) in 3130 out 13089 tokens
+cs_reduce2 sample 2: ok (cached) in 3130 out 10276 tokens
+cs_reduce2 sample 3: ok (cached) in 3130 out 10830 tokens
+cs_reduce2 sample 4: ok (cached) in 3130 out 11378 tokens
+cs_reduce3 sample 0: ok (cached) in 3168 out 7927 tokens
+cs_reduce3 sample 1: ok (cached) in 3168 out 5888 tokens
+cs_reduce3 sample 2: ok (cached) in 3168 out 12307 tokens
+cs_reduce3 sample 3: ok (cached) in 3168 out 11488 tokens
+cs_reduce3 sample 4: ok (cached) in 3168 out 9000 tokens
+cs_reduce6 sample 0: ok (cached) in 3875 out 11938 tokens
+cs_reduce6 sample 1: ok (cached) in 3875 out 7631 tokens
+cs_reduce6 sample 2: ok (cached) in 3875 out 9319 tokens
+cs_reduce6 sample 3: ok (cached) in 3875 out 9037 tokens
+cs_reduce6 sample 4: ok (cached) in 3875 out 7899 tokens
+cs_scalar_prod sample 0: ok (cached) in 2597 out 7899 tokens
+cs_scalar_prod sample 1: ok (cached) in 2597 out 9740 tokens
+cs_scalar_prod sample 2: ok (cached) in 2597 out 8395 tokens
+cs_scalar_prod sample 3: ok (cached) in 2597 out 9045 tokens
+cs_scalar_prod sample 4: ok (cached) in 2597 out 8250 tokens
+cs_scan_shared sample 0: ok (cached) in 3189 out 9129 tokens
+cs_scan_shared sample 1: ok (cached) in 3189 out 10814 tokens
+cs_scan_shared sample 2: ok (cached) in 3189 out 11008 tokens
+cs_scan_shared sample 3: ok (cached) in 3189 out 9510 tokens
+cs_scan_shared sample 4: ok (cached) in 3189 out 13326 tokens
+fp64_rational sample 0: ok (cached) in 2317 out 11299 tokens
+fp64_rational sample 1: ok (cached) in 2317 out 8211 tokens
+fp64_rational sample 2: ok (cached) in 2317 out 7892 tokens
+fp64_rational sample 3: ok (cached) in 2317 out 12492 tokens
+fp64_rational sample 4: ok (cached) in 2317 out 9453 tokens
+hb_bsearch sample 0: ok (cached) in 3283 out 12089 tokens
+hb_bsearch sample 1: ok (cached) in 3283 out 13276 tokens
+hb_bsearch sample 2: ok (cached) in 3283 out 10704 tokens
+hb_bsearch sample 3: ok (cached) in 3283 out 13915 tokens
+hb_bsearch sample 4: ok (cached) in 3283 out 11497 tokens
+hb_conv1d sample 0: ok (cached) in 3463 out 7539 tokens
+hb_conv1d sample 1: ok (cached) in 3463 out 9575 tokens
+hb_conv1d sample 2: ok (cached) in 3463 out 9574 tokens
+hb_conv1d sample 3: ok (cached) in 3463 out 7122 tokens
+hb_conv1d sample 4: ok (cached) in 3463 out 11378 tokens
+hb_entropy sample 0: ok (cached) in 3712 out 12376 tokens
+hb_entropy sample 1: ok (cached) in 3712 out 7530 tokens
+hb_entropy sample 2: ok (cached) in 3712 out 7744 tokens
+hb_entropy sample 3: ok (cached) in 3712 out 11977 tokens
+hb_entropy sample 4: ok (cached) in 3712 out 10488 tokens
+hb_hausdorff sample 0: ok (cached) in 3507 out 8517 tokens
+hb_hausdorff sample 1: ok (cached) in 3507 out 14199 tokens
+hb_hausdorff sample 2: ok (cached) in 3507 out 8577 tokens
+hb_hausdorff sample 3: ok (cached) in 3507 out 12793 tokens
+hb_hausdorff sample 4: ok (cached) in 3507 out 13722 tokens
+hb_haversine sample 0: ok (cached) in 3489 out 8736 tokens
+hb_haversine sample 1: ok (cached) in 3489 out 8772 tokens
+hb_haversine sample 2: ok (cached) in 3489 out 10263 tokens
+hb_haversine sample 3: ok (cached) in 3489 out 11629 tokens
+hb_haversine sample 4: ok (cached) in 3489 out 7800 tokens
+hb_heat2d sample 0: ok (cached) in 3242 out 11972 tokens
+hb_heat2d sample 1: ok (cached) in 3242 out 6634 tokens
+hb_heat2d sample 2: ok (cached) in 3242 out 7921 tokens
+hb_heat2d sample 3: ok (cached) in 3242 out 14822 tokens
+hb_heat2d sample 4: ok (cached) in 3242 out 13575 tokens
+hb_jenkins_hash sample 1: ok (cached) in 4377 out 8652 tokens
+hb_jenkins_hash sample 0: ok (cached) in 4377 out 9422 tokens
+hb_jenkins_hash sample 2: ok (cached) in 4377 out 13958 tokens
+hb_jenkins_hash sample 3: ok (cached) in 4377 out 8116 tokens
+hb_jenkins_hash sample 4: ok (cached) in 4377 out 11297 tokens
+hb_laplace3d sample 0: ok (cached) in 4323 out 10122 tokens
+hb_laplace3d sample 1: ok (cached) in 4323 out 9207 tokens
+hb_laplace3d sample 3: ok (cached) in 4323 out 13505 tokens
+hb_layernorm sample 0: ok (cached) in 3942 out 14167 tokens
+hb_layernorm sample 1: ok (cached) in 3942 out 12315 tokens
+hb_layernorm sample 2: ok (cached) in 3942 out 10630 tokens
+hb_layernorm sample 4: ok (cached) in 3942 out 11581 tokens
+hb_layernorm sample 3: ok (cached) in 3942 out 10750 tokens
+hb_lombscargle sample 0: ok (cached) in 4293 out 10205 tokens
+hb_lombscargle sample 1: ok (cached) in 4293 out 12030 tokens
+hb_laplace3d sample 4: ok (cached) in 4323 out 10557 tokens
+hb_lombscargle sample 3: ok (cached) in 4293 out 10233 tokens
+hb_lombscargle sample 4: ok (cached) in 4293 out 13674 tokens
+hb_lombscargle sample 2: ok (cached) in 4293 out 11366 tokens
+hb_mandelbrot sample 3: ok (cached) in 3449 out 7263 tokens
+hb_mandelbrot sample 4: ok (cached) in 3449 out 12010 tokens
+hb_pnpoly sample 1: ok (cached) in 3624 out 9788 tokens
+hb_mandelbrot sample 0: ok (cached) in 3449 out 7608 tokens
+hb_pnpoly sample 2: ok (cached) in 3624 out 10525 tokens
+hb_laplace3d sample 2: ok (cached) in 4323 out 13918 tokens
+hb_mandelbrot sample 1: ok (cached) in 3449 out 10382 tokens
+hb_scan_bcao sample 1: ok (cached) in 3759 out 9322 tokens
+hb_scan_bcao sample 2: ok (cached) in 3759 out 13594 tokens
+hb_pnpoly sample 4: ok (cached) in 3624 out 9583 tokens
+hb_pnpoly sample 3: ok (cached) in 3624 out 8674 tokens
+hb_scan_bcao sample 0: ok (cached) in 3759 out 11555 tokens
+hb_scan_bcao sample 3: ok (cached) in 3759 out 13672 tokens
+hb_pnpoly sample 0: ok (cached) in 3624 out 14498 tokens
+hb_mandelbrot sample 2: ok (cached) in 3449 out 7554 tokens
+hb_silu sample 0: ok (cached) in 3255 out 8901 tokens
+hb_silu sample 2: ok (cached) in 3255 out 10454 tokens
+hb_silu sample 1: ok (cached) in 3255 out 10525 tokens
+hb_softmax sample 3: ok (cached) in 3110 out 8824 tokens
+hb_silu sample 3: ok (cached) in 3255 out 10690 tokens
+hb_softmax sample 1: ok (cached) in 3110 out 15321 tokens
+hb_scan_bcao sample 4: ok (cached) in 3759 out 7886 tokens
+hb_softmax sample 4: ok (cached) in 3110 out 10132 tokens
+hb_silu sample 4: ok (cached) in 3255 out 7244 tokens
+hb_softmax sample 2: ok (cached) in 3110 out 13773 tokens
+hb_softmax sample 0: ok (cached) in 3110 out 10517 tokens
+hb_spmv_csr sample 1: ok in 3579 out 9253 tokens
+hb_spmv_csr sample 2: ok in 3579 out 11390 tokens
+hb_softmax_warp sample 0: ok in 3327 out 11421 tokens
+hb_softmax_warp sample 2: ok in 3327 out 13169 tokens
+hb_spmv_csr sample 0: ok in 3579 out 14545 tokens
+hb_softmax_warp sample 3: ok in 3327 out 16047 tokens
+hb_softmax_warp sample 4: ok in 3327 out 17281 tokens
+hb_softmax_warp sample 1: ok in 3327 out 15922 tokens
+hb_spmv_csr sample 4: ok in 3579 out 7536 tokens
+hb_spmv_csr sample 3: ok in 3579 out 10607 tokens
+hb_stencil1d sample 0: ok in 3325 out 10657 tokens
+hb_stencil1d sample 2: ok in 3325 out 10043 tokens
+hb_stencil1d sample 1: ok in 3325 out 11995 tokens
+hist_atomic sample 0: ok in 2261 out 7852 tokens
+hb_stencil1d sample 3: ok in 3325 out 11640 tokens
+hist_atomic sample 2: ok in 2261 out 6245 tokens
+hb_stencil1d sample 4: ok in 3325 out 11674 tokens
+hist_atomic sample 1: ok in 2261 out 8981 tokens
+hist_atomic sample 3: ok in 2261 out 6430 tokens
+hist_atomic sample 4: ok in 2261 out 8786 tokens
+hist_privatized sample 0: ok in 2529 out 8917 tokens
+hist_privatized sample 2: ok in 2529 out 8238 tokens
+hist_privatized sample 1: ok in 2529 out 12344 tokens
+hist_privatized sample 3: ok in 2529 out 9421 tokens
+hist_privatized sample 4: ok in 2529 out 8999 tokens
+jacobi_thread sample 0: ok in 2690 out 12336 tokens
+jacobi_thread sample 1: ok in 2690 out 13037 tokens
+jacobi_thread sample 2: ok in 2690 out 11898 tokens
+jacobi_thread sample 3: ok in 2690 out 14255 tokens
+jacobi_warp sample 0: ok in 2838 out 10435 tokens
+jacobi_thread sample 4: ok in 2690 out 13056 tokens
+jacobi_warp sample 1: ok in 2838 out 10936 tokens
+jacobi_warp sample 2: ok in 2838 out 14117 tokens
+jacobi_warp sample 3: ok in 2838 out 12176 tokens
+jacobi_warp sample 4: ok in 2838 out 12993 tokens
+sgemm_naive sample 0: ok in 2947 out 14083 tokens
+sgemm_naive sample 2: ok in 2947 out 10908 tokens
+sgemm_naive sample 4: ok in 2947 out 13164 tokens
+sgemm_naive sample 3: ok in 2947 out 12488 tokens
+sgemm_tiled sample 0: ok in 2842 out 12269 tokens
+sgemm_naive sample 1: ok in 2947 out 17217 tokens
+sgemm_tiled sample 2: ok in 2842 out 8741 tokens
+sgemm_tiled sample 4: ok in 2842 out 8454 tokens
+sgemm_tiled sample 1: ok in 2842 out 17032 tokens
+sgemm_tiled sample 3: ok in 2842 out 11955 tokens
+sieve_global sample 3: ok in 3453 out 7420 tokens
+sieve_global sample 2: ok in 3453 out 7219 tokens
+sieve_global sample 4: ok in 3453 out 6880 tokens
+sieve_global sample 0: ok in 3453 out 14041 tokens
+sieve_global sample 1: ok in 3453 out 12319 tokens
+sieve_shared sample 4: ok in 3576 out 7345 tokens
+sieve_shared sample 0: ok in 3576 out 14145 tokens
+transpose_naive sample 0: ok in 2449 out 9355 tokens
+sieve_shared sample 2: ok in 3576 out 11941 tokens
+sieve_shared sample 1: ok in 3576 out 13716 tokens
+transpose_naive sample 2: ok in 2449 out 9303 tokens
+transpose_naive sample 1: ok in 2449 out 11498 tokens
+sieve_shared sample 3: ok in 3576 out 14311 tokens
+transpose_naive sample 4: ok in 2449 out 7544 tokens
+transpose_naive sample 3: ok in 2449 out 12308 tokens
+transpose_tiled sample 0: ok in 2450 out 8672 tokens
+transpose_tiled sample 2: ok in 2450 out 9720 tokens
+transpose_tiled sample 1: ok in 2450 out 9891 tokens
+trig_accurate sample 0: ok in 2446 out 6539 tokens
+transpose_tiled sample 4: ok in 2450 out 7991 tokens
+transpose_tiled sample 3: ok in 2450 out 11050 tokens
+trig_accurate sample 1: ok in 2446 out 8203 tokens
+trig_fast sample 0: ok in 2448 out 7088 tokens
+trig_accurate sample 3: ok in 2446 out 9399 tokens
+trig_accurate sample 4: ok in 2446 out 10414 tokens
+trig_accurate sample 2: ok in 2446 out 12072 tokens
+trig_fast sample 3: ok in 2448 out 9842 tokens
+trig_fast sample 1: ok in 2448 out 12084 tokens
+trig_fast sample 2: ok in 2448 out 12086 tokens
+vec_div sample 0: ok in 2107 out 11064 tokens
+trig_fast sample 4: ok in 2448 out 13166 tokens
+vec_div sample 3: ok in 2107 out 9043 tokens
+vec_div sample 1: ok in 2107 out 11834 tokens
+vec_div sample 4: ok in 2107 out 7756 tokens
+vec_div sample 2: ok in 2107 out 10370 tokens
+vec_div_1pt sample 1: ok in 2123 out 7816 tokens
+vec_div_1pt sample 0: ok in 2123 out 10566 tokens
+vec_div_1pt sample 2: ok in 2123 out 8815 tokens
+vec_div_1pt sample 4: ok in 2123 out 8337 tokens
+vec_div_1pt sample 3: ok in 2123 out 8045 tokens
+vec_fdividef sample 2: ok in 2134 out 8951 tokens
+vec_fdividef sample 0: ok in 2134 out 9853 tokens
+vec_fdividef sample 1: ok in 2134 out 10470 tokens
+vec_fdividef sample 3: ok in 2134 out 9877 tokens
+vec_mul sample 0: ok in 2111 out 6885 tokens
+vec_fdividef sample 4: ok in 2134 out 10966 tokens
+vec_mul sample 2: ok in 2111 out 8540 tokens
+vec_mul sample 1: ok in 2111 out 10505 tokens
+vec_mul sample 3: ok in 2111 out 10618 tokens
+vec_mul sample 4: ok in 2111 out 10171 tokens
+write_chars sample 0: ok in 3601 out 12198 tokens
+write_chars sample 1: ok in 3601 out 10822 tokens
+write_chars sample 2: ok in 3601 out 10757 tokens
+write_chars sample 4: ok in 3601 out 9340 tokens
+write_chars sample 3: ok in 3601 out 15115 tokens
+ledger for gemini-3.1-flash-lite: {'calls': 1097, 'cached': 492, 'errors': 0, 'input_tokens': 2391320, 'output_tokens': 6199715, 'cost_usd': 9.897402500000013, 'billed_usd': 1.6848735000000001}
+cot exit 0

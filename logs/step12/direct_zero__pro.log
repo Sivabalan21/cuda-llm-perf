@@ -1,0 +1,40 @@
+cs_black_scholes sample 1: ok in 3905 out 20276 tokens
+cs_black_scholes sample 2: ok in 3905 out 22884 tokens
+cs_conv_cols sample 1: ok in 3235 out 26804 tokens
+count_chars sample 0: ok in 3237 out 29126 tokens
+cs_conv_cols sample 0: ok in 3235 out 29072 tokens
+cs_black_scholes sample 0: ok in 3905 out 29348 tokens
+count_chars sample 2: ok in 3237 out 31699 tokens
+count_chars sample 1: unparsable in 3237 out 32754 tokens; problems: ["Expecting ',' delimiter: line 20 column 103 (char 1981)"]
+cs_conv_cols sample 2: ok in 3235 out 24488 tokens
+cs_fwt_radix4 sample 0: ok in 2703 out 15709 tokens
+cs_conv_rows sample 0: ok in 3291 out 27095 tokens
+cs_conv_rows sample 1: ok in 3291 out 25282 tokens
+cs_conv_rows sample 2: ok in 3291 out 27095 tokens
+cs_fdtd3d sample 0: ok in 3324 out 27003 tokens
+cs_fdtd3d sample 1: ok in 3324 out 30321 tokens
+cs_fdtd3d sample 2: ok in 3324 out 29608 tokens
+cs_fwt_radix4 sample 1: ok in 2703 out 22292 tokens
+cs_fwt_radix4 sample 2: ok in 2703 out 21870 tokens
+cs_nbody sample 0: ok in 4220 out 31708 tokens
+cs_nbody sample 1: ok in 4220 out 31311 tokens
+cs_nbody sample 2: ok in 4220 out 32384 tokens
+cs_recursive_gaussian sample 0: unparsable in 4297 out 32754 tokens; problems: ["Expecting ',' delimiter: line 30 column 105 (char 2956)"]
+cs_recursive_gaussian sample 2: ok in 4297 out 30099 tokens
+cs_recursive_gaussian sample 1: unparsable in 4297 out 32754 tokens; problems: ["Expecting ',' delimiter: line 28 column 104 (char 2744)"]
+cs_reduce0 sample 1: ok in 3016 out 27261 tokens
+cs_reduce0 sample 0: ok in 3016 out 31778 tokens
+cs_reduce1 sample 0: ok in 3024 out 27805 tokens
+cs_reduce0 sample 2: ok in 3016 out 31428 tokens
+cs_reduce1 sample 1: ok in 3024 out 29725 tokens
+cs_reduce2 sample 0: ok in 3012 out 28138 tokens
+cs_reduce1 sample 2: unparsable in 3024 out 32754 tokens; problems: ["Expecting ',' delimiter: line 26 column 104 (char 2596)"]
+=== restart with max_output_tokens 65536 Sat Nov 21 14:09:20 EST 2026
+cs_black_scholes sample 2: ok in 3905 out 20258 tokens
+cs_black_scholes sample 0: ok in 3905 out 22457 tokens
+cs_conv_cols sample 1: ok in 3235 out 24742 tokens
+cs_black_scholes sample 1: ok in 3905 out 25943 tokens
+count_chars sample 2: ok in 3237 out 29000 tokens
+count_chars sample 0: ok in 3237 out 29687 tokens
+count_chars sample 1: ok in 3237 out 29843 tokens
+cs_conv_cols sample 0: ok in 3235 out 30056 tokens
