@@ -1,0 +1,609 @@
+Predict the runtime of a CUDA program on a specific GPU. First you get 2 other programs
+with their runtimes measured on the same GPU in the same way, as reference points. They are different
+programs from the one you have to predict.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Reference program 1
+In this program, n = array length (int32 in + out, 8 B per element); must be a multiple of 1024.
+```cuda
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define RADIUS 7
+
+template <int BLOCK_SIZE>
+__global__ void stencil_1d(const int *__restrict__ in, int *__restrict__ out)
+{
+  __shared__ int temp[BLOCK_SIZE + 2 * RADIUS];
+  int gindex = threadIdx.x + blockIdx.x * blockDim.x;
+  int lindex = threadIdx.x + RADIUS;
+
+  temp[lindex] = in[gindex];
+
+  if (threadIdx.x < RADIUS) {
+    temp[lindex - RADIUS] = (gindex < RADIUS) ? 0 : in[gindex - RADIUS];
+    temp[lindex + BLOCK_SIZE] = in[gindex + BLOCK_SIZE];
+  }
+
+  __syncthreads();
+
+  int result = 0;
+  for (int offset = -RADIUS ; offset <= RADIUS ; offset++)
+    result += temp[lindex + offset];
+
+  out[gindex] = result;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_stencil1d", "array length (multiple of 1024)");
+  hb::require_block_std("hb_stencil1d", a.block);
+  hb::require(a.n % 1024 == 0 && a.n < (1L << 31) - RADIUS, "hb_stencil1d", "n must be a multiple of 1024 and fit in int");
+  const int length = (int)a.n;
+  const size_t pad = (size_t)length + RADIUS;
+
+  std::vector<int> h_in(pad), h_out(length);
+  hb::Rng rng(123);
+  for (size_t i = 0; i < pad; i++) h_in[i] = (int)(rng.u32() % 1000);
+
+  int *d_in, *d_out;
+  CUDA_CHECK(cudaMalloc(&d_in, pad * sizeof(int)));
+  CUDA_CHECK(cudaMalloc(&d_out, (size_t)length * sizeof(int)));
+  CUDA_CHECK(cudaMemcpy(d_in, h_in.data(), pad * sizeof(int), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, (size_t)length * sizeof(int)));
+
+  const long grid = length / a.block;
+  auto launch = [&](cudaStream_t s) {
+    switch (a.block) {
+      case 64: stencil_1d<64><<<grid, 64, 0, s>>>(d_in, d_out); break;
+      case 128: stencil_1d<128><<<grid, 128, 0, s>>>(d_in, d_out); break;
+      case 256: stencil_1d<256><<<grid, 256, 0, s>>>(d_in, d_out); break;
+      case 512: stencil_1d<512><<<grid, 512, 0, s>>>(d_in, d_out); break;
+      case 1024: stencil_1d<1024><<<grid, 1024, 0, s>>>(d_in, d_out); break;
+    }
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(h_out.data(), d_out, (size_t)length * sizeof(int), cudaMemcpyDeviceToHost));
+    for (long i = 0; i < length; i++) {
+      int s = 0;
+      for (long j = i - RADIUS; j <= i + RADIUS; j++) s += j < 0 ? 0 : h_in[j];
+      if (h_out[i] != s) return false;
+    }
+    return true;
+  };
+  int rc = bench::run("hb_stencil1d", a, grid, launch, verify);
+  cudaFree(d_in); cudaFree(d_out);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 1:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 131072 | 64 | 2048 | 4.513 |
+| 131072 | 128 | 1024 | 4.373 |
+| 131072 | 256 | 512 | 4.365 |
+| 131072 | 512 | 256 | 4.484 |
+| 131072 | 1024 | 128 | 4.572 |
+| 393216 | 64 | 6144 | 12.94 |
+| 393216 | 128 | 3072 | 12.88 |
+| 393216 | 256 | 1536 | 12.69 |
+| 393216 | 512 | 768 | 13.28 |
+| 393216 | 1024 | 384 | 14.46 |
+| 1179648 | 64 | 18432 | 29.58 |
+| 1179648 | 128 | 9216 | 28.83 |
+| 1179648 | 256 | 4608 | 28.62 |
+| 1179648 | 512 | 2304 | 30.37 |
+| 1179648 | 1024 | 1152 | 33.86 |
+| 3538944 | 64 | 55296 | 79.14 |
+| 3538944 | 128 | 27648 | 76.38 |
+| 3538944 | 256 | 13824 | 75.15 |
+| 3538944 | 512 | 6912 | 81.28 |
+| 3538944 | 1024 | 3456 | 91.39 |
+| 10616832 | 64 | 165888 | 225.9 |
+| 10616832 | 128 | 82944 | 217.5 |
+| 10616832 | 256 | 41472 | 214.5 |
+| 10616832 | 512 | 20736 | 232.1 |
+| 10616832 | 1024 | 10368 | 263.5 |
+| 33554432 | 64 | 524288 | 702.5 |
+| 33554432 | 128 | 262144 | 677.4 |
+| 33554432 | 256 | 131072 | 663.6 |
+| 33554432 | 512 | 65536 | 720.8 |
+| 33554432 | 1024 | 32768 | 820.9 |
+
+## Reference program 2
+In this program, n = input length (fp32 in + out, 8 B per element); must be a multiple of 1024.
+```cuda
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define MAX_MASK_WIDTH 10
+#define MASK_WIDTH 9
+
+template<typename T>
+__constant__ T mask [MAX_MASK_WIDTH];
+
+template<typename T>
+__global__ void conv1d_tiled(const T *__restrict__ in,
+                        T *__restrict__ out,
+                  const int input_width,
+                  const int mask_width)
+{
+  extern __shared__ unsigned char smem[];
+  T *tile = reinterpret_cast<T*>(smem);
+  int i = threadIdx.x + blockIdx.x * blockDim.x;
+
+  int n = mask_width / 2;
+
+  int halo_left = (blockIdx.x - 1) * blockDim.x + threadIdx.x;
+  if (threadIdx.x >= blockDim.x - n)
+     tile[threadIdx.x - (blockDim.x - n)] = halo_left < 0 ? 0 : in[halo_left];
+
+  tile[n + threadIdx.x] = in[blockIdx.x * blockDim.x + threadIdx.x];
+
+  int halo_right = (blockIdx.x + 1) * blockDim.x + threadIdx.x;
+  if (threadIdx.x < n)
+     tile[threadIdx.x + blockDim.x + n] = halo_right >= input_width ? 0 : in[halo_right];
+
+  __syncthreads();
+
+  T s = 0;
+  for (int j = 0; j < mask_width; j++)
+    s += tile[threadIdx.x + j] * mask<T>[j];
+
+  out[i] = s;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_conv1d", "input length (multiple of 1024)");
+  hb::require_block_std("hb_conv1d", a.block);
+  hb::require(a.n % 1024 == 0 && a.n < (1L << 30), "hb_conv1d", "n must be a multiple of 1024 and < 2^30");
+  const int input_width = (int)a.n;
+  const int mask_width = MASK_WIDTH;
+  const size_t bytes = (size_t)input_width * sizeof(float);
+
+  std::vector<float> h_in(input_width), h_out(input_width);
+  hb::Rng rng(123);
+  for (int i = 0; i < input_width; i++) h_in[i] = (float)(rng.u32() % 256);
+  float h_mask[MAX_MASK_WIDTH];
+  for (int i = 0; i < MAX_MASK_WIDTH; i++) h_mask[i] = 1;
+
+  float *d_in, *d_out;
+  CUDA_CHECK(cudaMalloc(&d_in, bytes));
+  CUDA_CHECK(cudaMalloc(&d_out, bytes));
+  CUDA_CHECK(cudaMemcpy(d_in, h_in.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, bytes));
+  CUDA_CHECK(cudaMemcpyToSymbol(mask<float>, h_mask, mask_width * sizeof(float)));
+
+  const long grid = input_width / a.block;
+  const size_t sm_bytes = (a.block + MAX_MASK_WIDTH - 1) * sizeof(float);
+  auto launch = [&](cudaStream_t s) {
+    conv1d_tiled<float><<<grid, a.block, sm_bytes, s>>>(d_in, d_out, input_width, mask_width);
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(h_out.data(), d_out, bytes, cudaMemcpyDeviceToHost));
+    for (int i = 0; i < input_width; i++) {
+      float s = 0;
+      int start = i - mask_width / 2;
+      for (int j = 0; j < mask_width; j++)
+        if (start + j >= 0 && start + j < input_width) s += h_in[start + j] * h_mask[j];
+      if (h_out[i] != s) return false;
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"mask_width\": %d", mask_width);
+  int rc = bench::run("hb_conv1d", a, grid, launch, verify, extra);
+  cudaFree(d_in); cudaFree(d_out);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 2:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 131072 | 64 | 2048 | 4.823 |
+| 131072 | 128 | 1024 | 4.436 |
+| 131072 | 256 | 512 | 4.459 |
+| 131072 | 512 | 256 | 4.584 |
+| 131072 | 1024 | 128 | 4.857 |
+| 393216 | 64 | 6144 | 14.56 |
+| 393216 | 128 | 3072 | 14.93 |
+| 393216 | 256 | 1536 | 14.93 |
+| 393216 | 512 | 768 | 15.52 |
+| 393216 | 1024 | 384 | 16.75 |
+| 1179648 | 64 | 18432 | 34.21 |
+| 1179648 | 128 | 9216 | 34.98 |
+| 1179648 | 256 | 4608 | 35.47 |
+| 1179648 | 512 | 2304 | 36.96 |
+| 1179648 | 1024 | 1152 | 40.96 |
+| 3538944 | 64 | 55296 | 91.58 |
+| 3538944 | 128 | 27648 | 95.82 |
+| 3538944 | 256 | 13824 | 97.44 |
+| 3538944 | 512 | 6912 | 102.3 |
+| 3538944 | 1024 | 3456 | 114.6 |
+| 10616832 | 64 | 165888 | 260 |
+| 10616832 | 128 | 82944 | 273.5 |
+| 10616832 | 256 | 41472 | 278.3 |
+| 10616832 | 512 | 20736 | 295.6 |
+| 10616832 | 1024 | 10368 | 333.8 |
+| 33554432 | 64 | 524288 | 815.1 |
+| 33554432 | 128 | 262144 | 862 |
+| 33554432 | 256 | 131072 | 879.9 |
+| 33554432 | 512 | 65536 | 924.8 |
+| 33554432 | 1024 | 32768 | 1037 |
+
+## Program to predict
+In this program, n = inner volume edge N (multiple of 32); N^3 floats plus a 4-cell halo on every side; input and output volumes.
+```cuda
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+#define k_blockDimX    32
+#define k_blockDimMaxY 16
+
+#include <cooperative_groups.h>
+
+namespace cg = cooperative_groups;
+
+#define RADIUS 4
+
+__constant__ float stencil[RADIUS + 1];
+
+__global__ void FiniteDifferencesKernel(float *output, const float *input, const int dimx, const int dimy, const int dimz)
+{
+    bool      validr = true;
+    bool      validw = true;
+    const int gtidx  = blockIdx.x * blockDim.x + threadIdx.x;
+    const int gtidy  = blockIdx.y * blockDim.y + threadIdx.y;
+    const int ltidx  = threadIdx.x;
+    const int ltidy  = threadIdx.y;
+    const int workx  = blockDim.x;
+    const int worky  = blockDim.y;
+
+    cg::thread_block cta = cg::this_thread_block();
+    __shared__ float tile[k_blockDimMaxY + 2 * RADIUS][k_blockDimX + 2 * RADIUS];
+
+    const int stride_y = dimx + 2 * RADIUS;
+    const int stride_z = stride_y * (dimy + 2 * RADIUS);
+
+    int inputIndex  = 0;
+    int outputIndex = 0;
+
+    inputIndex += RADIUS * stride_y + RADIUS;
+
+    inputIndex += gtidy * stride_y + gtidx;
+
+    float infront[RADIUS];
+    float behind[RADIUS];
+    float current;
+
+    const int tx = ltidx + RADIUS;
+    const int ty = ltidy + RADIUS;
+
+    if ((gtidx >= dimx + RADIUS) || (gtidy >= dimy + RADIUS))
+        validr = false;
+
+    if ((gtidx >= dimx) || (gtidy >= dimy))
+        validw = false;
+
+    for (int i = RADIUS - 2; i >= 0; i--) {
+        if (validr)
+            behind[i] = input[inputIndex];
+
+        inputIndex += stride_z;
+    }
+
+    if (validr)
+        current = input[inputIndex];
+
+    outputIndex = inputIndex;
+    inputIndex += stride_z;
+
+    for (int i = 0; i < RADIUS; i++) {
+        if (validr)
+            infront[i] = input[inputIndex];
+
+        inputIndex += stride_z;
+    }
+
+#pragma unroll 9
+
+    for (int iz = 0; iz < dimz; iz++) {
+
+        for (int i = RADIUS - 1; i > 0; i--)
+            behind[i] = behind[i - 1];
+
+        behind[0] = current;
+        current   = infront[0];
+#pragma unroll 4
+
+        for (int i = 0; i < RADIUS - 1; i++)
+            infront[i] = infront[i + 1];
+
+        if (validr)
+            infront[RADIUS - 1] = input[inputIndex];
+
+        inputIndex += stride_z;
+        outputIndex += stride_z;
+        cg::sync(cta);
+
+        if (ltidy < RADIUS) {
+            tile[ltidy][tx]                  = input[outputIndex - RADIUS * stride_y];
+            tile[ltidy + worky + RADIUS][tx] = input[outputIndex + worky * stride_y];
+        }
+
+        if (ltidx < RADIUS) {
+            tile[ty][ltidx]                  = input[outputIndex - RADIUS];
+            tile[ty][ltidx + workx + RADIUS] = input[outputIndex + workx];
+        }
+
+        tile[ty][tx] = current;
+        cg::sync(cta);
+
+        float value = stencil[0] * current;
+#pragma unroll 4
+
+        for (int i = 1; i <= RADIUS; i++) {
+            value += stencil[i]
+                   * (infront[i - 1] + behind[i - 1] + tile[ty - i][tx] + tile[ty + i][tx] + tile[ty][tx - i]
+                      + tile[ty][tx + i]);
+        }
+
+        if (validw)
+            output[outputIndex] = value;
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "cs_fdtd3d", "inner volume edge (multiple of 32); volume N^3 + 4-cell halo");
+
+  const int by = a.block / k_blockDimX;
+  if (a.block % k_blockDimX != 0 || by < RADIUS || by > k_blockDimMaxY) {
+    fprintf(stderr, "cs_fdtd3d: --block must be 128, 256 or 512\n");
+    return 2;
+  }
+  if (a.n % 32 != 0 || a.n > 1024) {
+    fprintf(stderr, "cs_fdtd3d: n must be a multiple of 32 and <= 1024\n");
+    return 2;
+  }
+  const int dimx = (int)a.n, dimy = (int)a.n, dimz = (int)a.n;
+  const int ox = dimx + 2 * RADIUS, oy = dimy + 2 * RADIUS, oz = dimz + 2 * RADIUS;
+  const size_t volumeSize = (size_t)ox * oy * oz;
+  const int padding = (128 / sizeof(float)) - RADIUS;
+  const size_t paddedVolumeSize = volumeSize + padding;
+
+  std::vector<float> hIn(volumeSize), hOut(volumeSize);
+  srand(0);
+  for (size_t i = 0; i < volumeSize; i++) hIn[i] = (float)rand() / (float)RAND_MAX;
+  float coeff[RADIUS + 1];
+  for (int i = 0; i <= RADIUS; i++) coeff[i] = 0.1f;
+
+  float *bufferIn, *bufferOut;
+  CUDA_CHECK(cudaMalloc(&bufferIn, paddedVolumeSize * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&bufferOut, paddedVolumeSize * sizeof(float)));
+  CUDA_CHECK(cudaMemset(bufferIn, 0, paddedVolumeSize * sizeof(float)));
+  CUDA_CHECK(cudaMemset(bufferOut, 0xff, paddedVolumeSize * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(bufferIn + padding, hIn.data(), volumeSize * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpyToSymbol(stencil, coeff, (RADIUS + 1) * sizeof(float)));
+  float* bufferSrc = bufferIn + padding;
+  float* bufferDst = bufferOut + padding;
+
+  const dim3 dimBlock(k_blockDimX, by);
+  const dim3 dimGrid((dimx + dimBlock.x - 1) / dimBlock.x, (dimy + dimBlock.y - 1) / dimBlock.y);
+  auto launch = [&](cudaStream_t s) {
+    FiniteDifferencesKernel<<<dimGrid, dimBlock, 0, s>>>(bufferDst, bufferSrc, dimx, dimy, dimz);
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hOut.data(), bufferDst, volumeSize * sizeof(float), cudaMemcpyDeviceToHost));
+
+    const size_t sy = ox, sz = (size_t)ox * oy;
+    for (int z = 0; z < dimz; z++)
+      for (int y = 0; y < dimy; y++)
+        for (int x = 0; x < dimx; x++) {
+          const size_t c = (size_t)(z + RADIUS) * sz + (size_t)(y + RADIUS) * sy + (x + RADIUS);
+          double want = (double)coeff[0] * hIn[c];
+          for (int i = 1; i <= RADIUS; i++)
+            want += (double)coeff[i] * ((double)hIn[c + i * sz] + hIn[c - i * sz] + hIn[c + i * sy] +
+                                        hIn[c - i * sy] + hIn[c + i] + hIn[c - i]);
+          if (!bench::close_rel(hOut[c], want, 1e-5, 1e-6)) {
+            fprintf(stderr, "(%d,%d,%d): got %.7g want %.7g\n", x, y, z, hOut[c], want);
+            return false;
+          }
+        }
+    return true;
+  };
+  char extra[96];
+  snprintf(extra, sizeof extra, "\"block_x\": %u, \"block_y\": %u, \"grid_x\": %u, \"grid_y\": %u", dimBlock.x,
+           dimBlock.y, dimGrid.x, dimGrid.y);
+  int rc = bench::run("cs_fdtd3d", a, (long)dimGrid.x * dimGrid.y, launch, verify, extra);
+  cudaFree(bufferIn); cudaFree(bufferOut);
+  return rc;
+}
+```
+
+## Configurations
+Predict the runtime for every configuration below (18 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 32 | 128 | 8 |
+| 32 | 256 | 4 |
+| 32 | 512 | 2 |
+| 64 | 128 | 32 |
+| 64 | 256 | 16 |
+| 64 | 512 | 8 |
+| 128 | 128 | 128 |
+| 128 | 256 | 64 |
+| 128 | 512 | 32 |
+| 256 | 128 | 512 |
+| 256 | 256 | 256 |
+| 256 | 512 | 128 |
+| 384 | 128 | 1152 |
+| 384 | 256 | 576 |
+| 384 | 512 | 288 |
+| 512 | 128 | 2048 |
+| 512 | 256 | 1024 |
+| 512 | 512 | 512 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

@@ -1,0 +1,168 @@
+Predict the runtime of a CUDA program on a specific GPU.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = matrix side; C = A B with A, B, C n x n floats (2 n^3 flops, 12 n^2 bytes compulsory).
+
+## Source code
+```cuda
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+template <int TILE>
+__global__ void sgemm_tiled(const float* __restrict__ A, const float* __restrict__ B,
+                            float* __restrict__ C, int n)
+{
+    __shared__ float As[TILE][TILE];
+    __shared__ float Bs[TILE][TILE];
+
+    const int tx = threadIdx.x, ty = threadIdx.y;
+    const int row = blockIdx.y * TILE + ty;
+    const int col = blockIdx.x * TILE + tx;
+
+    float acc = 0.0f;
+    for (int k0 = 0; k0 < n; k0 += TILE) {
+
+        As[ty][tx] = (row < n && k0 + tx < n) ? A[(size_t)row * n + (k0 + tx)] : 0.0f;
+        Bs[ty][tx] = (k0 + ty < n && col < n) ? B[(size_t)(k0 + ty) * n + col] : 0.0f;
+        __syncthreads();
+#pragma unroll
+        for (int k = 0; k < TILE; k++)
+            acc += As[ty][k] * Bs[k][tx];
+        __syncthreads();
+    }
+    if (row < n && col < n) C[(size_t)row * n + col] = acc;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "sgemm_tiled", "matrix side (A, B, C are N x N floats)");
+  if (a.n > 8192) { fprintf(stderr, "sgemm_tiled: N must be <= 8192\n"); return 2; }
+  int tile;
+  switch (a.block) {
+    case 64:   tile = 8;  break;
+    case 256:  tile = 16; break;
+    case 1024: tile = 32; break;
+    default:
+      fprintf(stderr, "sgemm_tiled: --block must be one of 64, 256, 1024 (TILE x TILE threads)\n");
+      return 2;
+  }
+  const int n = (int)a.n;
+  const size_t nn = (size_t)n * n;
+  const size_t bytes = nn * sizeof(float);
+
+  std::vector<float> hA(nn), hB(nn), hC(nn);
+  unsigned int seed = 12345u;
+  auto urand = [&]() {
+    seed = seed * 1664525u + 1013904223u;
+    return (float)(seed >> 8) * (2.0f / 16777216.0f) - 1.0f;
+  };
+  for (size_t i = 0; i < nn; i++) hA[i] = urand();
+  for (size_t i = 0; i < nn; i++) hB[i] = urand();
+
+  float *dA, *dB, *dC;
+  CUDA_CHECK(cudaMalloc(&dA, bytes));
+  CUDA_CHECK(cudaMalloc(&dB, bytes));
+  CUDA_CHECK(cudaMalloc(&dC, bytes));
+  CUDA_CHECK(cudaMemcpy(dA, hA.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(dB, hB.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(dC, 0xff, bytes));
+
+  const dim3 block(tile, tile);
+  const dim3 grid((n + tile - 1) / tile, (n + tile - 1) / tile);
+  const long total_blocks = (long)grid.x * grid.y;
+  auto launch = [&](cudaStream_t s) {
+    if (tile == 8)       sgemm_tiled<8><<<grid, block, 0, s>>>(dA, dB, dC, n);
+    else if (tile == 16) sgemm_tiled<16><<<grid, block, 0, s>>>(dA, dB, dC, n);
+    else                 sgemm_tiled<32><<<grid, block, 0, s>>>(dA, dB, dC, n);
+  };
+
+  auto check_elem = [&](int r, int c) {
+    double sum = 0.0, sabs = 0.0;
+    for (int k = 0; k < n; k++) {
+      double t = (double)hA[(size_t)r * n + k] * (double)hB[(size_t)k * n + c];
+      sum += t;
+      sabs += fabs(t);
+    }
+    double d = fabs((double)hC[(size_t)r * n + c] - sum);
+    return d <= 1e-4 * sabs + 1e-6;
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hC.data(), dC, bytes, cudaMemcpyDeviceToHost));
+    if (n <= 512) {
+      for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+          if (!check_elem(r, c)) return false;
+      return true;
+    }
+    if (!check_elem(0, 0) || !check_elem(n - 1, n - 1)) return false;
+    unsigned int vs = 987654321u;
+    for (int t = 0; t < 4096; t++) {
+      vs = vs * 1664525u + 1013904223u;
+      int r = (int)((vs >> 8) % (unsigned)n);
+      vs = vs * 1664525u + 1013904223u;
+      int c = (int)((vs >> 8) % (unsigned)n);
+      if (!check_elem(r, c)) return false;
+    }
+    return true;
+  };
+  char extra[32];
+  snprintf(extra, sizeof extra, "\"tile\": %d", tile);
+  int rc = bench::run("sgemm_tiled", a, total_blocks, launch, verify, extra);
+  cudaFree(dA); cudaFree(dB); cudaFree(dC);
+  return rc;
+}
+```
+
+
+## Configurations
+Predict the runtime for every configuration below (18 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 256 | 64 | 1024 |
+| 256 | 256 | 256 |
+| 256 | 1024 | 64 |
+| 416 | 64 | 2704 |
+| 416 | 256 | 676 |
+| 416 | 1024 | 169 |
+| 672 | 64 | 7056 |
+| 672 | 256 | 1764 |
+| 672 | 1024 | 441 |
+| 1088 | 64 | 18496 |
+| 1088 | 256 | 4624 |
+| 1088 | 1024 | 1156 |
+| 1792 | 64 | 50176 |
+| 1792 | 256 | 12544 |
+| 1792 | 1024 | 3136 |
+| 3072 | 64 | 147456 |
+| 3072 | 256 | 36864 |
+| 3072 | 1024 | 9216 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

@@ -1,0 +1,228 @@
+Predict the runtime of a CUDA program on a specific GPU.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = input length (fp32 in + out, 8 B per element); must be a multiple of 1024.
+
+## Source code
+```cuda
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define MAX_MASK_WIDTH 10
+#define MASK_WIDTH 9
+
+template<typename T>
+__constant__ T mask [MAX_MASK_WIDTH];
+
+template<typename T>
+__global__ void conv1d_tiled(const T *__restrict__ in,
+                        T *__restrict__ out,
+                  const int input_width,
+                  const int mask_width)
+{
+  extern __shared__ unsigned char smem[];
+  T *tile = reinterpret_cast<T*>(smem);
+  int i = threadIdx.x + blockIdx.x * blockDim.x;
+
+  int n = mask_width / 2;
+
+  int halo_left = (blockIdx.x - 1) * blockDim.x + threadIdx.x;
+  if (threadIdx.x >= blockDim.x - n)
+     tile[threadIdx.x - (blockDim.x - n)] = halo_left < 0 ? 0 : in[halo_left];
+
+  tile[n + threadIdx.x] = in[blockIdx.x * blockDim.x + threadIdx.x];
+
+  int halo_right = (blockIdx.x + 1) * blockDim.x + threadIdx.x;
+  if (threadIdx.x < n)
+     tile[threadIdx.x + blockDim.x + n] = halo_right >= input_width ? 0 : in[halo_right];
+
+  __syncthreads();
+
+  T s = 0;
+  for (int j = 0; j < mask_width; j++)
+    s += tile[threadIdx.x + j] * mask<T>[j];
+
+  out[i] = s;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_conv1d", "input length (multiple of 1024)");
+  hb::require_block_std("hb_conv1d", a.block);
+  hb::require(a.n % 1024 == 0 && a.n < (1L << 30), "hb_conv1d", "n must be a multiple of 1024 and < 2^30");
+  const int input_width = (int)a.n;
+  const int mask_width = MASK_WIDTH;
+  const size_t bytes = (size_t)input_width * sizeof(float);
+
+  std::vector<float> h_in(input_width), h_out(input_width);
+  hb::Rng rng(123);
+  for (int i = 0; i < input_width; i++) h_in[i] = (float)(rng.u32() % 256);
+  float h_mask[MAX_MASK_WIDTH];
+  for (int i = 0; i < MAX_MASK_WIDTH; i++) h_mask[i] = 1;
+
+  float *d_in, *d_out;
+  CUDA_CHECK(cudaMalloc(&d_in, bytes));
+  CUDA_CHECK(cudaMalloc(&d_out, bytes));
+  CUDA_CHECK(cudaMemcpy(d_in, h_in.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, bytes));
+  CUDA_CHECK(cudaMemcpyToSymbol(mask<float>, h_mask, mask_width * sizeof(float)));
+
+  const long grid = input_width / a.block;
+  const size_t sm_bytes = (a.block + MAX_MASK_WIDTH - 1) * sizeof(float);
+  auto launch = [&](cudaStream_t s) {
+    conv1d_tiled<float><<<grid, a.block, sm_bytes, s>>>(d_in, d_out, input_width, mask_width);
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(h_out.data(), d_out, bytes, cudaMemcpyDeviceToHost));
+    for (int i = 0; i < input_width; i++) {
+      float s = 0;
+      int start = i - mask_width / 2;
+      for (int j = 0; j < mask_width; j++)
+        if (start + j >= 0 && start + j < input_width) s += h_in[start + j] * h_mask[j];
+      if (h_out[i] != s) return false;
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"mask_width\": %d", mask_width);
+  int rc = bench::run("hb_conv1d", a, grid, launch, verify, extra);
+  cudaFree(d_in); cudaFree(d_out);
+  return rc;
+}
+```
+
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 131072 | 64 | 2048 |
+| 131072 | 128 | 1024 |
+| 131072 | 256 | 512 |
+| 131072 | 512 | 256 |
+| 131072 | 1024 | 128 |
+| 393216 | 64 | 6144 |
+| 393216 | 128 | 3072 |
+| 393216 | 256 | 1536 |
+| 393216 | 512 | 768 |
+| 393216 | 1024 | 384 |
+| 1179648 | 64 | 18432 |
+| 1179648 | 128 | 9216 |
+| 1179648 | 256 | 4608 |
+| 1179648 | 512 | 2304 |
+| 1179648 | 1024 | 1152 |
+| 3538944 | 64 | 55296 |
+| 3538944 | 128 | 27648 |
+| 3538944 | 256 | 13824 |
+| 3538944 | 512 | 6912 |
+| 3538944 | 1024 | 3456 |
+| 10616832 | 64 | 165888 |
+| 10616832 | 128 | 82944 |
+| 10616832 | 256 | 41472 |
+| 10616832 | 512 | 20736 |
+| 10616832 | 1024 | 10368 |
+| 33554432 | 64 | 524288 |
+| 33554432 | 128 | 262144 |
+| 33554432 | 256 | 131072 |
+| 33554432 | 512 | 65536 |
+| 33554432 | 1024 | 32768 |
+
+## How to answer
+First reason step by step in the "analysis" field: what one call of `launch` executes; the
+floating-point work, integer work and DRAM traffic as functions of n; which resource limits the
+runtime (DRAM bandwidth, compute, latency / low occupancy, atomics, synchronisation, launch
+overhead) and how this changes with n; and how the block size changes occupancy, waves and the
+grid. Then convert this into runtimes using the GPU numbers above.
+
+## Answer format
+Return only this JSON object:
+{"analysis": "<your step-by-step reasoning>",
+ "predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

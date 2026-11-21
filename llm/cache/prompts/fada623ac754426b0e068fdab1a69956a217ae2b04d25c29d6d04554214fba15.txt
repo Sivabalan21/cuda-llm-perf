@@ -1,0 +1,550 @@
+Predict the runtime of a CUDA program on a specific GPU. First you get 2 other programs
+with their runtimes measured on the same GPU in the same way, as reference points. They are different
+programs from the one you have to predict.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Reference program 1
+In this program, n = image width = height (N x N floats, multiple of 128); input and output images.
+```cuda
+#include <cooperative_groups.h>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+namespace cg = cooperative_groups;
+
+#define KERNEL_RADIUS 8
+#define KERNEL_LENGTH (2 * KERNEL_RADIUS + 1)
+
+__constant__ float c_Kernel[KERNEL_LENGTH];
+
+#define ROWS_BLOCKDIM_X   16
+
+#define ROWS_RESULT_STEPS 8
+#define ROWS_HALO_STEPS   1
+
+template <int ROWS_BLOCKDIM_Y>
+__global__ void convolutionRowsKernel(float *d_Dst, float *d_Src, int imageW, int imageH, int pitch)
+{
+
+    cg::thread_block cta = cg::this_thread_block();
+    __shared__ float s_Data[ROWS_BLOCKDIM_Y][(ROWS_RESULT_STEPS + 2 * ROWS_HALO_STEPS) * ROWS_BLOCKDIM_X];
+
+    const int baseX = (blockIdx.x * ROWS_RESULT_STEPS - ROWS_HALO_STEPS) * ROWS_BLOCKDIM_X + threadIdx.x;
+    const int baseY = blockIdx.y * ROWS_BLOCKDIM_Y + threadIdx.y;
+
+    d_Src += baseY * pitch + baseX;
+    d_Dst += baseY * pitch + baseX;
+
+#pragma unroll
+
+    for (int i = ROWS_HALO_STEPS; i < ROWS_HALO_STEPS + ROWS_RESULT_STEPS; i++) {
+        s_Data[threadIdx.y][threadIdx.x + i * ROWS_BLOCKDIM_X] = d_Src[i * ROWS_BLOCKDIM_X];
+    }
+
+#pragma unroll
+
+    for (int i = 0; i < ROWS_HALO_STEPS; i++) {
+        s_Data[threadIdx.y][threadIdx.x + i * ROWS_BLOCKDIM_X] =
+            (baseX >= -i * ROWS_BLOCKDIM_X) ? d_Src[i * ROWS_BLOCKDIM_X] : 0;
+    }
+
+#pragma unroll
+
+    for (int i = ROWS_HALO_STEPS + ROWS_RESULT_STEPS; i < ROWS_HALO_STEPS + ROWS_RESULT_STEPS + ROWS_HALO_STEPS; i++) {
+        s_Data[threadIdx.y][threadIdx.x + i * ROWS_BLOCKDIM_X] =
+            (imageW - baseX > i * ROWS_BLOCKDIM_X) ? d_Src[i * ROWS_BLOCKDIM_X] : 0;
+    }
+
+    cg::sync(cta);
+#pragma unroll
+
+    for (int i = ROWS_HALO_STEPS; i < ROWS_HALO_STEPS + ROWS_RESULT_STEPS; i++) {
+        float sum = 0;
+
+#pragma unroll
+
+        for (int j = -KERNEL_RADIUS; j <= KERNEL_RADIUS; j++) {
+            sum += c_Kernel[KERNEL_RADIUS - j] * s_Data[threadIdx.y][threadIdx.x + i * ROWS_BLOCKDIM_X + j];
+        }
+
+        d_Dst[i * ROWS_BLOCKDIM_X] = sum;
+    }
+}
+
+template <int Y>
+static void launch_rows(dim3 grid, cudaStream_t s, float* d_Dst, float* d_Src, int W, int H) {
+  convolutionRowsKernel<Y><<<grid, dim3(ROWS_BLOCKDIM_X, Y), 0, s>>>(d_Dst, d_Src, W, H, W);
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "cs_conv_rows", "image width = height (multiple of 128)");
+
+  const int Y = a.block / ROWS_BLOCKDIM_X;
+  if (a.block % ROWS_BLOCKDIM_X != 0 || (Y != 4 && Y != 8 && Y != 16 && Y != 32 && Y != 64)) {
+    fprintf(stderr, "cs_conv_rows: --block must be 64, 128, 256, 512 or 1024\n");
+    return 2;
+  }
+  if (a.n % (ROWS_RESULT_STEPS * ROWS_BLOCKDIM_X) != 0 || a.n % 64 != 0 || a.n > 32768) {
+    fprintf(stderr, "cs_conv_rows: n must be a multiple of 128 and <= 32768\n");
+    return 2;
+  }
+  const int W = (int)a.n, H = (int)a.n;
+  const size_t npix = (size_t)W * H;
+  std::vector<float> hK(KERNEL_LENGTH), hIn(npix), hOut(npix);
+  srand(200);
+  for (int i = 0; i < KERNEL_LENGTH; i++) hK[i] = (float)(rand() % 16);
+  for (size_t i = 0; i < npix; i++) hIn[i] = (float)(rand() % 16);
+
+  float *d_In, *d_Out;
+  CUDA_CHECK(cudaMalloc(&d_In, npix * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_Out, npix * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(d_In, hIn.data(), npix * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_Out, 0xff, npix * sizeof(float)));
+  CUDA_CHECK(cudaMemcpyToSymbol(c_Kernel, hK.data(), KERNEL_LENGTH * sizeof(float)));
+
+  const dim3 grid(W / (ROWS_RESULT_STEPS * ROWS_BLOCKDIM_X), H / Y);
+  auto launch = [&](cudaStream_t s) {
+    switch (Y) {
+      case 4:  launch_rows<4>(grid, s, d_Out, d_In, W, H); break;
+      case 8:  launch_rows<8>(grid, s, d_Out, d_In, W, H); break;
+      case 16: launch_rows<16>(grid, s, d_Out, d_In, W, H); break;
+      case 32: launch_rows<32>(grid, s, d_Out, d_In, W, H); break;
+      case 64: launch_rows<64>(grid, s, d_Out, d_In, W, H); break;
+    }
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hOut.data(), d_Out, npix * sizeof(float), cudaMemcpyDeviceToHost));
+
+    for (int y = 0; y < H; y++)
+      for (int x = 0; x < W; x++) {
+        float sum = 0;
+        for (int k = -KERNEL_RADIUS; k <= KERNEL_RADIUS; k++) {
+          int d = x + k;
+          if (d >= 0 && d < W) sum += hIn[(size_t)y * W + d] * hK[KERNEL_RADIUS - k];
+        }
+        if (hOut[(size_t)y * W + x] != sum) {
+          fprintf(stderr, "(%d,%d): got %g want %g\n", x, y, hOut[(size_t)y * W + x], sum);
+          return false;
+        }
+      }
+    return true;
+  };
+  char extra[96];
+  snprintf(extra, sizeof extra, "\"block_x\": %d, \"block_y\": %d, \"grid_x\": %u, \"grid_y\": %u",
+           ROWS_BLOCKDIM_X, Y, grid.x, grid.y);
+  int rc = bench::run("cs_conv_rows", a, (long)grid.x * grid.y, launch, verify, extra);
+  cudaFree(d_In); cudaFree(d_Out);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 1:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 512 | 64 | 512 | 14.48 |
+| 512 | 128 | 256 | 14.91 |
+| 512 | 256 | 128 | 15.14 |
+| 512 | 512 | 64 | 14.85 |
+| 512 | 1024 | 32 | 15.26 |
+| 1024 | 64 | 2048 | 39.7 |
+| 1024 | 128 | 1024 | 40.67 |
+| 1024 | 256 | 512 | 40.16 |
+| 1024 | 512 | 256 | 43.1 |
+| 1024 | 1024 | 128 | 45.9 |
+| 2048 | 64 | 8192 | 127.3 |
+| 2048 | 128 | 4096 | 127.2 |
+| 2048 | 256 | 2048 | 127.9 |
+| 2048 | 512 | 1024 | 132 |
+| 2048 | 1024 | 512 | 149.2 |
+| 4096 | 64 | 32768 | 479.2 |
+| 4096 | 128 | 16384 | 477.4 |
+| 4096 | 256 | 8192 | 477.1 |
+| 4096 | 512 | 4096 | 484.4 |
+| 4096 | 1024 | 2048 | 505.2 |
+| 8192 | 64 | 131072 | 1890 |
+| 8192 | 128 | 65536 | 1890 |
+| 8192 | 256 | 32768 | 1874 |
+| 8192 | 512 | 16384 | 1881 |
+| 8192 | 1024 | 8192 | 1929 |
+| 16384 | 64 | 524288 | 7307 |
+| 16384 | 128 | 262144 | 7283 |
+| 16384 | 256 | 131072 | 7224 |
+| 16384 | 512 | 65536 | 7234 |
+| 16384 | 1024 | 32768 | 7308 |
+
+## Reference program 2
+In this program, n = image width = height (N x N floats, multiple of 512); input and output images.
+```cuda
+#include <cooperative_groups.h>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+namespace cg = cooperative_groups;
+
+#define KERNEL_RADIUS 8
+#define KERNEL_LENGTH (2 * KERNEL_RADIUS + 1)
+
+__constant__ float c_Kernel[KERNEL_LENGTH];
+
+#define COLUMNS_BLOCKDIM_X   16
+
+#define COLUMNS_RESULT_STEPS 8
+#define COLUMNS_HALO_STEPS   1
+
+template <int COLUMNS_BLOCKDIM_Y>
+__global__ void convolutionColumnsKernel(float *d_Dst, float *d_Src, int imageW, int imageH, int pitch)
+{
+
+    cg::thread_block cta = cg::this_thread_block();
+    __shared__ float s_Data[COLUMNS_BLOCKDIM_X]
+                           [(COLUMNS_RESULT_STEPS + 2 * COLUMNS_HALO_STEPS) * COLUMNS_BLOCKDIM_Y + 1];
+
+    const int baseX = blockIdx.x * COLUMNS_BLOCKDIM_X + threadIdx.x;
+    const int baseY = (blockIdx.y * COLUMNS_RESULT_STEPS - COLUMNS_HALO_STEPS) * COLUMNS_BLOCKDIM_Y + threadIdx.y;
+    d_Src += baseY * pitch + baseX;
+    d_Dst += baseY * pitch + baseX;
+
+#pragma unroll
+
+    for (int i = COLUMNS_HALO_STEPS; i < COLUMNS_HALO_STEPS + COLUMNS_RESULT_STEPS; i++) {
+        s_Data[threadIdx.x][threadIdx.y + i * COLUMNS_BLOCKDIM_Y] = d_Src[i * COLUMNS_BLOCKDIM_Y * pitch];
+    }
+
+#pragma unroll
+
+    for (int i = 0; i < COLUMNS_HALO_STEPS; i++) {
+        s_Data[threadIdx.x][threadIdx.y + i * COLUMNS_BLOCKDIM_Y] =
+            (baseY >= -i * COLUMNS_BLOCKDIM_Y) ? d_Src[i * COLUMNS_BLOCKDIM_Y * pitch] : 0;
+    }
+
+#pragma unroll
+
+    for (int i = COLUMNS_HALO_STEPS + COLUMNS_RESULT_STEPS;
+         i < COLUMNS_HALO_STEPS + COLUMNS_RESULT_STEPS + COLUMNS_HALO_STEPS;
+         i++) {
+        s_Data[threadIdx.x][threadIdx.y + i * COLUMNS_BLOCKDIM_Y] =
+            (imageH - baseY > i * COLUMNS_BLOCKDIM_Y) ? d_Src[i * COLUMNS_BLOCKDIM_Y * pitch] : 0;
+    }
+
+    cg::sync(cta);
+#pragma unroll
+
+    for (int i = COLUMNS_HALO_STEPS; i < COLUMNS_HALO_STEPS + COLUMNS_RESULT_STEPS; i++) {
+        float sum = 0;
+#pragma unroll
+
+        for (int j = -KERNEL_RADIUS; j <= KERNEL_RADIUS; j++) {
+            sum += c_Kernel[KERNEL_RADIUS - j] * s_Data[threadIdx.x][threadIdx.y + i * COLUMNS_BLOCKDIM_Y + j];
+        }
+
+        d_Dst[i * COLUMNS_BLOCKDIM_Y * pitch] = sum;
+    }
+}
+
+template <int Y>
+static void launch_cols(dim3 grid, cudaStream_t s, float* d_Dst, float* d_Src, int W, int H) {
+  convolutionColumnsKernel<Y><<<grid, dim3(COLUMNS_BLOCKDIM_X, Y), 0, s>>>(d_Dst, d_Src, W, H, W);
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "cs_conv_cols", "image width = height (multiple of 512)");
+
+  const int Y = a.block / COLUMNS_BLOCKDIM_X;
+  if (a.block % COLUMNS_BLOCKDIM_X != 0 || (Y != 8 && Y != 16 && Y != 32 && Y != 64)) {
+    fprintf(stderr, "cs_conv_cols: --block must be 128, 256, 512 or 1024\n");
+    return 2;
+  }
+  if (a.n % 512 != 0 || a.n > 32768) {
+    fprintf(stderr, "cs_conv_cols: n must be a multiple of 512 and <= 32768\n");
+    return 2;
+  }
+  const int W = (int)a.n, H = (int)a.n;
+  const size_t npix = (size_t)W * H;
+  std::vector<float> hK(KERNEL_LENGTH), hIn(npix), hOut(npix);
+  srand(200);
+  for (int i = 0; i < KERNEL_LENGTH; i++) hK[i] = (float)(rand() % 16);
+  for (size_t i = 0; i < npix; i++) hIn[i] = (float)(rand() % 16);
+
+  float *d_In, *d_Out;
+  CUDA_CHECK(cudaMalloc(&d_In, npix * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_Out, npix * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(d_In, hIn.data(), npix * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_Out, 0xff, npix * sizeof(float)));
+  CUDA_CHECK(cudaMemcpyToSymbol(c_Kernel, hK.data(), KERNEL_LENGTH * sizeof(float)));
+
+  const dim3 grid(W / COLUMNS_BLOCKDIM_X, H / (COLUMNS_RESULT_STEPS * Y));
+  auto launch = [&](cudaStream_t s) {
+    switch (Y) {
+      case 8:  launch_cols<8>(grid, s, d_Out, d_In, W, H); break;
+      case 16: launch_cols<16>(grid, s, d_Out, d_In, W, H); break;
+      case 32: launch_cols<32>(grid, s, d_Out, d_In, W, H); break;
+      case 64: launch_cols<64>(grid, s, d_Out, d_In, W, H); break;
+    }
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hOut.data(), d_Out, npix * sizeof(float), cudaMemcpyDeviceToHost));
+
+    std::vector<float> sum(W);
+    for (int y = 0; y < H; y++) {
+      for (int x = 0; x < W; x++) sum[x] = 0;
+      for (int k = -KERNEL_RADIUS; k <= KERNEL_RADIUS; k++) {
+        int d = y + k;
+        if (d < 0 || d >= H) continue;
+        const float kv = hK[KERNEL_RADIUS - k];
+        for (int x = 0; x < W; x++) sum[x] += hIn[(size_t)d * W + x] * kv;
+      }
+      for (int x = 0; x < W; x++)
+        if (hOut[(size_t)y * W + x] != sum[x]) {
+          fprintf(stderr, "(%d,%d): got %g want %g\n", x, y, hOut[(size_t)y * W + x], sum[x]);
+          return false;
+        }
+    }
+    return true;
+  };
+  char extra[96];
+  snprintf(extra, sizeof extra, "\"block_x\": %d, \"block_y\": %d, \"grid_x\": %u, \"grid_y\": %u",
+           COLUMNS_BLOCKDIM_X, Y, grid.x, grid.y);
+  int rc = bench::run("cs_conv_cols", a, (long)grid.x * grid.y, launch, verify, extra);
+  cudaFree(d_In); cudaFree(d_Out);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 2:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 512 | 128 | 256 | 11.98 |
+| 512 | 256 | 128 | 14.59 |
+| 512 | 512 | 64 | 15.63 |
+| 512 | 1024 | 32 | 16.03 |
+| 1024 | 128 | 1024 | 28.64 |
+| 1024 | 256 | 512 | 39.39 |
+| 1024 | 512 | 256 | 41.95 |
+| 1024 | 1024 | 128 | 45.17 |
+| 2048 | 128 | 4096 | 86.4 |
+| 2048 | 256 | 2048 | 128.3 |
+| 2048 | 512 | 1024 | 137.1 |
+| 2048 | 1024 | 512 | 155.3 |
+| 4096 | 128 | 16384 | 319.5 |
+| 4096 | 256 | 8192 | 481.3 |
+| 4096 | 512 | 4096 | 510.1 |
+| 4096 | 1024 | 2048 | 536.1 |
+| 8192 | 128 | 65536 | 1298 |
+| 8192 | 256 | 32768 | 1907 |
+| 8192 | 512 | 16384 | 1996 |
+| 8192 | 1024 | 8192 | 2131 |
+| 16384 | 128 | 262144 | 5108 |
+| 16384 | 256 | 131072 | 7385 |
+| 16384 | 512 | 65536 | 7700 |
+| 16384 | 1024 | 32768 | 8403 |
+
+## Program to predict
+In this program, n = total number of uint elements (multiple of 4096), scanned as independent arrays of 256.
+```cuda
+#include <cooperative_groups.h>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+namespace cg = cooperative_groups;
+typedef unsigned int uint;
+
+inline __device__ uint scan1Inclusive(uint idata, volatile uint *s_Data, uint size, cg::thread_block cta)
+{
+    uint pos    = 2 * threadIdx.x - (threadIdx.x & (size - 1));
+    s_Data[pos] = 0;
+    pos += size;
+    s_Data[pos] = idata;
+
+    for (uint offset = 1; offset < size; offset <<= 1) {
+        cg::sync(cta);
+        uint t = s_Data[pos] + s_Data[pos - offset];
+        cg::sync(cta);
+        s_Data[pos] = t;
+    }
+
+    return s_Data[pos];
+}
+
+inline __device__ uint scan1Exclusive(uint idata, volatile uint *s_Data, uint size, cg::thread_block cta)
+{
+    return scan1Inclusive(idata, s_Data, size, cta) - idata;
+}
+
+inline __device__ uint4 scan4Inclusive(uint4 idata4, volatile uint *s_Data, uint size, cg::thread_block cta)
+{
+
+    idata4.y += idata4.x;
+    idata4.z += idata4.y;
+    idata4.w += idata4.z;
+
+    uint oval = scan1Exclusive(idata4.w, s_Data, size / 4, cta);
+
+    idata4.x += oval;
+    idata4.y += oval;
+    idata4.z += oval;
+    idata4.w += oval;
+
+    return idata4;
+}
+
+inline __device__ uint4 scan4Exclusive(uint4 idata4, volatile uint *s_Data, uint size, cg::thread_block cta)
+{
+    uint4 odata4 = scan4Inclusive(idata4, s_Data, size, cta);
+    odata4.x -= idata4.x;
+    odata4.y -= idata4.y;
+    odata4.z -= idata4.z;
+    odata4.w -= idata4.w;
+    return odata4;
+}
+
+template <uint THREADBLOCK_SIZE>
+__global__ void scanExclusiveShared(uint4 *d_Dst, uint4 *d_Src, uint size)
+{
+
+    cg::thread_block cta = cg::this_thread_block();
+    __shared__ uint  s_Data[2 * THREADBLOCK_SIZE];
+
+    uint pos = blockIdx.x * blockDim.x + threadIdx.x;
+
+    uint4 idata4 = d_Src[pos];
+
+    uint4 odata4 = scan4Exclusive(idata4, s_Data, size, cta);
+
+    d_Dst[pos] = odata4;
+}
+
+static const uint ARRAY_LENGTH = 256;
+
+template <uint TB>
+static void launch_scan(long blocks, cudaStream_t s, uint* d_Dst, uint* d_Src) {
+
+  scanExclusiveShared<TB><<<blocks, TB, 0, s>>>((uint4*)d_Dst, (uint4*)d_Src, ARRAY_LENGTH);
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "cs_scan_shared", "total uint elements (multiple of 4096), scanned as independent arrays of 256");
+  const int B = a.block;
+  if (B != 64 && B != 128 && B != 256 && B != 512 && B != 1024) {
+    fprintf(stderr, "cs_scan_shared: --block must be 64, 128, 256, 512 or 1024\n");
+    return 2;
+  }
+
+  if (a.n % 4096 != 0 || a.n > (1L << 30)) {
+    fprintf(stderr, "cs_scan_shared: n must be a multiple of 4096 and <= 2^30\n");
+    return 2;
+  }
+  const size_t n = (size_t)a.n;
+  std::vector<uint> hIn(n), hOut(n);
+  srand(2009);
+  for (size_t i = 0; i < n; i++) hIn[i] = rand();
+
+  uint *d_Src, *d_Dst;
+  CUDA_CHECK(cudaMalloc(&d_Src, n * sizeof(uint)));
+  CUDA_CHECK(cudaMalloc(&d_Dst, n * sizeof(uint)));
+  CUDA_CHECK(cudaMemcpy(d_Src, hIn.data(), n * sizeof(uint), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_Dst, 0xff, n * sizeof(uint)));
+
+  const long blocks = (long)(n / (4 * (size_t)B));
+  auto launch = [&](cudaStream_t s) {
+    switch (B) {
+      case 64:   launch_scan<64>(blocks, s, d_Dst, d_Src); break;
+      case 128:  launch_scan<128>(blocks, s, d_Dst, d_Src); break;
+      case 256:  launch_scan<256>(blocks, s, d_Dst, d_Src); break;
+      case 512:  launch_scan<512>(blocks, s, d_Dst, d_Src); break;
+      case 1024: launch_scan<1024>(blocks, s, d_Dst, d_Src); break;
+    }
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hOut.data(), d_Dst, n * sizeof(uint), cudaMemcpyDeviceToHost));
+
+    for (size_t base = 0; base < n; base += ARRAY_LENGTH) {
+      uint sum = 0;
+      for (size_t j = 0; j < ARRAY_LENGTH; j++) {
+        if (hOut[base + j] != sum) {
+          fprintf(stderr, "element %zu: got %u want %u\n", base + j, hOut[base + j], sum);
+          return false;
+        }
+        sum += hIn[base + j];
+      }
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"array_length\": %u", ARRAY_LENGTH);
+  int rc = bench::run("cs_scan_shared", a, blocks, launch, verify, extra);
+  cudaFree(d_Src); cudaFree(d_Dst);
+  return rc;
+}
+```
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 131072 | 64 | 512 |
+| 131072 | 128 | 256 |
+| 131072 | 256 | 128 |
+| 131072 | 512 | 64 |
+| 131072 | 1024 | 32 |
+| 524288 | 64 | 2048 |
+| 524288 | 128 | 1024 |
+| 524288 | 256 | 512 |
+| 524288 | 512 | 256 |
+| 524288 | 1024 | 128 |
+| 2097152 | 64 | 8192 |
+| 2097152 | 128 | 4096 |
+| 2097152 | 256 | 2048 |
+| 2097152 | 512 | 1024 |
+| 2097152 | 1024 | 512 |
+| 8388608 | 64 | 32768 |
+| 8388608 | 128 | 16384 |
+| 8388608 | 256 | 8192 |
+| 8388608 | 512 | 4096 |
+| 8388608 | 1024 | 2048 |
+| 33554432 | 64 | 131072 |
+| 33554432 | 128 | 65536 |
+| 33554432 | 256 | 32768 |
+| 33554432 | 512 | 16384 |
+| 33554432 | 1024 | 8192 |
+| 134217728 | 64 | 524288 |
+| 134217728 | 128 | 262144 |
+| 134217728 | 256 | 131072 |
+| 134217728 | 512 | 65536 |
+| 134217728 | 1024 | 32768 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

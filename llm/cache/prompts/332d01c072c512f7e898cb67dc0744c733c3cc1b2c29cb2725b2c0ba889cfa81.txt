@@ -1,0 +1,254 @@
+Predict the runtime of a CUDA program on a specific GPU.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = number of rows (B*T); each row has C=768 floats (in + out = 6144 B per row, plus mean/rstd).
+
+## Source code
+```cuda
+#include <cmath>
+#include <vector>
+
+#include <cooperative_groups.h>
+#include <cooperative_groups/reduce.h>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define CHANNELS 768
+
+__global__ void layernorm_forward_kernel1(float* __restrict__ out, float* __restrict__ mean, float* __restrict__ rstd,
+                                    const float*  __restrict__ inp, const float*  __restrict__ weight,
+                                    const float* __restrict__ bias, int N, int C) {
+    namespace cg = cooperative_groups;
+    cg::thread_block block = cg::this_thread_block();
+    cg::thread_block_tile<32> warp = cg::tiled_partition<32>(block);
+
+    int idx = blockIdx.x * warp.meta_group_size() + warp.meta_group_rank();
+    if(idx >= N) {
+        return;
+    }
+
+    const float* x = inp + idx * C;
+
+    float sum = 0.0f;
+    for (int i = warp.thread_rank(); i < C; i += warp.size()) {
+        sum += x[i];
+    }
+    sum = cg::reduce(warp, sum, cg::plus<float>{});
+    float m = sum / C;
+    if(warp.thread_rank() == 0 && mean != nullptr) {
+        __stcs(mean + idx, m);
+    }
+
+    sum = 0.0f;
+    for (int i = warp.thread_rank(); i < C; i += warp.size()) {
+        float diff = x[i] - m;
+        sum += diff * diff;
+    }
+    sum = cg::reduce(warp, sum, cg::plus<float>{});
+    float s = rsqrtf(sum / C + 1e-5f);
+    if(warp.thread_rank() == 0 && rstd != nullptr) {
+        __stcs(rstd + idx, s);
+    }
+
+    float* o = out + idx * C;
+    for (int c = warp.thread_rank(); c < C; c += warp.size()) {
+
+        float n = s * (__ldcs(x+c) - m);
+        __stcs(o+c, n * weight[c] + bias[c]);
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_layernorm", "number of rows (each row = 768 floats)");
+  hb::require_block_std("hb_layernorm", a.block);
+  hb::require(a.n * (long)CHANNELS < (1L << 31), "hb_layernorm", "n * 768 must fit in int");
+  const int N = (int)a.n, C = CHANNELS;
+  const size_t nel = (size_t)N * C;
+
+  std::vector<float> inp(nel), weight(C), bias(C), out(nel), mean(N), rstd(N);
+  hb::Rng rng(0);
+  for (size_t i = 0; i < nel; i++) inp[i] = rng.uniform(-1.f, 1.f);
+  for (int i = 0; i < C; i++) weight[i] = rng.uniform(-1.f, 1.f);
+  for (int i = 0; i < C; i++) bias[i] = rng.uniform(-1.f, 1.f);
+
+  float *d_out, *d_mean, *d_rstd, *d_inp, *d_weight, *d_bias;
+  CUDA_CHECK(cudaMalloc(&d_out, nel * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_mean, N * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_rstd, N * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_inp, nel * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_weight, C * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_bias, C * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(d_inp, inp.data(), nel * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_weight, weight.data(), C * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_bias, bias.data(), C * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, nel * sizeof(float)));
+  CUDA_CHECK(cudaMemset(d_mean, 0xff, N * sizeof(float)));
+  CUDA_CHECK(cudaMemset(d_rstd, 0xff, N * sizeof(float)));
+
+  const long grid = ((long)N * 32 + a.block - 1) / a.block;
+  auto launch = [&](cudaStream_t s) {
+    layernorm_forward_kernel1<<<grid, a.block, 0, s>>>(d_out, d_mean, d_rstd, d_inp, d_weight, d_bias, N, C);
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(out.data(), d_out, nel * sizeof(float), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(mean.data(), d_mean, N * sizeof(float), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(rstd.data(), d_rstd, N * sizeof(float), cudaMemcpyDeviceToHost));
+    for (int r = 0; r < N; r++) {
+      const float* x = &inp[(size_t)r * C];
+      double m = 0, v = 0;
+      for (int c = 0; c < C; c++) m += x[c];
+      m /= C;
+      for (int c = 0; c < C; c++) v += (x[c] - m) * (x[c] - m);
+      double s = 1.0 / std::sqrt(v / C + 1e-5);
+      if (!bench::close_rel(mean[r], m, 1e-4, 1e-5)) return false;
+      if (!bench::close_rel(rstd[r], s, 1e-4, 1e-5)) return false;
+      for (int c = 0; c < C; c++) {
+        double want = s * (x[c] - m) * weight[c] + bias[c];
+        if (!bench::close_rel(out[(size_t)r * C + c], want, 1e-4, 1e-4)) return false;
+      }
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"channels\": %d", C);
+  int rc = bench::run("hb_layernorm", a, grid, launch, verify, extra);
+  cudaFree(d_out); cudaFree(d_mean); cudaFree(d_rstd); cudaFree(d_inp); cudaFree(d_weight); cudaFree(d_bias);
+  return rc;
+}
+```
+
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 128 | 64 | 64 |
+| 128 | 128 | 32 |
+| 128 | 256 | 16 |
+| 128 | 512 | 8 |
+| 128 | 1024 | 4 |
+| 384 | 64 | 192 |
+| 384 | 128 | 96 |
+| 384 | 256 | 48 |
+| 384 | 512 | 24 |
+| 384 | 1024 | 12 |
+| 1152 | 64 | 576 |
+| 1152 | 128 | 288 |
+| 1152 | 256 | 144 |
+| 1152 | 512 | 72 |
+| 1152 | 1024 | 36 |
+| 3456 | 64 | 1728 |
+| 3456 | 128 | 864 |
+| 3456 | 256 | 432 |
+| 3456 | 512 | 216 |
+| 3456 | 1024 | 108 |
+| 10368 | 64 | 5184 |
+| 10368 | 128 | 2592 |
+| 10368 | 256 | 1296 |
+| 10368 | 512 | 648 |
+| 10368 | 1024 | 324 |
+| 31104 | 64 | 15552 |
+| 31104 | 128 | 7776 |
+| 31104 | 256 | 3888 |
+| 31104 | 512 | 1944 |
+| 31104 | 1024 | 972 |
+
+## How to answer
+First reason step by step in the "analysis" field: what one call of `launch` executes; the
+floating-point work, integer work and DRAM traffic as functions of n; which resource limits the
+runtime (DRAM bandwidth, compute, latency / low occupancy, atomics, synchronisation, launch
+overhead) and how this changes with n; and how the block size changes occupancy, waves and the
+grid. Then convert this into runtimes using the GPU numbers above.
+
+## Answer format
+Return only this JSON object:
+{"analysis": "<your step-by-step reasoning>",
+ "predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

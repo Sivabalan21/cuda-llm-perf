@@ -1,0 +1,136 @@
+Predict the runtime of a CUDA program on a specific GPU.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = number of elements; x and y are n floats (8 n bytes).
+
+## Source code
+```cuda
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+__global__ void trig_accurate(const float* __restrict__ x, float* __restrict__ y, size_t n)
+{
+    const size_t i = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const float v = x[i];
+    float acc = 0.0f;
+#pragma unroll
+    for (int k = 1; k <= 8; k++) {
+        const float kf = (float)k;
+        acc += expf(-0.1f * kf * v) * sinf(kf * v);
+    }
+    y[i] = acc;
+}
+
+static double reference(float v) {
+  double acc = 0.0;
+  for (int k = 1; k <= 8; k++) {
+    const float kf = (float)k;
+    const float e_arg = -0.1f * kf * v;
+    const float s_arg = kf * v;
+    acc += exp((double)e_arg) * sin((double)s_arg);
+  }
+  return acc;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "trig_accurate", "number of elements (x and y are N floats)");
+  if (a.n > (1L << 29)) { fprintf(stderr, "trig_accurate: N must be <= 2^29\n"); return 2; }
+  const size_t n = (size_t)a.n;
+  const size_t bytes = n * sizeof(float);
+
+  std::vector<float> hx(n), hy(n);
+  unsigned int seed = 12345u;
+  for (size_t i = 0; i < n; i++) {
+    seed = seed * 1664525u + 1013904223u;
+    hx[i] = (float)(seed >> 8) * (4.0f / 16777216.0f);
+  }
+
+  float *dx, *dy;
+  CUDA_CHECK(cudaMalloc(&dx, bytes));
+  CUDA_CHECK(cudaMalloc(&dy, bytes));
+  CUDA_CHECK(cudaMemcpy(dx, hx.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(dy, 0xff, bytes));
+
+  const int threads = a.block;
+  const long blocks = (long)((n + threads - 1) / threads);
+  auto launch = [&](cudaStream_t s) { trig_accurate<<<blocks, threads, 0, s>>>(dx, dy, n); };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hy.data(), dy, bytes, cudaMemcpyDeviceToHost));
+    const size_t step = n > ((size_t)1 << 23) ? n / ((size_t)1 << 20) : 1;
+    for (size_t i = 0; i < n; i += step)
+      if (!bench::close_rel(hy[i], reference(hx[i]), 1e-5, 1e-4)) return false;
+    return bench::close_rel(hy[n - 1], reference(hx[n - 1]), 1e-5, 1e-4);
+  };
+  int rc = bench::run("trig_accurate", a, blocks, launch, verify);
+  cudaFree(dx); cudaFree(dy);
+  return rc;
+}
+```
+
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 131072 | 64 | 2048 |
+| 131072 | 128 | 1024 |
+| 131072 | 256 | 512 |
+| 131072 | 512 | 256 |
+| 131072 | 1024 | 128 |
+| 524288 | 64 | 8192 |
+| 524288 | 128 | 4096 |
+| 524288 | 256 | 2048 |
+| 524288 | 512 | 1024 |
+| 524288 | 1024 | 512 |
+| 2097152 | 64 | 32768 |
+| 2097152 | 128 | 16384 |
+| 2097152 | 256 | 8192 |
+| 2097152 | 512 | 4096 |
+| 2097152 | 1024 | 2048 |
+| 8388608 | 64 | 131072 |
+| 8388608 | 128 | 65536 |
+| 8388608 | 256 | 32768 |
+| 8388608 | 512 | 16384 |
+| 8388608 | 1024 | 8192 |
+| 33554432 | 64 | 524288 |
+| 33554432 | 128 | 262144 |
+| 33554432 | 256 | 131072 |
+| 33554432 | 512 | 65536 |
+| 33554432 | 1024 | 32768 |
+| 134217728 | 64 | 2097152 |
+| 134217728 | 128 | 1048576 |
+| 134217728 | 256 | 524288 |
+| 134217728 | 512 | 262144 |
+| 134217728 | 1024 | 131072 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

@@ -1,0 +1,647 @@
+Predict the runtime of a CUDA program on a specific GPU. First you get 2 other programs
+with their runtimes measured on the same GPU in the same way, as reference points. They are different
+programs from the one you have to predict.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Reference program 1
+In this program, n = matrix side; in and out are n x n floats (8 n^2 bytes).
+```cuda
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+#define TILE 32
+
+__global__ void transpose_tiled(const float* __restrict__ in, float* __restrict__ out, int n)
+{
+    __shared__ float tile[TILE][TILE + 1];
+
+    const int tile_col = blockIdx.x * TILE;
+    const int tile_row = blockIdx.y * TILE;
+
+    int x = tile_col + threadIdx.x;
+    for (int r = threadIdx.y; r < TILE; r += blockDim.y) {
+        const int y = tile_row + r;
+        if (x < n && y < n) tile[r][threadIdx.x] = in[(size_t)y * n + x];
+    }
+    __syncthreads();
+
+    x = tile_row + threadIdx.x;
+    for (int r = threadIdx.y; r < TILE; r += blockDim.y) {
+        const int y = tile_col + r;
+        if (x < n && y < n) out[(size_t)y * n + x] = tile[threadIdx.x][r];
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "transpose_tiled", "matrix side (N x N floats)");
+  if (a.n > 16384) { fprintf(stderr, "transpose_tiled: N must be <= 16384\n"); return 2; }
+  if (a.block % TILE != 0 || a.block < 64) {
+    fprintf(stderr, "transpose_tiled: --block must be one of 64, 128, 256, 512, 1024\n");
+    return 2;
+  }
+  const int n = (int)a.n;
+  const size_t nn = (size_t)n * n;
+  const size_t bytes = nn * sizeof(float);
+
+  std::vector<float> h_in(nn), h_out(nn);
+  unsigned int seed = 12345u;
+  for (size_t i = 0; i < nn; i++) {
+    seed = seed * 1664525u + 1013904223u;
+    h_in[i] = (float)(seed >> 8) * (1.0f / 16777216.0f);
+  }
+
+  float *d_in, *d_out;
+  CUDA_CHECK(cudaMalloc(&d_in, bytes));
+  CUDA_CHECK(cudaMalloc(&d_out, bytes));
+  CUDA_CHECK(cudaMemcpy(d_in, h_in.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, bytes));
+
+  const dim3 block(TILE, a.block / TILE);
+  const dim3 grid((n + TILE - 1) / TILE, (n + TILE - 1) / TILE);
+  const long total_blocks = (long)grid.x * grid.y;
+  auto launch = [&](cudaStream_t s) { transpose_tiled<<<grid, block, 0, s>>>(d_in, d_out, n); };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(h_out.data(), d_out, bytes, cudaMemcpyDeviceToHost));
+    for (int i = 0; i < n; i++)
+      for (int j = 0; j < n; j++)
+        if (!(h_out[(size_t)j * n + i] == h_in[(size_t)i * n + j])) return false;
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"block_x\": %d, \"block_y\": %d", TILE, a.block / TILE);
+  int rc = bench::run("transpose_tiled", a, total_blocks, launch, verify, extra);
+  cudaFree(d_in); cudaFree(d_out);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 1:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 256 | 64 | 64 | 12.29 |
+| 256 | 128 | 64 | 4.493 |
+| 256 | 256 | 64 | 3.261 |
+| 256 | 512 | 64 | 2.766 |
+| 256 | 1024 | 64 | 2.678 |
+| 512 | 64 | 256 | 14.32 |
+| 512 | 128 | 256 | 10.1 |
+| 512 | 256 | 256 | 3.968 |
+| 512 | 512 | 256 | 4.228 |
+| 512 | 1024 | 256 | 5.58 |
+| 1024 | 64 | 1024 | 26.88 |
+| 1024 | 128 | 1024 | 21.98 |
+| 1024 | 256 | 1024 | 21.94 |
+| 1024 | 512 | 1024 | 22.03 |
+| 1024 | 1024 | 1024 | 24.9 |
+| 2048 | 64 | 4096 | 86.67 |
+| 2048 | 128 | 4096 | 73.23 |
+| 2048 | 256 | 4096 | 68.32 |
+| 2048 | 512 | 4096 | 69.73 |
+| 2048 | 1024 | 4096 | 84.08 |
+| 4096 | 64 | 16384 | 288.6 |
+| 4096 | 128 | 16384 | 270.3 |
+| 4096 | 256 | 16384 | 263.2 |
+| 4096 | 512 | 16384 | 263.1 |
+| 4096 | 1024 | 16384 | 323.3 |
+| 8192 | 64 | 65536 | 1538 |
+| 8192 | 128 | 65536 | 1512 |
+| 8192 | 256 | 65536 | 1491 |
+| 8192 | 512 | 65536 | 1454 |
+| 8192 | 1024 | 65536 | 1464 |
+
+## Reference program 2
+In this program, n = total number of int32 elements (in + out, 8 B per element); must be a multiple of 2048.
+```cuda
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define LOG_MEM_BANKS 5
+#define OFFSET(n) ((n) >> LOG_MEM_BANKS)
+
+template<typename T, int N>
+__global__ void scan_bcao(
+  const int64_t nblocks,
+        T *__restrict__ g_odata,
+  const T *__restrict__ g_idata)
+{
+  __shared__ T temp[2*N];
+
+  for (int64_t bid = blockIdx.x; bid < nblocks; bid += gridDim.x)
+  {
+    auto gi = g_idata + bid * N;
+    auto go = g_odata + bid * N;
+
+    int thid = threadIdx.x;
+    int a = thid;
+    int b = a + (N/2);
+    int oa = OFFSET(a);
+    int ob = OFFSET(b);
+
+    temp[a + oa] = gi[a];
+    temp[b + ob] = gi[b];
+
+    int offset = 1;
+    for (int d = N >> 1; d > 0; d >>= 1)
+    {
+      __syncthreads();
+      if (thid < d)
+      {
+        int ai = offset*(2*thid+1)-1;
+        int bi = offset*(2*thid+2)-1;
+        ai += OFFSET(ai);
+        bi += OFFSET(bi);
+        temp[bi] += temp[ai];
+      }
+      offset *= 2;
+    }
+
+    if (thid == 0) temp[N-1+OFFSET(N-1)] = 0;
+    for (int d = 1; d < N; d *= 2)
+    {
+      offset >>= 1;
+      __syncthreads();
+      if (thid < d)
+      {
+        int ai = offset*(2*thid+1)-1;
+        int bi = offset*(2*thid+2)-1;
+        ai += OFFSET(ai);
+        bi += OFFSET(bi);
+        T t = temp[ai];
+        temp[ai] = temp[bi];
+        temp[bi] += t;
+      }
+    }
+    __syncthreads();
+
+    go[a] = temp[a + oa];
+    go[b] = temp[b + ob];
+  }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_scan_bcao", "total number of ints (multiple of 2048)");
+  hb::require_block_std("hb_scan_bcao", a.block);
+  hb::require(a.n % 2048 == 0, "hb_scan_bcao", "n must be a multiple of 2048");
+  const int64_t n = a.n;
+  const int seg = 2 * a.block;
+  const int64_t num_blocks = n / seg;
+  const size_t bytes = (size_t)n * sizeof(int);
+
+  std::vector<int> h_in(n), h_out(n);
+  hb::Rng rng(123);
+  for (int64_t i = 0; i < n; i++) h_in[i] = (int)(rng.u32() % 5) + 1;
+
+  int *d_in, *d_out;
+  CUDA_CHECK(cudaMalloc(&d_in, bytes));
+  CUDA_CHECK(cudaMalloc(&d_out, bytes));
+  CUDA_CHECK(cudaMemcpy(d_in, h_in.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, bytes));
+
+  int dev = 0, sms = 0;
+  CUDA_CHECK(cudaGetDevice(&dev));
+  CUDA_CHECK(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev));
+  const long grid = 16L * sms;
+  auto launch = [&](cudaStream_t s) {
+    switch (a.block) {
+      case 64: scan_bcao<int, 128><<<grid, 64, 0, s>>>(num_blocks, d_out, d_in); break;
+      case 128: scan_bcao<int, 256><<<grid, 128, 0, s>>>(num_blocks, d_out, d_in); break;
+      case 256: scan_bcao<int, 512><<<grid, 256, 0, s>>>(num_blocks, d_out, d_in); break;
+      case 512: scan_bcao<int, 1024><<<grid, 512, 0, s>>>(num_blocks, d_out, d_in); break;
+      case 1024: scan_bcao<int, 2048><<<grid, 1024, 0, s>>>(num_blocks, d_out, d_in); break;
+    }
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(h_out.data(), d_out, bytes, cudaMemcpyDeviceToHost));
+    for (int64_t b = 0; b < num_blocks; b++) {
+      int acc = 0;
+      for (int i = 0; i < seg; i++) {
+        int64_t k = b * seg + i;
+        if (h_out[k] != acc) return false;
+        acc += h_in[k];
+      }
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"segment\": %d, \"segments\": %lld", seg, (long long)num_blocks);
+  int rc = bench::run("hb_scan_bcao", a, grid, launch, verify, extra);
+  cudaFree(d_in); cudaFree(d_out);
+  return rc;
+}
+```
+
+Measured runtimes of reference program 2:
+
+| n | block | grid (blocks) | measured runtime (us) |
+|---|---|---|---|
+| 131072 | 64 | 1088 | 6.67 |
+| 131072 | 128 | 1088 | 6.821 |
+| 131072 | 256 | 1088 | 7.217 |
+| 131072 | 512 | 1088 | 10.42 |
+| 131072 | 1024 | 1088 | 14.94 |
+| 393216 | 64 | 1088 | 17.86 |
+| 393216 | 128 | 1088 | 16.85 |
+| 393216 | 256 | 1088 | 17.97 |
+| 393216 | 512 | 1088 | 20.13 |
+| 393216 | 1024 | 1088 | 28.51 |
+| 1179648 | 64 | 1088 | 45.23 |
+| 1179648 | 128 | 1088 | 43.01 |
+| 1179648 | 256 | 1088 | 43.68 |
+| 1179648 | 512 | 1088 | 49.02 |
+| 1179648 | 1024 | 1088 | 68.21 |
+| 3538944 | 64 | 1088 | 126.4 |
+| 3538944 | 128 | 1088 | 119.2 |
+| 3538944 | 256 | 1088 | 121.3 |
+| 3538944 | 512 | 1088 | 135.2 |
+| 3538944 | 1024 | 1088 | 174.3 |
+| 10616832 | 64 | 1088 | 369.6 |
+| 10616832 | 128 | 1088 | 348.2 |
+| 10616832 | 256 | 1088 | 354.3 |
+| 10616832 | 512 | 1088 | 387.1 |
+| 10616832 | 1024 | 1088 | 477.8 |
+| 33554432 | 64 | 1088 | 1155 |
+| 33554432 | 128 | 1088 | 1092 |
+| 33554432 | 256 | 1088 | 1110 |
+| 33554432 | 512 | 1088 | 1208 |
+| 33554432 | 1024 | 1088 | 1457 |
+
+## Program to predict
+In this program, n = number of bodies (multiple of 1024); float4 position (x, y, z, mass) and velocity per body.
+```cuda
+#include <cooperative_groups.h>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+namespace cg = cooperative_groups;
+
+template <typename T> struct vec3
+{
+    typedef float Type;
+};
+template <> struct vec3<float>
+{
+    typedef float3 Type;
+};
+template <> struct vec3<double>
+{
+    typedef double3 Type;
+};
+
+template <typename T> struct vec4
+{
+    typedef float Type;
+};
+template <> struct vec4<float>
+{
+    typedef float4 Type;
+};
+template <> struct vec4<double>
+{
+    typedef double4 Type;
+};
+
+__constant__ float  softeningSquared;
+__constant__ double softeningSquared_fp64;
+
+template <class T> struct SharedMemory
+{
+    __device__ inline operator T *()
+    {
+        extern __shared__ int __smem[];
+        return (T *)__smem;
+    }
+
+    __device__ inline operator const T *() const
+    {
+        extern __shared__ int __smem[];
+        return (T *)__smem;
+    }
+};
+
+template <typename T> __device__ T rsqrt_T(T x) { return rsqrt(x); }
+
+template <> __device__ float rsqrt_T<float>(float x) { return rsqrtf(x); }
+
+template <> __device__ double rsqrt_T<double>(double x) { return rsqrt(x); }
+
+#define SX(i) sharedPos[i + blockDim.x * threadIdx.y]
+
+#define SX_SUM(i, j) sharedPos[i + blockDim.x * j]
+
+template <typename T> __device__ T getSofteningSquared() { return softeningSquared; }
+template <> __device__ double      getSofteningSquared<double>() { return softeningSquared_fp64; }
+
+template <typename T>
+__device__ typename vec3<T>::Type
+bodyBodyInteraction(typename vec3<T>::Type ai, typename vec4<T>::Type bi, typename vec4<T>::Type bj)
+{
+    typename vec3<T>::Type r;
+
+    r.x = bj.x - bi.x;
+    r.y = bj.y - bi.y;
+    r.z = bj.z - bi.z;
+
+    T distSqr = r.x * r.x + r.y * r.y + r.z * r.z;
+    distSqr += getSofteningSquared<T>();
+
+    T invDist     = rsqrt_T(distSqr);
+    T invDistCube = invDist * invDist * invDist;
+
+    T s = bj.w * invDistCube;
+
+    ai.x += r.x * s;
+    ai.y += r.y * s;
+    ai.z += r.z * s;
+
+    return ai;
+}
+
+template <typename T>
+__device__ typename vec3<T>::Type
+computeBodyAccel(typename vec4<T>::Type bodyPos, typename vec4<T>::Type *positions, int numTiles, cg::thread_block cta)
+{
+    typename vec4<T>::Type *sharedPos = SharedMemory<typename vec4<T>::Type>();
+
+    typename vec3<T>::Type acc = {0.0f, 0.0f, 0.0f};
+
+    for (int tile = 0; tile < numTiles; tile++) {
+        sharedPos[threadIdx.x] = positions[tile * blockDim.x + threadIdx.x];
+
+        cg::sync(cta);
+
+#pragma unroll 128
+
+        for (unsigned int counter = 0; counter < blockDim.x; counter++) {
+            acc = bodyBodyInteraction<T>(acc, bodyPos, sharedPos[counter]);
+        }
+
+        cg::sync(cta);
+    }
+
+    return acc;
+}
+
+template <typename T>
+__global__ void integrateBodies(typename vec4<T>::Type *__restrict__ newPos,
+                                typename vec4<T>::Type *__restrict__ oldPos,
+                                typename vec4<T>::Type *vel,
+                                unsigned int            deviceOffset,
+                                unsigned int            deviceNumBodies,
+                                float                   deltaTime,
+                                float                   damping,
+                                int                     numTiles)
+{
+
+    cg::thread_block cta   = cg::this_thread_block();
+    int              index = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if (index >= deviceNumBodies) {
+        return;
+    }
+
+    typename vec4<T>::Type position = oldPos[deviceOffset + index];
+
+    typename vec3<T>::Type accel = computeBodyAccel<T>(position, oldPos, numTiles, cta);
+
+    typename vec4<T>::Type velocity = vel[deviceOffset + index];
+
+    velocity.x += accel.x * deltaTime;
+    velocity.y += accel.y * deltaTime;
+    velocity.z += accel.z * deltaTime;
+
+    velocity.x *= damping;
+    velocity.y *= damping;
+    velocity.z *= damping;
+
+    position.x += velocity.x * deltaTime;
+    position.y += velocity.y * deltaTime;
+    position.z += velocity.z * deltaTime;
+
+    newPos[deviceOffset + index] = position;
+    vel[deviceOffset + index]    = velocity;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "cs_nbody", "number of bodies (multiple of 1024)");
+
+  if (a.n % 1024 != 0 || a.n > (1L << 22)) {
+    fprintf(stderr, "cs_nbody: n must be a multiple of 1024 and <= 2^22\n");
+    return 2;
+  }
+  const int n = (int)a.n;
+  const int threads = a.block;
+  const float deltaTime = 0.016f, damping = 1.0f, softening = 0.1f;
+  const float softSq = softening * softening;
+  const double softSq_d = (double)softSq;
+
+  std::vector<float4> hPos(n), hVel(n), hNewPos(n), hVelOut(n);
+  srand(12345);
+  auto urand = []() { return 2.0f * (float)rand() / (float)RAND_MAX - 1.0f; };
+  for (int i = 0; i < n; i++) {
+    hPos[i] = make_float4(urand(), urand(), urand(), 1.0f + 0.5f * urand());
+    hVel[i] = make_float4(urand(), urand(), urand(), 1.0f);
+  }
+  float4 *d_oldPos, *d_newPos, *d_vel;
+  CUDA_CHECK(cudaMalloc(&d_oldPos, n * sizeof(float4)));
+  CUDA_CHECK(cudaMalloc(&d_newPos, n * sizeof(float4)));
+  CUDA_CHECK(cudaMalloc(&d_vel, n * sizeof(float4)));
+  CUDA_CHECK(cudaMemcpy(d_oldPos, hPos.data(), n * sizeof(float4), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_vel, hVel.data(), n * sizeof(float4), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_newPos, 0xff, n * sizeof(float4)));
+  CUDA_CHECK(cudaMemcpyToSymbol(softeningSquared, &softSq, sizeof(float)));
+  CUDA_CHECK(cudaMemcpyToSymbol(softeningSquared_fp64, &softSq_d, sizeof(double)));
+
+  const long blocks = n / threads;
+  const int numTiles = n / threads;
+  const size_t smem = (size_t)threads * 4 * sizeof(float);
+  long launches = 0;
+  auto launch = [&](cudaStream_t s) {
+    integrateBodies<float><<<blocks, threads, smem, s>>>(d_newPos, d_oldPos, d_vel, 0u, (unsigned int)n,
+                                                         deltaTime, damping, numTiles);
+    launches++;
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hNewPos.data(), d_newPos, n * sizeof(float4), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(hVelOut.data(), d_vel, n * sizeof(float4), cudaMemcpyDeviceToHost));
+    const double k = (double)launches;
+    const double eps = 6.0e-8;
+
+    const int nsample = n < 512 ? n : 512;
+    for (int si = 0; si < nsample; si++) {
+      const int i = (int)((long)si * n / nsample);
+      const float4 pi = hPos[i];
+      double acc[3] = {0, 0, 0}, mag[3] = {0, 0, 0};
+      for (int j = 0; j < n; j++) {
+        const float4 pj = hPos[j];
+        double r[3] = {(double)pj.x - pi.x, (double)pj.y - pi.y, (double)pj.z - pi.z};
+        double d2 = r[0] * r[0] + r[1] * r[1] + r[2] * r[2] + softSq_d;
+        double inv = 1.0 / sqrt(d2);
+        double s = pj.w * inv * inv * inv;
+        for (int c = 0; c < 3; c++) { acc[c] += r[c] * s; mag[c] += fabs(r[c] * s); }
+      }
+      const double v0[3] = {hVel[i].x, hVel[i].y, hVel[i].z};
+      const double vg[3] = {hVelOut[i].x, hVelOut[i].y, hVelOut[i].z};
+      const double p0[3] = {pi.x, pi.y, pi.z};
+      const double pg[3] = {hNewPos[i].x, hNewPos[i].y, hNewPos[i].z};
+      for (int c = 0; c < 3; c++) {
+
+        const double want_v = v0[c] + k * acc[c] * deltaTime;
+        const double tol_v = k * deltaTime * (1e-3 * mag[c] + 1e-6) +
+                             2.0 * k * eps * (fabs(v0[c]) + k * mag[c] * deltaTime) + 1e-6;
+        if (!(fabs(vg[c] - want_v) <= tol_v)) {
+          fprintf(stderr, "body %d vel[%d]: got %.7g want %.7g (k=%ld)\n", i, c, vg[c], want_v, launches);
+          return false;
+        }
+
+        const double want_p = p0[c] + vg[c] * deltaTime;
+        if (!(fabs(pg[c] - want_p) <= 4.0 * eps * (fabs(p0[c]) + fabs(vg[c] * deltaTime)) + 1e-7)) {
+          fprintf(stderr, "body %d pos[%d]: got %.7g want %.7g\n", i, c, pg[c], want_p);
+          return false;
+        }
+      }
+      if (hNewPos[i].w != pi.w || hVelOut[i].w != hVel[i].w) return false;
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"num_tiles\": %d", numTiles);
+  int rc = bench::run("cs_nbody", a, blocks, launch, verify, extra);
+  cudaFree(d_oldPos); cudaFree(d_newPos); cudaFree(d_vel);
+  return rc;
+}
+```
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 4096 | 64 | 64 |
+| 4096 | 128 | 32 |
+| 4096 | 256 | 16 |
+| 4096 | 512 | 8 |
+| 4096 | 1024 | 4 |
+| 8192 | 64 | 128 |
+| 8192 | 128 | 64 |
+| 8192 | 256 | 32 |
+| 8192 | 512 | 16 |
+| 8192 | 1024 | 8 |
+| 16384 | 64 | 256 |
+| 16384 | 128 | 128 |
+| 16384 | 256 | 64 |
+| 16384 | 512 | 32 |
+| 16384 | 1024 | 16 |
+| 32768 | 64 | 512 |
+| 32768 | 128 | 256 |
+| 32768 | 256 | 128 |
+| 32768 | 512 | 64 |
+| 32768 | 1024 | 32 |
+| 65536 | 64 | 1024 |
+| 65536 | 128 | 512 |
+| 65536 | 256 | 256 |
+| 65536 | 512 | 128 |
+| 65536 | 1024 | 64 |
+| 131072 | 64 | 2048 |
+| 131072 | 128 | 1024 |
+| 131072 | 256 | 512 |
+| 131072 | 512 | 256 |
+| 131072 | 1024 | 128 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.
