@@ -7,6 +7,7 @@ API keys come from the environment or the git-ignored .env and are never logged.
 """
 import json
 import os
+import threading
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -26,6 +27,10 @@ class RetryableError(LLMError):
     def __init__(self, msg, wait_s=None):
         super().__init__(msg)
         self.wait_s = wait_s
+
+
+class DailyQuotaError(LLMError):
+    """Free-tier requests-per-day limit reached: waiting is pointless until the daily reset."""
 
 
 @dataclass
@@ -114,6 +119,10 @@ class GeminiClient:
                 for d in r.json().get("error", {}).get("details", []):
                     if d.get("@type", "").endswith("RetryInfo"):
                         wait = float(str(d.get("retryDelay", "0s")).rstrip("s") or 0)
+                    for v in d.get("violations", []) if d.get("@type", "").endswith("QuotaFailure") else []:
+                        if "PerDay" in v.get("quotaId", ""):
+                            raise DailyQuotaError(f"daily free-tier quota reached for {self.cfg['model_id']} "
+                                                  f"({v.get('quotaValue')} requests/day); resumes after the reset")
             except ValueError:
                 pass
             raise RetryableError(f"Gemini HTTP {r.status_code}: {r.text[:300]}", wait)
@@ -233,11 +242,43 @@ def make_client(cfg):
     return PROVIDERS[cfg["provider"]](cfg)
 
 
-def call_with_retries(client, system, prompt, json_mode=True, retries=5, base_wait=10.0, sleep=time.sleep):
+CALL_DEADLINE_S = 900          # hard wall-clock limit per attempt (socket timeouts miss DNS/TLS/trickle stalls)
+MAX_WAIT_S = 600               # never sleep longer than this between attempts
+
+
+def complete_with_deadline(client, system, prompt, json_mode=True, deadline_s=CALL_DEADLINE_S):
+    """client.complete in a daemon thread; RetryableError if it has not returned after deadline_s.
+    A stalled thread is abandoned (it writes nothing: the caller stores results)."""
+    box = {}
+
+    def work():
+        try:
+            box["ok"] = client.complete(system, prompt, json_mode)
+        except BaseException as e:  # noqa: BLE001  (re-raised in the caller's thread)
+            box["err"] = e
+
+    t = threading.Thread(target=work, daemon=True)
+    t.start()
+    t.join(deadline_s)
+    if t.is_alive():
+        raise RetryableError(f"no answer after {deadline_s:.0f} s (stalled connection?)")
+    if "err" in box:
+        e = box["err"]
+        if isinstance(e, requests.exceptions.RequestException):
+            raise RetryableError(f"network error: {type(e).__name__}: {str(e)[:200]}") from e
+        raise e
+    return box["ok"]
+
+
+def call_with_retries(client, system, prompt, json_mode=True, retries=5, base_wait=10.0, sleep=time.sleep,
+                      deadline_s=CALL_DEADLINE_S, log=print):
     for attempt in range(retries + 1):
         try:
-            return client.complete(system, prompt, json_mode)
+            return complete_with_deadline(client, system, prompt, json_mode, deadline_s)
         except RetryableError as e:
             if attempt == retries:
                 raise
-            sleep(e.wait_s if e.wait_s else base_wait * 2 ** attempt)
+            wait = min(e.wait_s if e.wait_s else base_wait * 2 ** attempt, MAX_WAIT_S)
+            if log:
+                log(f"  retry {attempt + 1}/{retries} in {wait:.0f} s: {str(e)[:120]}", flush=True)
+            sleep(wait)

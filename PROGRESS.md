@@ -18,7 +18,11 @@ sweep2 (timing-only repeat) finished 2026-11-20 at 13:30: **drift median 1.001, 
 **Step 11: DONE for the cheap tier (2026-11-20)**: `llm/` (clients, cache, ledger, context, prompts, parse, run_llm), with
 `tests/test_llm.py` (51 tests; full suite 175 passed, 3 skipped). 7 free Gemini calls made; all returned valid JSON.
 Frontier tier (needs an Anthropic key and a budget OK) and open tier (Vast.ai, Monday) are still to be checked.
-**Next: step 12** (direct runs: zero-shot, CoT, few-shot on the cheap model); waiting for "go".
+**Step 12: IN PROGRESS (go given 2026-11-20).** Free Gemini tier only (no Anthropic spend). Finished, K=5, all 51 kernels,
+100% parsed: zero-shot on gemini-3.1-flash-lite-think (`results/llm/step12`) gives median |log10| 0.270; on
+gemini-3.5-flash-lite-think (`step12_35lite`) it gives 0.257. Baselines: B2 0.135, B4 0.160. Paused at the daily quota:
+3.1 CoT 85/255, 3.1 few-shot 88/255, 3.5 CoT 140/240 (48 kernels). Rerun the same commands after 03:00 ET; they resume from the cache.
+Scoring: `python eval/llm_results.py --run step12 step12_35lite step12_35lite_cot ... --out results/llm/step12_summary`.
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
@@ -251,6 +255,9 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
     rendered on CIMS are byte-identical to the laptop's, so the cached responses replay on CIMS.
 
 ## Open problems
+- Fixed 2026-11-20: LLM runs stalled for hours. Google's daily-quota 429 carries `retryDelay` ≈ 5 h, and the retry loop obeyed it
+  silently. Google counts more requests than our ledger shows (failed/503 calls count too). Now: a daily-quota 429 stops the run
+  at once (exit 4); other waits are capped at 600 s and logged; each attempt has a 900 s wall-clock deadline (`llm/clients.py`).
 - hb_silu failed verification once in the probe (n=33554432) but passed every rerun and all 30 sweep1 configs. Cause unknown;
   diagnostics are in place.
 - Hand oracle DRAM formulas are inaccurate for sieve_* / count_chars / write_chars (see step 8). Fix or document them before step 14.

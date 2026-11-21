@@ -191,6 +191,9 @@ def main(argv=None):
                 except ST.BudgetError as e:
                     print(f"STOP: {e}", file=sys.stderr)
                     return 2
+                except CL.DailyQuotaError as e:
+                    print(f"STOP: {e} (finished samples are cached; rerun the same command later)", flush=True)
+                    return 4
                 except CL.LLMError as e:
                     print(f"{name} sample {s}: ERROR {e}", flush=True)
                     f.write(json.dumps({**meta, "status": "error", "error": str(e)[:500]}) + "\n")

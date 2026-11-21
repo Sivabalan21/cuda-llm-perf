@@ -235,3 +235,66 @@ def test_validate_hybrid():
     st = R.parse_answer("hybrid_extract", json.dumps(bad), [(100, 64, 2)])
     assert st["status"] == "invalid"
     assert R.parse_answer("hybrid_extract", json.dumps(good), [(100, 64, 2)])["status"] == "ok"
+
+
+def test_call_deadline_and_network_errors_retry():
+    import threading
+    import requests
+    stop = threading.Event()
+
+    class Stalls:                              # first call hangs, second succeeds
+        calls = 0
+
+        def complete(self, system, prompt, json_mode=True):
+            Stalls.calls += 1
+            if Stalls.calls == 1:
+                stop.wait(5)
+            return CL.LLMResponse(text="ok")
+
+    waits = []
+    r = CL.call_with_retries(Stalls(), "s", "p", sleep=waits.append, deadline_s=0.2, log=None)
+    stop.set()
+    assert r.text == "ok" and len(waits) == 1
+
+    class NetFail:
+        calls = 0
+
+        def complete(self, system, prompt, json_mode=True):
+            NetFail.calls += 1
+            if NetFail.calls == 1:
+                raise requests.exceptions.ConnectionError("dns")
+            return CL.LLMResponse(text="ok")
+
+    waits = []
+    assert CL.call_with_retries(NetFail(), "s", "p", sleep=waits.append, log=None).text == "ok" and len(waits) == 1
+
+    class Huge:                                # server asks for an hour: capped
+        calls = 0
+
+        def complete(self, system, prompt, json_mode=True):
+            Huge.calls += 1
+            if Huge.calls == 1:
+                raise CL.RetryableError("429", wait_s=3600)
+            return CL.LLMResponse(text="ok")
+
+    waits = []
+    CL.call_with_retries(Huge(), "s", "p", sleep=waits.append, log=None)
+    assert waits == [CL.MAX_WAIT_S]
+
+
+def test_gemini_daily_quota_is_not_retried(monkeypatch):
+    class Resp:
+        status_code, text = 429, "quota"
+
+        def json(self):
+            return {"error": {"details": [
+                {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [
+                    {"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaValue": "500"}]},
+                {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "17917s"}]}}
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(CL.requests, "post", lambda *a, **k: Resp())
+    waits = []
+    with pytest.raises(CL.DailyQuotaError):
+        CL.call_with_retries(CL.GeminiClient({"model_id": "m"}), "s", "p", sleep=waits.append, log=None)
+    assert waits == []
