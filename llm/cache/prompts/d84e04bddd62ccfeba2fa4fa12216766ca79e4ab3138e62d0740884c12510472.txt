@@ -1,0 +1,153 @@
+Analyse a CUDA program and describe the work it does as formulas. Do not predict the runtime.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = vector length (power of two >= 4096); one radix-4 pass with stride n/4.
+
+## Source code
+```cuda
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+__global__ void fwtBatch2Kernel(float *d_Output, float *d_Input, int stride)
+{
+    const int pos = blockIdx.x * blockDim.x + threadIdx.x;
+    const int N   = blockDim.x * gridDim.x * 4;
+
+    float *d_Src = d_Input + blockIdx.y * N;
+    float *d_Dst = d_Output + blockIdx.y * N;
+
+    int lo = pos & (stride - 1);
+    int i0 = ((pos - lo) << 2) + lo;
+    int i1 = i0 + stride;
+    int i2 = i1 + stride;
+    int i3 = i2 + stride;
+
+    float D0 = d_Src[i0];
+    float D1 = d_Src[i1];
+    float D2 = d_Src[i2];
+    float D3 = d_Src[i3];
+
+    float T;
+    T         = D0;
+    D0        = D0 + D2;
+    D2        = T - D2;
+    T         = D1;
+    D1        = D1 + D3;
+    D3        = T - D3;
+    T         = D0;
+    d_Dst[i0] = D0 + D1;
+    d_Dst[i1] = T - D1;
+    T         = D2;
+    d_Dst[i2] = D2 + D3;
+    d_Dst[i3] = T - D3;
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "cs_fwt_radix4", "vector length (power of two, 4096 .. 2^29)");
+  const long n = a.n;
+
+  if ((n & (n - 1)) != 0 || n < 4096 || n > (1L << 29)) {
+    fprintf(stderr, "cs_fwt_radix4: n must be a power of two in [4096, 2^29]\n");
+    return 2;
+  }
+  const int threads = a.block;
+  if ((threads & (threads - 1)) != 0 || threads < 32) {
+    fprintf(stderr, "cs_fwt_radix4: --block must be a power of two >= 32\n");
+    return 2;
+  }
+  const int stride = (int)(n / 4);
+  std::vector<float> hIn(n), hOut(n);
+  srand(12345);
+  for (long i = 0; i < n; i++) hIn[i] = (float)(rand() % 1024 - 512);
+
+  float *d_In, *d_Out;
+  CUDA_CHECK(cudaMalloc(&d_In, n * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_Out, n * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(d_In, hIn.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_Out, 0xff, n * sizeof(float)));
+
+  const dim3 grid((unsigned int)(n / (4L * threads)), 1);
+  auto launch = [&](cudaStream_t s) { fwtBatch2Kernel<<<grid, threads, 0, s>>>(d_Out, d_In, stride); };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hOut.data(), d_Out, n * sizeof(float), cudaMemcpyDeviceToHost));
+
+    for (long pos = 0; pos < n / 4; pos++) {
+      long lo = pos & (stride - 1);
+      long i0 = ((pos - lo) << 2) + lo, i1 = i0 + stride, i2 = i1 + stride, i3 = i2 + stride;
+      float D0 = hIn[i0], D1 = hIn[i1], D2 = hIn[i2], D3 = hIn[i3];
+      float want[4] = {(D0 + D2) + (D1 + D3), (D0 + D2) - (D1 + D3), (D0 - D2) + (D1 - D3), (D0 - D2) - (D1 - D3)};
+      long idx[4] = {i0, i1, i2, i3};
+      for (int k = 0; k < 4; k++)
+        if (hOut[idx[k]] != want[k]) {
+          fprintf(stderr, "element %ld: got %g want %g\n", idx[k], hOut[idx[k]], want[k]);
+          return false;
+        }
+    }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"stride\": %d", stride);
+  int rc = bench::run("cs_fwt_radix4", a, (long)grid.x, launch, verify, extra);
+  cudaFree(d_In); cudaFree(d_Out);
+  return rc;
+}
+```
+
+
+## Task
+For ONE call of `launch`, give each quantity below as a formula in the variables `n` (problem
+size) and `block` (block size). The grid size is whatever the host code computes; write it in
+terms of n and block.
+
+Formula rules: use only `n`, `block`, numbers, `+ - * / **`, parentheses and the functions
+`log`, `log2`, `sqrt`, `ceil`, `floor`, `min`, `max`. No other names, no Python, no code.
+
+Quantities:
+- fp32_flops: FP32 floating-point operations executed by all threads, counted the way the GPU
+  executes them: add, subtract, multiply = 1 each, fused multiply-add = 2. A division, square root
+  or transcendental function (expf, sinf, ...) compiles (with -O3, no fast-math) into several
+  instructions: count those instructions, not 1.
+- fp64_flops: the same for FP64 (double) operations.
+- int_ops: integer instructions executed by all threads (index arithmetic, comparisons, bit
+  operations, loop counters), approximately.
+- dram_bytes_read, dram_bytes_written: bytes moved between DRAM and the L2 cache. The L2 is
+  5.5 MiB and is flushed before each call, so data that is reused while it is still in the L2 is
+  read from DRAM only once.
+- launches: number of kernel launches in one call of `launch`.
+- syncs_per_block: number of __syncthreads() executed per block.
+
+Also give:
+- access_pattern: one of "coalesced", "strided", "random", "tiled_shared", "mixed";
+- uses_atomics: one of "none", "shared", "global";
+- reuse_notes: one or two sentences on data reuse and caching;
+- checklist: how you counted divisions, transcendental functions and FMAs.
+
+## Answer format
+Return only this JSON object (all formulas are strings):
+{"fp32_flops": "<formula>", "fp64_flops": "<formula>", "int_ops": "<formula>",
+ "dram_bytes_read": "<formula>", "dram_bytes_written": "<formula>",
+ "launches": "<formula>", "syncs_per_block": "<formula>",
+ "access_pattern": "<one of the five>", "uses_atomics": "<none|shared|global>",
+ "reuse_notes": "<text>",
+ "checklist": {"division": "<text>", "transcendentals": "<text>", "fma_counted_as_2": true}}

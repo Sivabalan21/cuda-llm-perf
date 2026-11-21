@@ -1,0 +1,298 @@
+Analyse a CUDA program and describe the work it does as formulas. Do not predict the runtime.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = number of keys; each key is a 64-byte record (0..60 bytes used) + length + initval in, 4 B hash out (76 B per key).
+
+## Source code
+```cuda
+#include <cstring>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define rot(x,k) (((x)<<(k)) | ((x)>>(32-(k))))
+
+#define mix(a,b,c) \
+{ \
+  a -= c;  a ^= rot(c, 4);  c += b; \
+  b -= a;  b ^= rot(a, 6);  a += c; \
+  c -= b;  c ^= rot(b, 8);  b += a; \
+  a -= c;  a ^= rot(c,16);  c += b; \
+  b -= a;  b ^= rot(a,19);  a += c; \
+  c -= b;  c ^= rot(b, 4);  b += a; \
+}
+
+#define final(a,b,c) \
+{ \
+  c ^= b; c -= rot(b,14); \
+  a ^= c; a -= rot(c,11); \
+  b ^= a; b -= rot(a,25); \
+  c ^= b; c -= rot(b,16); \
+  a ^= c; a -= rot(c,4);  \
+  b ^= a; b -= rot(a,14); \
+  c ^= b; c -= rot(b,24); \
+}
+
+__device__ __host__
+unsigned int mixRemainder(unsigned int a,
+    unsigned int b,
+    unsigned int c,
+    unsigned int k0,
+    unsigned int k1,
+    unsigned int k2,
+    unsigned int length )
+{
+  switch(length)
+  {
+    case 12: c+=k2; b+=k1; a+=k0; break;
+    case 11: c+=k2&0xffffff; b+=k1; a+=k0; break;
+    case 10: c+=k2&0xffff; b+=k1; a+=k0; break;
+    case 9 : c+=k2&0xff; b+=k1; a+=k0; break;
+    case 8 : b+=k1; a+=k0; break;
+    case 7 : b+=k1&0xffffff; a+=k0; break;
+    case 6 : b+=k1&0xffff; a+=k0; break;
+    case 5 : b+=k1&0xff; a+=k0; break;
+    case 4 : a+=k0; break;
+    case 3 : a+=k0&0xffffff; break;
+    case 2 : a+=k0&0xffff; break;
+    case 1 : a+=k0&0xff; break;
+    case 0 : return c;
+  }
+
+  final(a,b,c);
+  return c;
+}
+
+unsigned int hashlittle( const void *key, size_t length, unsigned int initval)
+{
+  unsigned int a,b,c;
+
+  a = b = c = 0xdeadbeef + ((unsigned int)length) + initval;
+
+  const unsigned int *k = (const unsigned int *)key;
+
+  while (length > 12)
+  {
+    a += k[0];
+    b += k[1];
+    c += k[2];
+    mix(a,b,c);
+    length -= 12;
+    k += 3;
+  }
+
+  switch(length)
+  {
+    case 12: c+=k[2]; b+=k[1]; a+=k[0]; break;
+    case 11: c+=k[2]&0xffffff; b+=k[1]; a+=k[0]; break;
+    case 10: c+=k[2]&0xffff; b+=k[1]; a+=k[0]; break;
+    case 9 : c+=k[2]&0xff; b+=k[1]; a+=k[0]; break;
+    case 8 : b+=k[1]; a+=k[0]; break;
+    case 7 : b+=k[1]&0xffffff; a+=k[0]; break;
+    case 6 : b+=k[1]&0xffff; a+=k[0]; break;
+    case 5 : b+=k[1]&0xff; a+=k[0]; break;
+    case 4 : a+=k[0]; break;
+    case 3 : a+=k[0]&0xffffff; break;
+    case 2 : a+=k[0]&0xffff; break;
+    case 1 : a+=k[0]&0xff; break;
+    case 0 : return c;
+  }
+
+  final(a,b,c);
+  return c;
+}
+
+__global__ void jk3_hash_kernel(
+    const unsigned int *__restrict__ lengths,
+    const unsigned int *__restrict__ initvals,
+    const unsigned int *__restrict__ keys,
+    unsigned int *__restrict__ out,
+    const int N )
+{
+  int id = blockDim.x*blockIdx.x+threadIdx.x;
+  if (id >= N) return;
+  unsigned int length = lengths[id];
+  const unsigned int initval = initvals[id];
+  auto k = (const uint3*) (keys+id*16);
+
+  unsigned int a,b,c;
+  a = b = c = 0xdeadbeef + length + initval;
+
+  uint3 v;
+  while (length > 12) {
+    v = *k++;
+    a += v.x;
+    b += v.y;
+    c += v.z;
+    mix(a,b,c);
+    length -= 12;
+  }
+  v = *k;
+
+  out[id] = mixRemainder(a, b, c, v.x, v.y, v.z, length);
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_jenkins_hash", "number of keys (0..60 bytes each, padded to 64)");
+  hb::require_block_std("hb_jenkins_hash", a.block);
+  hb::require(a.n <= (1L << 26), "hb_jenkins_hash", "n must be <= 2^26 (id*16 fits in int)");
+  const int N = (int)a.n;
+
+  std::vector<unsigned int> keys((size_t)N * 16), lens(N), initvals(N), out(N);
+  hb::Rng rng(2);
+  for (size_t i = 0; i < keys.size(); i++) keys[i] = rng.u32();
+  for (int i = 0; i < N; i++) {
+    lens[i] = (unsigned int)rng.below(61);
+    initvals[i] = i % 2;
+  }
+
+  unsigned int *d_keys, *d_lens, *d_initvals, *d_out;
+  CUDA_CHECK(cudaMalloc(&d_keys, sizeof(unsigned int) * keys.size()));
+  CUDA_CHECK(cudaMalloc(&d_lens, sizeof(unsigned int) * N));
+  CUDA_CHECK(cudaMalloc(&d_initvals, sizeof(unsigned int) * N));
+  CUDA_CHECK(cudaMalloc(&d_out, sizeof(unsigned int) * N));
+  CUDA_CHECK(cudaMemcpy(d_keys, keys.data(), sizeof(unsigned int) * keys.size(), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_lens, lens.data(), sizeof(unsigned int) * N, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(d_initvals, initvals.data(), sizeof(unsigned int) * N, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0, sizeof(unsigned int) * N));
+
+  const long grid = ((long)N + a.block - 1) / a.block;
+  auto launch = [&](cudaStream_t s) {
+    jk3_hash_kernel<<<grid, a.block, 0, s>>>(d_lens, d_initvals, d_keys, d_out, N);
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(out.data(), d_out, sizeof(unsigned int) * N, cudaMemcpyDeviceToHost));
+    for (int i = 0; i < N; i++)
+      if (out[i] != hashlittle(&keys[(size_t)i * 16], lens[i], initvals[i])) return false;
+    return true;
+  };
+  int rc = bench::run("hb_jenkins_hash", a, grid, launch, verify);
+  cudaFree(d_keys); cudaFree(d_lens); cudaFree(d_initvals); cudaFree(d_out);
+  return rc;
+}
+
+#undef rot
+#undef mix
+#undef final
+```
+
+
+## Task
+For ONE call of `launch`, give each quantity below as a formula in the variables `n` (problem
+size) and `block` (block size). The grid size is whatever the host code computes; write it in
+terms of n and block.
+
+Formula rules: use only `n`, `block`, numbers, `+ - * / **`, parentheses and the functions
+`log`, `log2`, `sqrt`, `ceil`, `floor`, `min`, `max`. No other names, no Python, no code.
+
+Quantities:
+- fp32_flops: FP32 floating-point operations executed by all threads, counted the way the GPU
+  executes them: add, subtract, multiply = 1 each, fused multiply-add = 2. A division, square root
+  or transcendental function (expf, sinf, ...) compiles (with -O3, no fast-math) into several
+  instructions: count those instructions, not 1.
+- fp64_flops: the same for FP64 (double) operations.
+- int_ops: integer instructions executed by all threads (index arithmetic, comparisons, bit
+  operations, loop counters), approximately.
+- dram_bytes_read, dram_bytes_written: bytes moved between DRAM and the L2 cache. The L2 is
+  5.5 MiB and is flushed before each call, so data that is reused while it is still in the L2 is
+  read from DRAM only once.
+- launches: number of kernel launches in one call of `launch`.
+- syncs_per_block: number of __syncthreads() executed per block.
+
+Also give:
+- access_pattern: one of "coalesced", "strided", "random", "tiled_shared", "mixed";
+- uses_atomics: one of "none", "shared", "global";
+- reuse_notes: one or two sentences on data reuse and caching;
+- checklist: how you counted divisions, transcendental functions and FMAs.
+
+## Answer format
+Return only this JSON object (all formulas are strings):
+{"fp32_flops": "<formula>", "fp64_flops": "<formula>", "int_ops": "<formula>",
+ "dram_bytes_read": "<formula>", "dram_bytes_written": "<formula>",
+ "launches": "<formula>", "syncs_per_block": "<formula>",
+ "access_pattern": "<one of the five>", "uses_atomics": "<none|shared|global>",
+ "reuse_notes": "<text>",
+ "checklist": {"division": "<text>", "transcendentals": "<text>", "fma_counted_as_2": true}}

@@ -1,0 +1,135 @@
+Analyse a CUDA program and describe the work it does as formulas. Do not predict the runtime.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = number of input bytes (unsigned char, uniform 0..255); output 256 unsigned bins.
+
+## Source code
+```cuda
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+#define NBINS 256
+
+__global__ void hist_privatized(const unsigned char* __restrict__ data, size_t n,
+                                unsigned int* __restrict__ bins)
+{
+    __shared__ unsigned int local[NBINS];
+    for (int b = threadIdx.x; b < NBINS; b += blockDim.x) local[b] = 0;
+    __syncthreads();
+
+    const size_t stride = (size_t)gridDim.x * blockDim.x;
+    for (size_t i = (size_t)blockIdx.x * blockDim.x + threadIdx.x; i < n; i += stride)
+        atomicAdd(&local[data[i]], 1u);
+    __syncthreads();
+
+    for (int b = threadIdx.x; b < NBINS; b += blockDim.x) {
+        const unsigned int c = local[b];
+        if (c) atomicAdd(&bins[b], c);
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hist_privatized", "number of input bytes (values 0..255)");
+  if (a.n > 2147483647L) { fprintf(stderr, "hist_privatized: N must be < 2^31\n"); return 2; }
+  const size_t n = (size_t)a.n;
+
+  std::vector<unsigned char> h_data(n);
+  unsigned int seed = 12345u;
+  for (size_t i = 0; i < n; i++) {
+    seed = seed * 1664525u + 1013904223u;
+    h_data[i] = (unsigned char)(seed >> 24);
+  }
+  std::vector<unsigned int> want(NBINS, 0), got(NBINS);
+  for (size_t i = 0; i < n; i++) want[h_data[i]]++;
+
+  unsigned char* d_data;
+  unsigned int* d_bins;
+  CUDA_CHECK(cudaMalloc(&d_data, n));
+  CUDA_CHECK(cudaMalloc(&d_bins, NBINS * sizeof(unsigned int)));
+  CUDA_CHECK(cudaMemcpy(d_data, h_data.data(), n, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_bins, 0xff, NBINS * sizeof(unsigned int)));
+
+  const int threads = a.block;
+  int dev = 0, sms = 0, per_sm = 0;
+  CUDA_CHECK(cudaGetDevice(&dev));
+  CUDA_CHECK(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev));
+  CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&per_sm, hist_privatized, threads, 0));
+  if (per_sm < 1) per_sm = 1;
+  const long need = (long)((n + threads - 1) / threads);
+  const long blocks = std::max(1L, std::min((long)sms * per_sm, need));
+
+  auto launch = [&](cudaStream_t s) {
+    CUDA_CHECK(cudaMemsetAsync(d_bins, 0, NBINS * sizeof(unsigned int), s));
+    hist_privatized<<<blocks, threads, 0, s>>>(d_data, n, d_bins);
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(got.data(), d_bins, NBINS * sizeof(unsigned int), cudaMemcpyDeviceToHost));
+    return got == want;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"blocks_per_sm\": %d, \"sms\": %d", per_sm, sms);
+  int rc = bench::run("hist_privatized", a, blocks, launch, verify, extra);
+  cudaFree(d_data); cudaFree(d_bins);
+  return rc;
+}
+```
+
+
+## Task
+For ONE call of `launch`, give each quantity below as a formula in the variables `n` (problem
+size) and `block` (block size). The grid size is whatever the host code computes; write it in
+terms of n and block.
+
+Formula rules: use only `n`, `block`, numbers, `+ - * / **`, parentheses and the functions
+`log`, `log2`, `sqrt`, `ceil`, `floor`, `min`, `max`. No other names, no Python, no code.
+
+Quantities:
+- fp32_flops: FP32 floating-point operations executed by all threads, counted the way the GPU
+  executes them: add, subtract, multiply = 1 each, fused multiply-add = 2. A division, square root
+  or transcendental function (expf, sinf, ...) compiles (with -O3, no fast-math) into several
+  instructions: count those instructions, not 1.
+- fp64_flops: the same for FP64 (double) operations.
+- int_ops: integer instructions executed by all threads (index arithmetic, comparisons, bit
+  operations, loop counters), approximately.
+- dram_bytes_read, dram_bytes_written: bytes moved between DRAM and the L2 cache. The L2 is
+  5.5 MiB and is flushed before each call, so data that is reused while it is still in the L2 is
+  read from DRAM only once.
+- launches: number of kernel launches in one call of `launch`.
+- syncs_per_block: number of __syncthreads() executed per block.
+
+Also give:
+- access_pattern: one of "coalesced", "strided", "random", "tiled_shared", "mixed";
+- uses_atomics: one of "none", "shared", "global";
+- reuse_notes: one or two sentences on data reuse and caching;
+- checklist: how you counted divisions, transcendental functions and FMAs.
+
+## Answer format
+Return only this JSON object (all formulas are strings):
+{"fp32_flops": "<formula>", "fp64_flops": "<formula>", "int_ops": "<formula>",
+ "dram_bytes_read": "<formula>", "dram_bytes_written": "<formula>",
+ "launches": "<formula>", "syncs_per_block": "<formula>",
+ "access_pattern": "<one of the five>", "uses_atomics": "<none|shared|global>",
+ "reuse_notes": "<text>",
+ "checklist": {"division": "<text>", "transcendentals": "<text>", "fma_counted_as_2": true}}

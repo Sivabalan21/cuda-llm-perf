@@ -33,3 +33,34 @@ cs_scalar_prod sample 2: ok in 2601 out 32082 tokens
 cs_scan_shared sample 2: ok in 3221 out 30823 tokens
 hb_bsearch sample 1: ok in 3370 out 30880 tokens
 hb_bsearch sample 0: ok in 3370 out 32252 tokens
+hb_bsearch sample 2: ok in 3370 out 27491 tokens
+hb_haversine sample 0: ok in 3498 out 25581 tokens
+hb_haversine sample 1: ok in 3498 out 25149 tokens
+hb_haversine sample 2: ok in 3498 out 29163 tokens
+hb_jenkins_hash sample 0: ok in 4628 out 32127 tokens
+hb_layernorm sample 0: ok in 4149 out 28801 tokens
+hb_jenkins_hash sample 2: ok in 4628 out 32011 tokens
+hb_jenkins_hash sample 1: ok in 4628 out 33440 tokens
+hb_layernorm sample 1: ok in 4149 out 31531 tokens
+hb_lombscargle sample 0: ok in 4440 out 29962 tokens
+hb_layernorm sample 2: ok in 4149 out 31106 tokens
+hb_lombscargle sample 1: ok in 4440 out 26214 tokens
+hb_lombscargle sample 2: ok in 4440 out 32274 tokens
+hb_mandelbrot sample 0: ok in 3588 out 32491 tokens
+hb_mandelbrot sample 2: ok in 3588 out 32120 tokens
+hb_mandelbrot sample 1: ok in 3588 out 33594 tokens
+hb_pnpoly sample 2: ok in 3777 out 32110 tokens
+hb_pnpoly sample 0: ok in 3777 out 34437 tokens
+hb_pnpoly sample 1: ok in 3777 out 32439 tokens
+hb_softmax sample 0: ok in 3216 out 39522 tokens
+hb_softmax sample 1: ok in 3216 out 34812 tokens
+hb_softmax sample 2: ok in 3216 out 37177 tokens
+hb_spmv_csr sample 1: ok in 3610 out 33366 tokens
+hb_spmv_csr sample 0: ok in 3610 out 41416 tokens
+hb_spmv_csr sample 2: ok in 3610 out 34012 tokens
+ledger for gemini-3.1-pro-preview: {'calls': 764, 'cached': 0, 'errors': 0, 'input_tokens': 3232444, 'output_tokens': 18589805, 'cost_usd': 229.54254799999973, 'billed_usd': 229.54254799999973}
+pro obf direct_cot exit 0
+cs_fdtd3d sample 0: ok (cached) in 3695 out 30890 tokens
+cs_fdtd3d sample 1: ok (cached) in 3695 out 28302 tokens
+cs_fdtd3d sample 2: ok (cached) in 3695 out 31340 tokens
+ledger for gemini-3.1-pro-preview: {'calls': 770, 'cached': 3, 'errors': 0, 'input_tokens': 3243175, 'output_tokens': 18687523, 'cost_usd': 230.73662599999975, 'billed_usd': 230.73662599999975}

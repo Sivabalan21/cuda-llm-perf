@@ -1,0 +1,252 @@
+Analyse a CUDA program and describe the work it does as formulas. Do not predict the runtime.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = inner volume edge N (multiple of 32); N^3 floats plus a 4-cell halo on every side; input and output volumes.
+
+## Source code
+```cuda
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+#define k_blockDimX    32
+#define k_blockDimMaxY 16
+
+#include <cooperative_groups.h>
+
+namespace cg = cooperative_groups;
+
+#define RADIUS 4
+
+__constant__ float stencil[RADIUS + 1];
+
+__global__ void FiniteDifferencesKernel(float *output, const float *input, const int dimx, const int dimy, const int dimz)
+{
+    bool      validr = true;
+    bool      validw = true;
+    const int gtidx  = blockIdx.x * blockDim.x + threadIdx.x;
+    const int gtidy  = blockIdx.y * blockDim.y + threadIdx.y;
+    const int ltidx  = threadIdx.x;
+    const int ltidy  = threadIdx.y;
+    const int workx  = blockDim.x;
+    const int worky  = blockDim.y;
+
+    cg::thread_block cta = cg::this_thread_block();
+    __shared__ float tile[k_blockDimMaxY + 2 * RADIUS][k_blockDimX + 2 * RADIUS];
+
+    const int stride_y = dimx + 2 * RADIUS;
+    const int stride_z = stride_y * (dimy + 2 * RADIUS);
+
+    int inputIndex  = 0;
+    int outputIndex = 0;
+
+    inputIndex += RADIUS * stride_y + RADIUS;
+
+    inputIndex += gtidy * stride_y + gtidx;
+
+    float infront[RADIUS];
+    float behind[RADIUS];
+    float current;
+
+    const int tx = ltidx + RADIUS;
+    const int ty = ltidy + RADIUS;
+
+    if ((gtidx >= dimx + RADIUS) || (gtidy >= dimy + RADIUS))
+        validr = false;
+
+    if ((gtidx >= dimx) || (gtidy >= dimy))
+        validw = false;
+
+    for (int i = RADIUS - 2; i >= 0; i--) {
+        if (validr)
+            behind[i] = input[inputIndex];
+
+        inputIndex += stride_z;
+    }
+
+    if (validr)
+        current = input[inputIndex];
+
+    outputIndex = inputIndex;
+    inputIndex += stride_z;
+
+    for (int i = 0; i < RADIUS; i++) {
+        if (validr)
+            infront[i] = input[inputIndex];
+
+        inputIndex += stride_z;
+    }
+
+#pragma unroll 9
+
+    for (int iz = 0; iz < dimz; iz++) {
+
+        for (int i = RADIUS - 1; i > 0; i--)
+            behind[i] = behind[i - 1];
+
+        behind[0] = current;
+        current   = infront[0];
+#pragma unroll 4
+
+        for (int i = 0; i < RADIUS - 1; i++)
+            infront[i] = infront[i + 1];
+
+        if (validr)
+            infront[RADIUS - 1] = input[inputIndex];
+
+        inputIndex += stride_z;
+        outputIndex += stride_z;
+        cg::sync(cta);
+
+        if (ltidy < RADIUS) {
+            tile[ltidy][tx]                  = input[outputIndex - RADIUS * stride_y];
+            tile[ltidy + worky + RADIUS][tx] = input[outputIndex + worky * stride_y];
+        }
+
+        if (ltidx < RADIUS) {
+            tile[ty][ltidx]                  = input[outputIndex - RADIUS];
+            tile[ty][ltidx + workx + RADIUS] = input[outputIndex + workx];
+        }
+
+        tile[ty][tx] = current;
+        cg::sync(cta);
+
+        float value = stencil[0] * current;
+#pragma unroll 4
+
+        for (int i = 1; i <= RADIUS; i++) {
+            value += stencil[i]
+                   * (infront[i - 1] + behind[i - 1] + tile[ty - i][tx] + tile[ty + i][tx] + tile[ty][tx - i]
+                      + tile[ty][tx + i]);
+        }
+
+        if (validw)
+            output[outputIndex] = value;
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "cs_fdtd3d", "inner volume edge (multiple of 32); volume N^3 + 4-cell halo");
+
+  const int by = a.block / k_blockDimX;
+  if (a.block % k_blockDimX != 0 || by < RADIUS || by > k_blockDimMaxY) {
+    fprintf(stderr, "cs_fdtd3d: --block must be 128, 256 or 512\n");
+    return 2;
+  }
+  if (a.n % 32 != 0 || a.n > 1024) {
+    fprintf(stderr, "cs_fdtd3d: n must be a multiple of 32 and <= 1024\n");
+    return 2;
+  }
+  const int dimx = (int)a.n, dimy = (int)a.n, dimz = (int)a.n;
+  const int ox = dimx + 2 * RADIUS, oy = dimy + 2 * RADIUS, oz = dimz + 2 * RADIUS;
+  const size_t volumeSize = (size_t)ox * oy * oz;
+  const int padding = (128 / sizeof(float)) - RADIUS;
+  const size_t paddedVolumeSize = volumeSize + padding;
+
+  std::vector<float> hIn(volumeSize), hOut(volumeSize);
+  srand(0);
+  for (size_t i = 0; i < volumeSize; i++) hIn[i] = (float)rand() / (float)RAND_MAX;
+  float coeff[RADIUS + 1];
+  for (int i = 0; i <= RADIUS; i++) coeff[i] = 0.1f;
+
+  float *bufferIn, *bufferOut;
+  CUDA_CHECK(cudaMalloc(&bufferIn, paddedVolumeSize * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&bufferOut, paddedVolumeSize * sizeof(float)));
+  CUDA_CHECK(cudaMemset(bufferIn, 0, paddedVolumeSize * sizeof(float)));
+  CUDA_CHECK(cudaMemset(bufferOut, 0xff, paddedVolumeSize * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(bufferIn + padding, hIn.data(), volumeSize * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpyToSymbol(stencil, coeff, (RADIUS + 1) * sizeof(float)));
+  float* bufferSrc = bufferIn + padding;
+  float* bufferDst = bufferOut + padding;
+
+  const dim3 dimBlock(k_blockDimX, by);
+  const dim3 dimGrid((dimx + dimBlock.x - 1) / dimBlock.x, (dimy + dimBlock.y - 1) / dimBlock.y);
+  auto launch = [&](cudaStream_t s) {
+    FiniteDifferencesKernel<<<dimGrid, dimBlock, 0, s>>>(bufferDst, bufferSrc, dimx, dimy, dimz);
+  };
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(hOut.data(), bufferDst, volumeSize * sizeof(float), cudaMemcpyDeviceToHost));
+
+    const size_t sy = ox, sz = (size_t)ox * oy;
+    for (int z = 0; z < dimz; z++)
+      for (int y = 0; y < dimy; y++)
+        for (int x = 0; x < dimx; x++) {
+          const size_t c = (size_t)(z + RADIUS) * sz + (size_t)(y + RADIUS) * sy + (x + RADIUS);
+          double want = (double)coeff[0] * hIn[c];
+          for (int i = 1; i <= RADIUS; i++)
+            want += (double)coeff[i] * ((double)hIn[c + i * sz] + hIn[c - i * sz] + hIn[c + i * sy] +
+                                        hIn[c - i * sy] + hIn[c + i] + hIn[c - i]);
+          if (!bench::close_rel(hOut[c], want, 1e-5, 1e-6)) {
+            fprintf(stderr, "(%d,%d,%d): got %.7g want %.7g\n", x, y, z, hOut[c], want);
+            return false;
+          }
+        }
+    return true;
+  };
+  char extra[96];
+  snprintf(extra, sizeof extra, "\"block_x\": %u, \"block_y\": %u, \"grid_x\": %u, \"grid_y\": %u", dimBlock.x,
+           dimBlock.y, dimGrid.x, dimGrid.y);
+  int rc = bench::run("cs_fdtd3d", a, (long)dimGrid.x * dimGrid.y, launch, verify, extra);
+  cudaFree(bufferIn); cudaFree(bufferOut);
+  return rc;
+}
+```
+
+
+## Task
+For ONE call of `launch`, give each quantity below as a formula in the variables `n` (problem
+size) and `block` (block size). The grid size is whatever the host code computes; write it in
+terms of n and block.
+
+Formula rules: use only `n`, `block`, numbers, `+ - * / **`, parentheses and the functions
+`log`, `log2`, `sqrt`, `ceil`, `floor`, `min`, `max`. No other names, no Python, no code.
+
+Quantities:
+- fp32_flops: FP32 floating-point operations executed by all threads, counted the way the GPU
+  executes them: add, subtract, multiply = 1 each, fused multiply-add = 2. A division, square root
+  or transcendental function (expf, sinf, ...) compiles (with -O3, no fast-math) into several
+  instructions: count those instructions, not 1.
+- fp64_flops: the same for FP64 (double) operations.
+- int_ops: integer instructions executed by all threads (index arithmetic, comparisons, bit
+  operations, loop counters), approximately.
+- dram_bytes_read, dram_bytes_written: bytes moved between DRAM and the L2 cache. The L2 is
+  5.5 MiB and is flushed before each call, so data that is reused while it is still in the L2 is
+  read from DRAM only once.
+- launches: number of kernel launches in one call of `launch`.
+- syncs_per_block: number of __syncthreads() executed per block.
+
+Also give:
+- access_pattern: one of "coalesced", "strided", "random", "tiled_shared", "mixed";
+- uses_atomics: one of "none", "shared", "global";
+- reuse_notes: one or two sentences on data reuse and caching;
+- checklist: how you counted divisions, transcendental functions and FMAs.
+
+## Answer format
+Return only this JSON object (all formulas are strings):
+{"fp32_flops": "<formula>", "fp64_flops": "<formula>", "int_ops": "<formula>",
+ "dram_bytes_read": "<formula>", "dram_bytes_written": "<formula>",
+ "launches": "<formula>", "syncs_per_block": "<formula>",
+ "access_pattern": "<one of the five>", "uses_atomics": "<none|shared|global>",
+ "reuse_notes": "<text>",
+ "checklist": {"division": "<text>", "transcendentals": "<text>", "fma_counted_as_2": true}}

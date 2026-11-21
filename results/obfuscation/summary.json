@@ -1,0 +1,90 @@
+{
+ "3.5 Flash-Lite zero-shot": {
+  "original": {
+   "coverage": 1.0,
+   "median_abs_log10": 0.2694497107657207,
+   "within_2x": 0.5343642611683849,
+   "bias_log10": 0.01951631955232369,
+   "regret_mean": 0.18353456034496893,
+   "spearman": 0.9788445204385873
+  },
+  "obfuscated": {
+   "coverage": 1.0,
+   "median_abs_log10": 0.18819728248335765,
+   "within_2x": 0.6597938144329897,
+   "bias_log10": -0.04220081353981829,
+   "regret_mean": 0.06805928259446373,
+   "spearman": 0.9749398141070819
+  },
+  "delta_median_abs_log10": -0.08125242828236307,
+  "kernels_worse": 7,
+  "kernels": 20,
+  "wilcoxon_p": 0.04405403137207031
+ },
+ "3.5 Flash-Lite CoT": {
+  "original": {
+   "coverage": 1.0,
+   "median_abs_log10": 0.20790926152300304,
+   "within_2x": 0.634020618556701,
+   "bias_log10": -0.09789411945960487,
+   "regret_mean": 0.107702096255713,
+   "spearman": 0.9778370056745604
+  },
+  "obfuscated": {
+   "coverage": 1.0,
+   "median_abs_log10": 0.21617180512921047,
+   "within_2x": 0.5910652920962199,
+   "bias_log10": -0.19769597901484878,
+   "regret_mean": 0.08732774746429046,
+   "spearman": 0.9763171010235379
+  },
+  "delta_median_abs_log10": 0.008262543606207429,
+  "kernels_worse": 10,
+  "kernels": 20,
+  "wilcoxon_p": 0.6742229461669922
+ },
+ "3.1 Pro zero-shot": {
+  "original": {
+   "coverage": 1.0,
+   "median_abs_log10": 0.1960154944405374,
+   "within_2x": 0.6597938144329897,
+   "bias_log10": -0.14473642769210038,
+   "regret_mean": 0.03659324497160024,
+   "spearman": 0.9877143054698143
+  },
+  "obfuscated": {
+   "coverage": 1.0,
+   "median_abs_log10": 0.16387005627742207,
+   "within_2x": 0.6649484536082474,
+   "bias_log10": -0.16387005627742207,
+   "regret_mean": 0.06748773634887503,
+   "spearman": 0.9885476454697644
+  },
+  "delta_median_abs_log10": -0.032145438163115325,
+  "kernels_worse": 11,
+  "kernels": 20,
+  "wilcoxon_p": 0.9272785186767578
+ },
+ "3.1 Pro CoT": {
+  "original": {
+   "coverage": 1.0,
+   "median_abs_log10": 0.18569281507726543,
+   "within_2x": 0.7027491408934707,
+   "bias_log10": -0.16455923305541473,
+   "regret_mean": 0.03514508192851789,
+   "spearman": 0.9878128182942681
+  },
+  "obfuscated": {
+   "coverage": 1.0,
+   "median_abs_log10": 0.21532979600063912,
+   "within_2x": 0.6408934707903781,
+   "bias_log10": -0.17917052344885498,
+   "regret_mean": 0.0663133163374367,
+   "spearman": 0.9871429516202788
+  },
+  "delta_median_abs_log10": 0.02963698092337369,
+  "kernels_worse": 12,
+  "kernels": 20,
+  "wilcoxon_p": 0.6215133666992188
+ }
+}

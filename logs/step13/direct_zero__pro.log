@@ -60,3 +60,7 @@ hb_spmv_csr sample 1: ok in 3492 out 34134 tokens
 hb_spmv_csr sample 2: ok in 3492 out 34327 tokens
 ledger for gemini-3.1-pro-preview: {'calls': 685, 'cached': 0, 'errors': 0, 'input_tokens': 2971212, 'output_tokens': 16701711, 'cost_usd': 206.3629559999997, 'billed_usd': 206.3629559999997}
 pro obf direct_zero exit 0
+cs_fdtd3d sample 2: ok in 3577 out 29421 tokens
+cs_fdtd3d sample 0: ok in 3577 out 32044 tokens
+cs_fdtd3d sample 1: ok in 3577 out 36253 tokens
+ledger for gemini-3.1-pro-preview: {'calls': 767, 'cached': 0, 'errors': 0, 'input_tokens': 3243175, 'output_tokens': 18687523, 'cost_usd': 230.73662599999975, 'billed_usd': 230.73662599999975}

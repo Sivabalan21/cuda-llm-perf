@@ -1,0 +1,189 @@
+Analyse a CUDA program and describe the work it does as formulas. Do not predict the runtime.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = side length L of the periodic L x L fp32 grid (in + out = 8 L^2 bytes); multiple of 32.
+
+## Source code
+```cuda
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+__global__ void dev_lapl_iter(float *out, const float *in, const float delta, const float norm, const int Lx, const int Ly)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int x = i % Lx;
+  int y = i / Lx;
+  int v00 = y*Lx + x;
+  int v0p = y*Lx + (x + 1)%Lx;
+  int v0m = y*Lx + (Lx + x - 1)%Lx;
+  int vp0 = ((y+1)%Ly)*Lx + x;
+  int vm0 = ((Ly+y-1)%Ly)*Lx + x;
+  out[v00] = norm*in[v00] + delta*(in[v0p] + in[v0m] + in[vp0] + in[vm0]);
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_heat2d", "side length L of the L x L grid (multiple of 32)");
+  hb::require_block_std("hb_heat2d", a.block);
+  hb::require(a.n % 32 == 0 && a.n <= 46336, "hb_heat2d", "n must be a multiple of 32 and <= 46336 (L*L fits in int)");
+  const int Lx = (int)a.n, Ly = (int)a.n;
+  const size_t sites = (size_t)Lx * Ly;
+
+  const float sigma = 0.01;
+  const float xdelta = sigma / (1.0+4.0*sigma);
+  const float xnorm = 1.0/(1.0+4.0*sigma);
+
+  std::vector<float> h_in(sites), h_out(sites);
+  hb::Rng rng(123);
+  for (size_t i = 0; i < sites; i++) h_in[i] = rng.uniform();
+
+  float *d_in, *d_out;
+  CUDA_CHECK(cudaMalloc(&d_in, sites * sizeof(float)));
+  CUDA_CHECK(cudaMalloc(&d_out, sites * sizeof(float)));
+  CUDA_CHECK(cudaMemcpy(d_in, h_in.data(), sites * sizeof(float), cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_out, 0xff, sites * sizeof(float)));
+
+  const long grid = (long)(sites / a.block);
+  auto launch = [&](cudaStream_t s) {
+    dev_lapl_iter<<<grid, a.block, 0, s>>>(d_out, d_in, xdelta, xnorm, Lx, Ly);
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(h_out.data(), d_out, sites * sizeof(float), cudaMemcpyDeviceToHost));
+    for (int y = 0; y < Ly; y++)
+      for (int x = 0; x < Lx; x++) {
+        size_t v00 = (size_t)y*Lx + x;
+        size_t v0p = (size_t)y*Lx + (x + 1)%Lx;
+        size_t v0m = (size_t)y*Lx + (Lx + x - 1)%Lx;
+        size_t vp0 = (size_t)((y+1)%Ly)*Lx + x;
+        size_t vm0 = (size_t)((Ly+y-1)%Ly)*Lx + x;
+        float want = xnorm*h_in[v00] + xdelta*(h_in[v0p] + h_in[v0m] + h_in[vp0] + h_in[vm0]);
+        if (!bench::close_rel(h_out[v00], want, 1e-5, 1e-6)) return false;
+      }
+    return true;
+  };
+  int rc = bench::run("hb_heat2d", a, grid, launch, verify);
+  cudaFree(d_in); cudaFree(d_out);
+  return rc;
+}
+```
+
+
+## Task
+For ONE call of `launch`, give each quantity below as a formula in the variables `n` (problem
+size) and `block` (block size). The grid size is whatever the host code computes; write it in
+terms of n and block.
+
+Formula rules: use only `n`, `block`, numbers, `+ - * / **`, parentheses and the functions
+`log`, `log2`, `sqrt`, `ceil`, `floor`, `min`, `max`. No other names, no Python, no code.
+
+Quantities:
+- fp32_flops: FP32 floating-point operations executed by all threads, counted the way the GPU
+  executes them: add, subtract, multiply = 1 each, fused multiply-add = 2. A division, square root
+  or transcendental function (expf, sinf, ...) compiles (with -O3, no fast-math) into several
+  instructions: count those instructions, not 1.
+- fp64_flops: the same for FP64 (double) operations.
+- int_ops: integer instructions executed by all threads (index arithmetic, comparisons, bit
+  operations, loop counters), approximately.
+- dram_bytes_read, dram_bytes_written: bytes moved between DRAM and the L2 cache. The L2 is
+  5.5 MiB and is flushed before each call, so data that is reused while it is still in the L2 is
+  read from DRAM only once.
+- launches: number of kernel launches in one call of `launch`.
+- syncs_per_block: number of __syncthreads() executed per block.
+
+Also give:
+- access_pattern: one of "coalesced", "strided", "random", "tiled_shared", "mixed";
+- uses_atomics: one of "none", "shared", "global";
+- reuse_notes: one or two sentences on data reuse and caching;
+- checklist: how you counted divisions, transcendental functions and FMAs.
+
+## Answer format
+Return only this JSON object (all formulas are strings):
+{"fp32_flops": "<formula>", "fp64_flops": "<formula>", "int_ops": "<formula>",
+ "dram_bytes_read": "<formula>", "dram_bytes_written": "<formula>",
+ "launches": "<formula>", "syncs_per_block": "<formula>",
+ "access_pattern": "<one of the five>", "uses_atomics": "<none|shared|global>",
+ "reuse_notes": "<text>",
+ "checklist": {"division": "<text>", "transcendentals": "<text>", "fma_counted_as_2": true}}

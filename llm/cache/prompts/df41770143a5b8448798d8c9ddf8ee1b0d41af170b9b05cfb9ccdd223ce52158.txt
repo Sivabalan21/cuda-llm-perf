@@ -1,0 +1,218 @@
+Predict the runtime of a CUDA program on a specific GPU.
+
+## GPU
+- GPU: NVIDIA GeForce RTX 2080 Ti (Turing, compute capability 7.5, sm_75), 68 SMs, SM clock 1350 MHz during all measurements
+- Per SM: 1024 threads max (32 warps), 16 blocks max, 65536 32-bit registers, 64 KiB shared memory (48 KiB max per block)
+- L2 cache: 5.5 MiB; DRAM: 11 GiB GDDR6, 352-bit, 616 GB/s theoretical
+- Measured ceilings on this GPU: DRAM bandwidth 557 GB/s (STREAM triad), FP32 11.3 TFLOP/s (FMA = 2 FLOPs), FP64 304 GFLOP/s
+- Measured launch overhead of an empty kernel: 2.9 us (single launch), 1.9 us (back-to-back launches)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = number of int elements (4 bytes each).
+
+## Source code
+```cuda
+#include <cooperative_groups.h>
+#include <cstdio>
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+
+#include <cstdio>
+#include <cstdlib>
+#include <initializer_list>
+#include <vector>
+
+namespace v1 {
+
+inline std::vector<int> make_input(size_t n) {
+  std::vector<int> x(n);
+  srand(12345);
+  for (size_t i = 0; i < n; i++) x[i] = rand() & 0xFF;
+  return x;
+}
+
+inline bool v2(unsigned int x) { return ((x & (x - 1)) == 0); }
+
+inline void v3(int block, std::initializer_list<int> v4, const char* name) {
+  for (int v : v4)
+    if (v == block) return;
+  fprintf(stderr, "%s: --txt %d txt txt (txt:", name, block);
+  for (int v : v4) fprintf(stderr, " %d", v);
+  fprintf(stderr, ")\n");
+  std::exit(2);
+}
+
+inline std::vector<long long> v5(const std::vector<int>& x, size_t n, size_t v6,
+                                           size_t v7, long v8) {
+  std::vector<long long> v9(v8, 0);
+  for (long b = 0; b < v8; b++) {
+    long long s = 0;
+    for (size_t v10 = (size_t)b * v6; v10 < n; v10 += v7) {
+      size_t end = v10 + v6 < n ? v10 + v6 : n;
+      for (size_t i = v10; i < end; i++) s += x[i];
+      if (v7 == 0) break;
+    }
+    v9[b] = s;
+  }
+  return v9;
+}
+
+inline bool v11(const std::vector<int>& got, const std::vector<long long>& want) {
+  if (got.size() != want.size()) return false;
+  for (size_t i = 0; i < got.size(); i++)
+    if ((long long)got[i] != want[i]) {
+      fprintf(stderr, "txt %zu: txt %d txt %lld\n", i, got[i], want[i]);
+      return false;
+    }
+  return true;
+}
+
+}
+
+namespace cg = cooperative_groups;
+
+template <class v12> struct v13
+{
+    __device__ inline operator v12 *()
+    {
+        extern __shared__ int __smem[];
+        return (v12 *)__smem;
+    }
+
+    __device__ inline operator const v12 *() const
+    {
+        extern __shared__ int __smem[];
+        return (v12 *)__smem;
+    }
+};
+
+template <> struct v13<double>
+{
+    __device__ inline operator double *()
+    {
+        extern __shared__ double __smem_d[];
+        return (double *)__smem_d;
+    }
+
+    __device__ inline operator const double *() const
+    {
+        extern __shared__ double __smem_d[];
+        return (double *)__smem_d;
+    }
+};
+
+template <class v12> __global__ void v14(v12 *v15, v12 *v16, unsigned int n)
+{
+
+    cg::thread_block v17   = cg::this_thread_block();
+    v12               *v18 = v13<v12>();
+
+    unsigned int v19 = threadIdx.x;
+    unsigned int i   = blockIdx.x * blockDim.x + threadIdx.x;
+
+    v18[v19] = (i < n) ? v15[i] : 0;
+
+    cg::sync(v17);
+
+    for (unsigned int s = 1; s < blockDim.x; s *= 2) {
+
+        if ((v19 % (2 * s)) == 0) {
+            v18[v19] += v18[v19 + s];
+        }
+
+        cg::sync(v17);
+    }
+
+    if (v19 == 0)
+        v16[blockIdx.x] = v18[0];
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "prog", "see the prompt");
+  v1::v3(a.block, {64, 128, 256, 512, 1024}, "prog");
+  if (a.n > (1L << 30)) { fprintf(stderr, "prog: n txt be <= 2^30\n"); return 2; }
+  const unsigned int n = (unsigned int)a.n;
+  const std::vector<int> h = v1::make_input(n);
+
+  const int v20 = a.block;
+
+  const long v21 = (long)1 * v20;
+  const long v8 = ((long)n + v21 - 1) / v21;
+
+  const size_t v22 = v20 * sizeof(int);
+
+  int *v23, *v24;
+  CUDA_CHECK(cudaMalloc(&v23, sizeof(int) * (size_t)n));
+  CUDA_CHECK(cudaMalloc(&v24, sizeof(int) * (size_t)v8));
+  CUDA_CHECK(cudaMemcpy(v23, h.data(), sizeof(int) * (size_t)n, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(v24, 0xff, sizeof(int) * (size_t)v8));
+
+  auto launch = [&](cudaStream_t s) { v14<int><<<v8, v20, v22, s>>>(v23, v24, n); };
+  auto verify = [&]() {
+    std::vector<int> got(v8);
+    CUDA_CHECK(cudaMemcpy(got.data(), v24, sizeof(int) * (size_t)v8, cudaMemcpyDeviceToHost));
+
+    return v1::v11(got, v1::v5(h, n, v21, n, v8));
+  };
+  int v25 = bench::run("prog", a, v8, launch, verify);
+  cudaFree(v23); cudaFree(v24);
+  return v25;
+}
+```
+
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 262144 | 64 | 4096 |
+| 262144 | 128 | 2048 |
+| 262144 | 256 | 1024 |
+| 262144 | 512 | 512 |
+| 262144 | 1024 | 256 |
+| 1048576 | 64 | 16384 |
+| 1048576 | 128 | 8192 |
+| 1048576 | 256 | 4096 |
+| 1048576 | 512 | 2048 |
+| 1048576 | 1024 | 1024 |
+| 4194304 | 64 | 65536 |
+| 4194304 | 128 | 32768 |
+| 4194304 | 256 | 16384 |
+| 4194304 | 512 | 8192 |
+| 4194304 | 1024 | 4096 |
+| 16777216 | 64 | 262144 |
+| 16777216 | 128 | 131072 |
+| 16777216 | 256 | 65536 |
+| 16777216 | 512 | 32768 |
+| 16777216 | 1024 | 16384 |
+| 67108864 | 64 | 1048576 |
+| 67108864 | 128 | 524288 |
+| 67108864 | 256 | 262144 |
+| 67108864 | 512 | 131072 |
+| 67108864 | 1024 | 65536 |
+| 268435456 | 64 | 4194304 |
+| 268435456 | 128 | 2097152 |
+| 268435456 | 256 | 1048576 |
+| 268435456 | 512 | 524288 |
+| 268435456 | 1024 | 262144 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.
