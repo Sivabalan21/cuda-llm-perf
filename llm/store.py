@@ -13,6 +13,7 @@ billed=true only for billing "paid" models, which is what the budget counts.
 import datetime as dt
 import hashlib
 import json
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,6 +78,9 @@ def cost_usd(cfg, input_tokens, output_tokens):
     return input_tokens / 1e6 * pin + output_tokens / 1e6 * pout
 
 
+_LOCK = threading.Lock()      # ledger appends and budget checks from parallel workers
+
+
 class Ledger:
     def __init__(self, path=LEDGER):
         self.path = Path(path)
@@ -98,7 +102,7 @@ class Ledger:
     def add(self, **rec):
         rec.setdefault("ts", dt.datetime.now().astimezone().isoformat(timespec="seconds"))
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a", encoding="utf-8", newline="\n") as f:
+        with _LOCK, self.path.open("a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     def check(self, cfg, est_cost, allow_spend, budget):

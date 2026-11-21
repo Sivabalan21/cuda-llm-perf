@@ -21,6 +21,7 @@ direct strategies, results/llm/<run>/preds_<strategy>__<model>.csv (median of th
 valid samples, in us).
 """
 import argparse
+import concurrent.futures as cf
 import datetime as dt
 import json
 import math
@@ -95,7 +96,9 @@ def run_one(cfg, client, ledger, cache, system, prompt, sample, args, meta):
                    cost_usd=0.0, billed=False, **meta)
         return hit["response"], True
     est_cost = ST.cost_usd(cfg, est_tokens(system + prompt), args.assume_output_tokens)
-    ledger.check(cfg, est_cost, args.allow_spend, args.budget)
+    # with parallel workers, up to `workers` calls are in flight: reserve room for all of them
+    ledger.check(cfg, None if est_cost is None else est_cost * getattr(args, "workers", 1), args.allow_spend,
+                 args.budget)
     t0 = time.time()
     try:
         resp = CL.call_with_retries(client, system, prompt, json_mode=True)
@@ -131,7 +134,11 @@ def main(argv=None):
     ap.add_argument("--allow-spend", action="store_true", help="required for billing: paid models")
     ap.add_argument("--budget", type=float, default=0.0, help="USD cap on billed cost in the whole ledger")
     ap.add_argument("--sleep", type=float, default=0.0, help="seconds between uncached calls (free-tier rate limits)")
+    ap.add_argument("--workers", type=int, default=1, help="parallel calls (keep 1 on the free tier)")
     ap.add_argument("--max-errors", type=int, default=3, help="stop after this many failed calls in a row")
+    ap.add_argument("--key-env", default=None,
+                    help="use the API key in this environment variable instead of the model's own (e.g. a credited "
+                         "key); the model is then treated as billing: paid, so --allow-spend and --budget are needed")
     ap.add_argument("--save-prompt", default=None, help="dry run: write the first rendered prompt to this file")
     args = ap.parse_args(argv)
 
@@ -144,7 +151,11 @@ def main(argv=None):
     models = CL.load_models()
     if args.model not in models:
         ap.error(f"unknown model {args.model}; choose from {sorted(models)}")
-    cfg = models[args.model]
+    cfg = dict(models[args.model])
+    if args.key_env:
+        if cfg.get("price_in_per_m") is None:
+            ap.error(f"{args.model} has no verified price in llm/models.yaml; cannot run it on a paid key")
+        cfg.update(api_key_env=args.key_env, billing="paid")
     names = args.kernels or B.kernel_names()
 
     if args.dry_run:
@@ -178,46 +189,67 @@ def main(argv=None):
     client = CL.make_client(cfg)
     ledger, cache = ST.Ledger(), ST.Cache()
     preds, consecutive_errors = {}, 0
+    jobs = []                                       # (name, ctx, system, prompt, sample, meta)
+    for name in names:
+        ctx = build_context(args.strategy, name, args.shots)
+        system, prompt = render(args.strategy, ctx)
+        for s in range(args.samples):
+            meta = {"run": run, "model_cfg": args.model, "kernel": name, "strategy": args.strategy, "sample": s}
+            if "example_names" in ctx:
+                meta["examples"] = ctx["example_names"]
+            jobs.append((name, ctx, system, prompt, s, meta))
+
+    def work(job):
+        name, ctx, system, prompt, s, meta = job
+        resp, cached = run_one(cfg, client, ledger, cache, system, prompt, s, args, meta)
+        if not cached and args.sleep:
+            time.sleep(args.sleep)
+        return resp, cached
+
+    # workers=1 keeps the old one-call-at-a-time behaviour (free tier); more workers for paid tiers
+    pool = cf.ThreadPoolExecutor(max_workers=max(1, args.workers))
+    futures = {pool.submit(work, j): j for j in jobs}
+    code = 0
     with (out / "samples.jsonl").open("a", encoding="utf-8", newline="\n") as f:
-        for name in names:
-            ctx = build_context(args.strategy, name, args.shots)
-            system, prompt = render(args.strategy, ctx)
-            for s in range(args.samples):
-                meta = {"run": run, "model_cfg": args.model, "kernel": name, "strategy": args.strategy, "sample": s}
-                if "example_names" in ctx:
-                    meta["examples"] = ctx["example_names"]
-                try:
-                    resp, cached = run_one(cfg, client, ledger, cache, system, prompt, s, args, meta)
-                except ST.BudgetError as e:
-                    print(f"STOP: {e}", file=sys.stderr)
-                    return 2
-                except CL.DailyQuotaError as e:
-                    print(f"STOP: {e} (finished samples are cached; rerun the same command later)", flush=True)
-                    return 4
-                except CL.LLMError as e:
-                    print(f"{name} sample {s}: ERROR {e}", flush=True)
-                    f.write(json.dumps({**meta, "status": "error", "error": str(e)[:500]}) + "\n")
-                    consecutive_errors += 1
-                    if consecutive_errors >= args.max_errors:
-                        print(f"STOP: {consecutive_errors} errors in a row (quota or outage?); rerun later to resume "
-                              "(finished samples are cached)", file=sys.stderr)
-                        return 3
-                    continue
-                consecutive_errors = 0
-                res = parse_answer(args.strategy, resp["text"], ctx["configs"])
-                rec = {**meta, "model_version": resp.get("model_version"), "cached": cached,
-                       "input_tokens": resp.get("input_tokens"), "output_tokens": resp.get("output_tokens"),
-                       "reasoning_tokens": resp.get("reasoning_tokens"), "finish_reason": resp.get("finish_reason"),
-                       **res}
-                f.write(json.dumps(rec) + "\n")
+        for fut in cf.as_completed(futures):
+            name, ctx, system, prompt, s, meta = futures[fut]
+            try:
+                resp, cached = fut.result()
+            except ST.BudgetError as e:
+                print(f"STOP: {e}", file=sys.stderr, flush=True)
+                code = 2
+                break
+            except CL.DailyQuotaError as e:
+                print(f"STOP: {e} (finished samples are cached; rerun the same command later)", flush=True)
+                code = 4
+                break
+            except CL.LLMError as e:
+                print(f"{name} sample {s}: ERROR {e}", flush=True)
+                f.write(json.dumps({**meta, "status": "error", "error": str(e)[:500]}) + "\n")
                 f.flush()
-                for k, v in res.get("pred_log10_us", {}).items():
-                    preds.setdefault((name, k), []).append(v)
-                print(f"{name} sample {s}: {res['status']}{' (cached)' if cached else ''} "
-                      f"in {resp.get('input_tokens')} out {resp.get('output_tokens')} tokens"
-                      + (f"; problems: {res['problems'][:3]}" if res["problems"] else ""), flush=True)
-                if not cached and args.sleep:
-                    time.sleep(args.sleep)
+                consecutive_errors += 1
+                if consecutive_errors >= args.max_errors:
+                    print(f"STOP: {consecutive_errors} errors in a row (quota or outage?); rerun later to resume "
+                          "(finished samples are cached)", file=sys.stderr, flush=True)
+                    code = 3
+                    break
+                continue
+            consecutive_errors = 0
+            res = parse_answer(args.strategy, resp["text"], ctx["configs"])
+            rec = {**meta, "model_version": resp.get("model_version"), "cached": cached,
+                   "input_tokens": resp.get("input_tokens"), "output_tokens": resp.get("output_tokens"),
+                   "reasoning_tokens": resp.get("reasoning_tokens"), "finish_reason": resp.get("finish_reason"),
+                   **res}
+            f.write(json.dumps(rec) + "\n")
+            f.flush()
+            for k, v in res.get("pred_log10_us", {}).items():
+                preds.setdefault((name, k), []).append(v)
+            print(f"{name} sample {s}: {res['status']}{' (cached)' if cached else ''} "
+                  f"in {resp.get('input_tokens')} out {resp.get('output_tokens')} tokens"
+                  + (f"; problems: {res['problems'][:3]}" if res["problems"] else ""), flush=True)
+    pool.shutdown(wait=code == 0, cancel_futures=True)   # on STOP: drop queued calls (in-flight ones finish)
+    if code:
+        return code
     if args.strategy.startswith("direct") and preds:
         rows = ["kernel,n,block,pred_us,samples"]
         for (name, k), vs in sorted(preds.items()):

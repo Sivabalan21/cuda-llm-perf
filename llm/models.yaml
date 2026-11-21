@@ -14,7 +14,7 @@ gemini-3.1-flash-lite:
   billing: free_tier
   price_in_per_m: 0.25
   price_out_per_m: 1.50
-  price_source: "Gemini pricing page via docs/PROJECT_PLAN.md (fetched 2026-11-19)"
+  price_source: "Gemini pricing page (fetched 2026-11-19; rechecked aistudio.google.com/docs/pricing 2026-11-21)"
   max_output_tokens: 32768
   temperature: null                         # null = provider default
   generation_extra:
@@ -28,7 +28,7 @@ gemini-3.1-flash-lite-think:                # same model with reasoning on (defa
   billing: free_tier
   price_in_per_m: 0.25
   price_out_per_m: 1.50
-  price_source: "Gemini pricing page via docs/PROJECT_PLAN.md (fetched 2026-11-19)"
+  price_source: "Gemini pricing page (fetched 2026-11-19; rechecked aistudio.google.com/docs/pricing 2026-11-21)"
   max_output_tokens: 32768
   temperature: null
   generation_extra:
@@ -40,9 +40,9 @@ gemini-3.5-flash-lite-think:               # second cheap model, its own free qu
   version: 3.5-flash-lite-07-2026           # from the Gemini ListModels API, 2026-11-20
   tier: cheap
   billing: free_tier
-  price_in_per_m: null                      # not verified yet: look up before any paid use
-  price_out_per_m: null
-  price_source: null
+  price_in_per_m: 0.30
+  price_out_per_m: 2.50
+  price_source: "aistudio.google.com/docs/pricing, paid Standard tier (fetched 2026-11-21)"
   max_output_tokens: 32768
   temperature: null
   generation_extra:
@@ -125,3 +125,34 @@ qwen3-coder-30b-a3b:
   price_source: "self-hosted"
   max_output_tokens: 16384
   temperature: 0.7
+
+# ---- credited hackathon key (GEMINI_API_KEY_HACKATHON, Tier 3, project gemini4nyc26nyc-2120); usable until 2026-11-21 21:00 ET
+gemini-3.1-pro-think:                       # frontier tier
+  provider: gemini
+  model_id: gemini-3.1-pro-preview
+  version: 3.1-pro-preview-01-2026          # from the Gemini ListModels API, 2026-11-21
+  api_key_env: GEMINI_API_KEY_HACKATHON
+  tier: frontier
+  billing: paid
+  price_in_per_m: 2.00                      # prompts <= 200k tokens (all of ours)
+  price_out_per_m: 12.00
+  price_source: "aistudio.google.com/docs/pricing, paid Standard tier (fetched 2026-11-21)"
+  max_output_tokens: 32768
+  temperature: null
+  generation_extra:
+    thinkingConfig: {includeThoughts: true, thinkingLevel: high}
+
+gemini-3.8-flash-think:                     # newest Flash (mid tier)
+  provider: gemini
+  model_id: gemini-3.8-flash
+  version: "3.0"                            # as reported by ListModels, 2026-11-21
+  api_key_env: GEMINI_API_KEY_HACKATHON
+  tier: mid
+  billing: paid
+  price_in_per_m: 0.75                      # through 2026-12-31
+  price_out_per_m: 3.75
+  price_source: "aistudio.google.com/docs/pricing, paid Standard tier (fetched 2026-11-21)"
+  max_output_tokens: 32768
+  temperature: null
+  generation_extra:
+    thinkingConfig: {includeThoughts: true, thinkingLevel: high}
