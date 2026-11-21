@@ -137,7 +137,7 @@ gemini-3.1-pro-think:                       # frontier tier
   price_in_per_m: 2.00                      # prompts <= 200k tokens (all of ours)
   price_out_per_m: 12.00
   price_source: "aistudio.google.com/docs/pricing, paid Standard tier (fetched 2026-11-21)"
-  max_output_tokens: 32768
+  max_output_tokens: 65536                  # 32768 truncated 3 of the first 25 zero-shot answers (thinking used it all)
   temperature: null
   generation_extra:
     thinkingConfig: {includeThoughts: true, thinkingLevel: high}

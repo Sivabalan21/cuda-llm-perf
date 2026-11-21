@@ -13,6 +13,7 @@ billed=true only for billing "paid" models, which is what the budget counts.
 import datetime as dt
 import hashlib
 import json
+import os
 import threading
 from pathlib import Path
 
@@ -78,7 +79,41 @@ def cost_usd(cfg, input_tokens, output_tokens):
     return input_tokens / 1e6 * pin + output_tokens / 1e6 * pout
 
 
-_LOCK = threading.Lock()      # ledger appends and budget checks from parallel workers
+_LOCK = threading.Lock()      # ledger appends from parallel workers in one process
+
+
+class _FileLock:
+    """Exclusive lock on <path>.lock across processes (several runs share one ledger).
+    Without it, concurrent appends on Windows can overwrite each other's lines."""
+
+    def __init__(self, path):
+        self.path = Path(str(path) + ".lock")
+
+    def __enter__(self):
+        self.f = open(self.path, "a+b")
+        if os.name == "nt":
+            import msvcrt
+            while True:
+                try:
+                    self.f.seek(0)
+                    msvcrt.locking(self.f.fileno(), msvcrt.LK_LOCK, 1)   # retries for ~10 s, then OSError
+                    break
+                except OSError:
+                    continue
+        else:
+            import fcntl
+            fcntl.flock(self.f, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc):
+        if os.name == "nt":
+            import msvcrt
+            self.f.seek(0)
+            msvcrt.locking(self.f.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(self.f, fcntl.LOCK_UN)
+        self.f.close()
 
 
 class Ledger:
@@ -102,8 +137,10 @@ class Ledger:
     def add(self, **rec):
         rec.setdefault("ts", dt.datetime.now().astimezone().isoformat(timespec="seconds"))
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with _LOCK, self.path.open("a", encoding="utf-8", newline="\n") as f:
+        with _LOCK, _FileLock(self.path), self.path.open("a", encoding="utf-8", newline="\n") as f:
+            f.seek(0, os.SEEK_END)
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            f.flush()
 
     def check(self, cfg, est_cost, allow_spend, budget):
         """Raise BudgetError unless this call may run."""
