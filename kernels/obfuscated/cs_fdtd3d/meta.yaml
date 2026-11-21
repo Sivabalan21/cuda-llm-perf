@@ -1,0 +1,60 @@
+name: cs_fdtd3d
+original: cs_fdtd3d
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: inner edge N (multiple of 32) of an N^3 float volume with a 4-cell halo
+  on every side; input and output volumes
+renamed: 52
+mapping:
+  k_blockDimX: v1
+  k_blockDimMaxY: v2
+  RADIUS: v3
+  stencil: v4
+  FiniteDifferencesKernel: v5
+  output: v6
+  input: v7
+  dimx: v8
+  dimy: v9
+  dimz: v10
+  validr: v11
+  validw: v12
+  gtidx: v13
+  gtidy: v14
+  ltidx: v15
+  ltidy: v16
+  workx: v17
+  worky: v18
+  cta: v19
+  tile: v20
+  stride_y: v21
+  stride_z: v22
+  inputIndex: v23
+  outputIndex: v24
+  infront: v25
+  behind: v26
+  current: v27
+  tx: v28
+  ty: v29
+  iz: v30
+  value: v31
+  by: v32
+  ox: v33
+  oy: v34
+  oz: v35
+  volumeSize: v36
+  padding: v37
+  paddedVolumeSize: v38
+  hIn: v39
+  hOut: v40
+  coeff: v41
+  bufferIn: v42
+  bufferOut: v43
+  bufferSrc: v44
+  bufferDst: v45
+  dimBlock: v46
+  dimGrid: v47
+  sy: v48
+  sz: v49
+  c: v50
+  extra: v51
+  rc: v52

@@ -1,0 +1,43 @@
+name: hb_haversine
+original: hb_haversine
+origin: obfuscated
+original_origin: hecbench
+n_meaning: number of elements (double4 in + double out = 40 B per element)
+renamed: 36
+mapping:
+  hb: v1
+  Rng: v2
+  seed: v3
+  u32: v4
+  uniform: v5
+  uniform_d: v6
+  below: v7
+  block2d: v8
+  threads: v9
+  require_block: v10
+  allowed: v11
+  require_block_std: v12
+  require: v13
+  cond: v14
+  msg: v15
+  DEGREE_TO_RADIAN: v16
+  RADIAN_TO_DEGREE: v17
+  EARTH_RADIUS_KM: v18
+  compute_haversine_distance: v19
+  p: v20
+  distance: v21
+  ay: v22
+  ax: v23
+  by: v24
+  bx: v25
+  sinysqrd: v26
+  sinxsqrd: v27
+  scale: v28
+  h_p: v29
+  h_d: v30
+  rng: v31
+  ref: v32
+  c: v33
+  d_p: v34
+  d_d: v35
+  rc: v36

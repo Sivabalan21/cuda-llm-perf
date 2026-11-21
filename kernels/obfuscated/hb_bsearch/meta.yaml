@@ -1,0 +1,43 @@
+name: hb_bsearch
+original: hb_bsearch
+origin: obfuscated
+original_origin: hecbench
+n_meaning: length n of a float array with ascending values; 2n float inputs are processed
+  against it (4n + 8n + 16n = 28 B per n)
+renamed: 35
+mapping:
+  hb: v1
+  Rng: v2
+  seed: v3
+  u32: v4
+  uniform: v5
+  uniform_d: v6
+  below: v7
+  block2d: v8
+  threads: v9
+  require_block: v10
+  allowed: v11
+  require_block_std: v12
+  require: v13
+  cond: v14
+  msg: v15
+  Real_t: v16
+  T: v17
+  kernel_BS: v18
+  acc_a: v19
+  acc_z: v20
+  acc_r: v21
+  zSize: v22
+  low: v23
+  high: v24
+  mid: v25
+  aSize: v26
+  N: v27
+  h_a: v28
+  h_z: v29
+  h_r: v30
+  rng: v31
+  d_a: v32
+  d_z: v33
+  d_r: v34
+  rc: v35

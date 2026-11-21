@@ -1,0 +1,42 @@
+name: hb_spmv_csr
+original: hb_spmv_csr
+origin: obfuscated
+original_origin: hecbench
+n_meaning: rows of a square random sparse matrix with 16..48 (mean 32) nonzeros per
+  row, CSR with 64-bit indices (~400 B per row including the input and output vectors)
+renamed: 34
+mapping:
+  hb: v1
+  Rng: v2
+  seed: v3
+  u32: v4
+  uniform: v5
+  uniform_d: v6
+  below: v7
+  block2d: v8
+  threads: v9
+  require_block: v10
+  allowed: v11
+  require_block_std: v12
+  require: v13
+  cond: v14
+  msg: v15
+  REAL: v16
+  mv_csr: v17
+  num_rows: v18
+  row_indices: v19
+  col_indices: v20
+  values: v21
+  row_start: v22
+  row_end: v23
+  temp: v24
+  rng: v25
+  nnz: v26
+  d_row_indices: v27
+  d_col_indices: v28
+  d_values: v29
+  d_x: v30
+  d_y: v31
+  mag: v32
+  extra: v33
+  rc: v34

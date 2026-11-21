@@ -1,0 +1,32 @@
+name: cs_reduce0
+original: cs_reduce0
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: number of int elements (4 bytes each)
+renamed: 25
+mapping:
+  samples_reduction: v1
+  is_pow2: v2
+  require_block: v3
+  valid: v4
+  cpu_partials: v5
+  chunk: v6
+  step: v7
+  blocks: v8
+  p: v9
+  base: v10
+  equal_partials: v11
+  T: v12
+  SharedMemory: v13
+  reduce0: v14
+  g_idata: v15
+  g_odata: v16
+  cta: v17
+  sdata: v18
+  tid: v19
+  threads: v20
+  per_block: v21
+  smem: v22
+  d_idata: v23
+  d_odata: v24
+  rc: v25

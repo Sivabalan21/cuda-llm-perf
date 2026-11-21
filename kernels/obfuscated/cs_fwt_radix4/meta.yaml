@@ -1,0 +1,31 @@
+name: cs_fwt_radix4
+original: cs_fwt_radix4
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: array length (power of two >= 4096); one pass with stride n/4
+renamed: 24
+mapping:
+  fwtBatch2Kernel: v1
+  d_Output: v2
+  d_Input: v3
+  stride: v4
+  N: v5
+  d_Src: v6
+  d_Dst: v7
+  i0: v8
+  i1: v9
+  i2: v10
+  i3: v11
+  D0: v12
+  D1: v13
+  D2: v14
+  D3: v15
+  T: v16
+  threads: v17
+  hIn: v18
+  hOut: v19
+  d_In: v20
+  d_Out: v21
+  idx: v22
+  extra: v23
+  rc: v24

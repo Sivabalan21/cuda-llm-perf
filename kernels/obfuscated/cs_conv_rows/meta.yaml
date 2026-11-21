@@ -1,0 +1,38 @@
+name: cs_conv_rows
+original: cs_conv_rows
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: N for an N x N float input array and an N x N float output array (N multiple
+  of 128)
+renamed: 30
+mapping:
+  KERNEL_RADIUS: v1
+  KERNEL_LENGTH: v2
+  c_Kernel: v3
+  ROWS_BLOCKDIM_X: v4
+  ROWS_RESULT_STEPS: v5
+  ROWS_HALO_STEPS: v6
+  ROWS_BLOCKDIM_Y: v7
+  convolutionRowsKernel: v8
+  d_Dst: v9
+  d_Src: v10
+  imageW: v11
+  imageH: v12
+  pitch: v13
+  cta: v14
+  s_Data: v15
+  baseX: v16
+  baseY: v17
+  j: v18
+  Y: v19
+  launch_rows: v20
+  W: v21
+  H: v22
+  npix: v23
+  hK: v24
+  hIn: v25
+  hOut: v26
+  d_In: v27
+  d_Out: v28
+  extra: v29
+  rc: v30

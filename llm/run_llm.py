@@ -56,8 +56,8 @@ def render(strategy, ctx):
     return system, env().get_template(f"{strategy}.j2").render(**ctx)
 
 
-def build_context(strategy, name, shots=2):
-    ctx = CX.context(name)
+def build_context(strategy, name, shots=2, variant=None):
+    ctx = CX.context(name, variant=variant)
     if strategy == "direct_fewshot":
         from llm import retrieve
         ctx["example_names"] = retrieve.neighbors(name, k=shots)          # training folds only
@@ -139,6 +139,8 @@ def main(argv=None):
     ap.add_argument("--key-env", default=None,
                     help="use the API key in this environment variable instead of the model's own (e.g. a credited "
                          "key); the model is then treated as billing: paid, so --allow-spend and --budget are needed")
+    ap.add_argument("--variant", choices=["obfuscated"], default=None,
+                    help="step 13: use kernels/obfuscated/<name> (renamed identifiers, neutral n meaning)")
     ap.add_argument("--save-prompt", default=None, help="dry run: write the first rendered prompt to this file")
     args = ap.parse_args(argv)
 
@@ -156,7 +158,16 @@ def main(argv=None):
         if cfg.get("price_in_per_m") is None:
             ap.error(f"{args.model} has no verified price in llm/models.yaml; cannot run it on a paid key")
         cfg.update(api_key_env=args.key_env, billing="paid")
-    names = args.kernels or B.kernel_names()
+    if args.variant == "obfuscated":
+        if args.strategy == "direct_fewshot":
+            ap.error("--variant obfuscated: use direct_zero or direct_cot (retrieval would key on the original code)")
+        avail = sorted(p.name for p in CX.OBF_DIR.iterdir() if (p / "k.cu").exists())
+        names = args.kernels or avail
+        missing = sorted(set(names) - set(avail))
+        if missing:
+            ap.error(f"no obfuscated copy of {missing}; run python llm/obfuscate.py")
+    else:
+        names = args.kernels or B.kernel_names()
 
     if args.dry_run:
         tot_in = 0
@@ -164,7 +175,7 @@ def main(argv=None):
         print(f"{'kernel':<24} {'configs':>7} {'prompt chars':>12} {'est. in tokens':>14}" +
               ("  exact tokens" if counter else ""))
         for i, name in enumerate(names):
-            ctx = build_context(args.strategy, name, args.shots)
+            ctx = build_context(args.strategy, name, args.shots, args.variant)
             system, prompt = render(args.strategy, ctx)
             if i == 0 and args.save_prompt:
                 Path(args.save_prompt).write_text(system + "\n\n" + prompt, encoding="utf-8")
@@ -191,10 +202,12 @@ def main(argv=None):
     preds, consecutive_errors = {}, 0
     jobs = []                                       # (name, ctx, system, prompt, sample, meta)
     for name in names:
-        ctx = build_context(args.strategy, name, args.shots)
+        ctx = build_context(args.strategy, name, args.shots, args.variant)
         system, prompt = render(args.strategy, ctx)
         for s in range(args.samples):
             meta = {"run": run, "model_cfg": args.model, "kernel": name, "strategy": args.strategy, "sample": s}
+            if args.variant:
+                meta["variant"] = args.variant
             if "example_names" in ctx:
                 meta["examples"] = ctx["example_names"]
             jobs.append((name, ctx, system, prompt, s, meta))

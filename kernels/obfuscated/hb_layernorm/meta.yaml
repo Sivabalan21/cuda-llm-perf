@@ -1,0 +1,45 @@
+name: hb_layernorm
+original: hb_layernorm
+origin: obfuscated
+original_origin: hecbench
+n_meaning: number of rows; each row has 768 floats (in + out = 6144 B per row, plus
+  two floats per row)
+renamed: 37
+mapping:
+  hb: v1
+  Rng: v2
+  seed: v3
+  u32: v4
+  uniform: v5
+  uniform_d: v6
+  below: v7
+  block2d: v8
+  threads: v9
+  require_block: v10
+  allowed: v11
+  require_block_std: v12
+  require: v13
+  cond: v14
+  msg: v15
+  CHANNELS: v16
+  layernorm_forward_kernel1: v17
+  rstd: v18
+  inp: v19
+  weight: v20
+  bias: v21
+  N: v22
+  C: v23
+  warp: v24
+  idx: v25
+  diff: v26
+  c: v27
+  nel: v28
+  rng: v29
+  d_out: v30
+  d_mean: v31
+  d_rstd: v32
+  d_inp: v33
+  d_weight: v34
+  d_bias: v35
+  extra: v36
+  rc: v37

@@ -134,8 +134,20 @@ def config_table(cfgs):
     return "\n".join(lines)
 
 
-def context(name, dataset=DATASET):
-    m = meta(name)
+OBF_DIR = ROOT / "kernels" / "obfuscated"
+
+
+def context(name, dataset=DATASET, variant=None):
+    """Prompt context. variant='obfuscated' uses kernels/obfuscated/<name> (renamed source, neutral n meaning);
+    the configurations (and runtime labels) are those of the original kernel."""
     cfgs = configs(name, dataset)
-    return {"name": name, "n_meaning": m["n_meaning"], "source": kernel_source(name), "gpu": gpu_block(),
+    if variant == "obfuscated":
+        d = OBF_DIR / name
+        m = yaml.safe_load((d / "meta.yaml").read_text(encoding="utf-8"))
+        source = (d / "k.cu").read_text(encoding="utf-8")
+    elif variant is None:
+        m, source = meta(name), kernel_source(name)
+    else:
+        raise ValueError(f"unknown variant {variant!r}")
+    return {"name": name, "n_meaning": m["n_meaning"], "source": source, "gpu": gpu_block(),
             "protocol": PROTOCOL, "configs": cfgs, "config_table": config_table(cfgs)}

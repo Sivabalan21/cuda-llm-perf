@@ -1,0 +1,54 @@
+name: cs_recursive_gaussian
+original: cs_recursive_gaussian
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: N for an N x N array of 4-byte values (4 x 8-bit channels); input and output
+  arrays
+renamed: 46
+mapping:
+  CLAMP_TO_EDGE: v1
+  rgbaFloatToInt: v2
+  rgba: v3
+  rgbaIntToFloat: v4
+  c: v5
+  d_recursiveGaussian_rgba: v6
+  id: v7
+  od: v8
+  a0: v9
+  a1: v10
+  a2: v11
+  a3: v12
+  b1: v13
+  b2: v14
+  coefp: v15
+  coefn: v16
+  xp: v17
+  yp: v18
+  yb: v19
+  xc: v20
+  yc: v21
+  xn: v22
+  xa: v23
+  yn: v24
+  ya: v25
+  sat_h: v26
+  rgbaFloatToInt_h: v27
+  rgbaIntToFloat_h: v28
+  columns_cpu: v29
+  width: v30
+  height: v31
+  npix: v32
+  sigma: v33
+  nsigma: v34
+  alpha: v35
+  ema: v36
+  ema2: v37
+  hIn: v38
+  hOut: v39
+  hRef: v40
+  d_img: v41
+  d_temp: v42
+  nthreads: v43
+  blocks: v44
+  g: v45
+  rc: v46

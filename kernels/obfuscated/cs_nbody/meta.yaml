@@ -1,0 +1,81 @@
+name: cs_nbody
+original: cs_nbody
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: number of items (multiple of 1024); each item has two float4 values (position-like
+  and velocity-like, 16 B each)
+renamed: 73
+mapping:
+  T: v1
+  vec3: v2
+  Type: v3
+  vec4: v4
+  softeningSquared: v5
+  softeningSquared_fp64: v6
+  SharedMemory: v7
+  rsqrt_T: v8
+  SX: v9
+  sharedPos: v10
+  SX_SUM: v11
+  j: v12
+  getSofteningSquared: v13
+  bodyBodyInteraction: v14
+  ai: v15
+  bi: v16
+  bj: v17
+  distSqr: v18
+  invDist: v19
+  invDistCube: v20
+  computeBodyAccel: v21
+  bodyPos: v22
+  positions: v23
+  numTiles: v24
+  cta: v25
+  acc: v26
+  tile: v27
+  counter: v28
+  integrateBodies: v29
+  newPos: v30
+  oldPos: v31
+  vel: v32
+  deviceOffset: v33
+  deviceNumBodies: v34
+  deltaTime: v35
+  damping: v36
+  index: v37
+  position: v38
+  accel: v39
+  velocity: v40
+  threads: v41
+  softening: v42
+  softSq: v43
+  softSq_d: v44
+  hPos: v45
+  hVel: v46
+  hNewPos: v47
+  hVelOut: v48
+  urand: v49
+  d_oldPos: v50
+  d_newPos: v51
+  d_vel: v52
+  blocks: v53
+  smem: v54
+  launches: v55
+  eps: v56
+  nsample: v57
+  si: v58
+  pi: v59
+  mag: v60
+  pj: v61
+  d2: v62
+  inv: v63
+  c: v64
+  v0: v65
+  vg: v66
+  p0: v67
+  pg: v68
+  want_v: v69
+  tol_v: v70
+  want_p: v71
+  extra: v72
+  rc: v73

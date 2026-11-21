@@ -1,0 +1,74 @@
+name: cs_black_scholes
+original: cs_black_scholes
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: number of elements (even); 5 float arrays of n (3 inputs, 2 outputs)
+renamed: 67
+mapping:
+  cndGPU: v1
+  A1: v2
+  A2: v3
+  A3: v4
+  A4: v5
+  A5: v6
+  RSQRT2PI: v7
+  K: v8
+  cnd: v9
+  BlackScholesBodyGPU: v10
+  CallResult: v11
+  PutResult: v12
+  S: v13
+  X: v14
+  T: v15
+  R: v16
+  V: v17
+  sqrtT: v18
+  expRT: v19
+  d1: v20
+  d2: v21
+  CNDD1: v22
+  CNDD2: v23
+  BlackScholesGPU: v24
+  d_CallResult: v25
+  d_PutResult: v26
+  d_StockPrice: v27
+  d_OptionStrike: v28
+  d_OptionYears: v29
+  Riskfree: v30
+  Volatility: v31
+  optN: v32
+  callResult1: v33
+  callResult2: v34
+  putResult1: v35
+  putResult2: v36
+  CND: v37
+  BlackScholesBodyCPU: v38
+  call: v39
+  put: v40
+  RandFloat: v41
+  low: v42
+  high: v43
+  RISKFREE: v44
+  VOLATILITY: v45
+  hS: v46
+  hX: v47
+  hT: v48
+  hCall: v49
+  hPut: v50
+  d_Call: v51
+  d_Put: v52
+  d_S: v53
+  d_X: v54
+  d_T: v55
+  threads: v56
+  blocks: v57
+  dc: v58
+  rc_: v59
+  dp: v60
+  rp: v61
+  maxd: v62
+  ec: v63
+  ep: v64
+  l1c: v65
+  l1p: v66
+  rc: v67

@@ -1,0 +1,43 @@
+name: cs_reduce6
+original: cs_reduce6
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: number of int elements (4 bytes each)
+renamed: 36
+mapping:
+  samples_reduction: v1
+  is_pow2: v2
+  require_block: v3
+  valid: v4
+  cpu_partials: v5
+  chunk: v6
+  step: v7
+  blocks: v8
+  p: v9
+  base: v10
+  equal_partials: v11
+  T: v12
+  SharedMemory: v13
+  blockSize: v14
+  nIsPow2: v15
+  reduce6: v16
+  g_idata: v17
+  g_odata: v18
+  cta: v19
+  sdata: v20
+  tid: v21
+  gridSize: v22
+  mySum: v23
+  tile32: v24
+  offset: v25
+  launch_reduce6: v26
+  pow2: v27
+  smem: v28
+  d_idata: v29
+  d_odata: v30
+  threads: v31
+  sms: v32
+  max_thr_sm: v33
+  max_blocks: v34
+  extra: v35
+  rc: v36

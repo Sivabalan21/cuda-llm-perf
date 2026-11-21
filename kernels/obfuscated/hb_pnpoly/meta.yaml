@@ -1,0 +1,48 @@
+name: hb_pnpoly
+original: hb_pnpoly
+origin: obfuscated
+original_origin: hecbench
+n_meaning: number of float2 inputs, each tested against a fixed array of 600 float2
+  values (float2 in + int out = 12 B per input)
+renamed: 40
+mapping:
+  hb: v1
+  Rng: v2
+  seed: v3
+  u32: v4
+  uniform: v5
+  uniform_d: v6
+  below: v7
+  block2d: v8
+  threads: v9
+  require_block: v10
+  allowed: v11
+  require_block_std: v12
+  require: v13
+  cond: v14
+  msg: v15
+  VERTICES: v16
+  pnpoly_base: v17
+  bitmap: v18
+  point: v19
+  vertex: v20
+  c: v21
+  p: v22
+  j: v23
+  vj: v24
+  vk: v25
+  slope: v26
+  pnpoly_cpu: v27
+  c_plain: v28
+  c_fma: v29
+  prod: v30
+  nPoints: v31
+  rng: v32
+  rng_v: v33
+  distribution: v34
+  distribution_v: v35
+  d_point: v36
+  d_vertex: v37
+  d_bitmap: v38
+  step: v39
+  rc: v40

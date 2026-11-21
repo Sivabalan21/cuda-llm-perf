@@ -1,0 +1,60 @@
+name: hb_lombscargle
+original: hb_lombscargle
+origin: obfuscated
+original_origin: hecbench
+n_meaning: number of outputs (float in + float out = 8 B each); a fixed pair of 1000-element
+  float arrays (8 KB) is also input
+renamed: 52
+mapping:
+  hb: v1
+  Rng: v2
+  seed: v3
+  u32: v4
+  uniform: v5
+  uniform_d: v6
+  below: v7
+  block2d: v8
+  threads: v9
+  require_block: v10
+  allowed: v11
+  require_block_std: v12
+  require: v13
+  cond: v14
+  msg: v15
+  lombscargle: v16
+  x_shape: v17
+  freqs_shape: v18
+  freqs: v19
+  pgram: v20
+  y_dot: v21
+  tx: v22
+  stride: v23
+  tid: v24
+  freq: v25
+  xc: v26
+  xs: v27
+  cc: v28
+  cs: v29
+  c: v30
+  j: v31
+  c_tau: v32
+  s_tau: v33
+  tau: v34
+  c_tau2: v35
+  s_tau2: v36
+  cs_tau: v37
+  lombscargle_ref: v38
+  arg: v39
+  p1: v40
+  p2: v41
+  A: v42
+  phi: v43
+  p: v44
+  d_x: v45
+  d_y: v46
+  d_f: v47
+  d_p: v48
+  step: v49
+  maxref: v50
+  extra: v51
+  rc: v52

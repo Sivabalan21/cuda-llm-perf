@@ -1,0 +1,31 @@
+name: cs_scalar_prod
+original: cs_scalar_prod
+origin: obfuscated
+original_origin: cuda_samples
+n_meaning: number of pairs of 4096-float arrays
+renamed: 24
+mapping:
+  IMUL: v1
+  ACCUM_N: v2
+  scalarProdGPU: v3
+  d_C: v4
+  d_A: v5
+  d_B: v6
+  vectorN: v7
+  elementN: v8
+  cta: v9
+  accumResult: v10
+  vec: v11
+  vectorBase: v12
+  vectorEnd: v13
+  iAccum: v14
+  stride: v15
+  ELEMENT_N: v16
+  GRID: v17
+  data_n: v18
+  hA: v19
+  hB: v20
+  hC: v21
+  threads: v22
+  extra: v23
+  rc: v24
