@@ -65,6 +65,24 @@ def build_context(strategy, name, shots=2, variant=None):
     return ctx
 
 
+ABLATIONS = {
+    # step 16 ablations: remove one part of the prompt context
+    "no_gpu": "GPU specifications and measured ceilings removed (generic 'an NVIDIA GPU')",
+    "no_grid": "grid column removed from the configuration table (n and block only)",
+}
+
+
+def ablate(ctx, which):
+    if which == "no_gpu":
+        ctx["gpu"] = "- GPU: an NVIDIA GPU (model and specifications not given)"
+    elif which == "no_grid":
+        rows = ["| n | block |", "|---|---|"] + [f"| {n} | {b} |" for n, b, _ in ctx["configs"]]
+        ctx["config_table"] = "\n".join(rows)
+    elif which:
+        raise ValueError(f"unknown ablation {which!r}")
+    return ctx
+
+
 def est_tokens(text):
     return int(len(text) / CHARS_PER_TOKEN) + 1
 
@@ -141,6 +159,7 @@ def main(argv=None):
                          "key); the model is then treated as billing: paid, so --allow-spend and --budget are needed")
     ap.add_argument("--variant", choices=["obfuscated"], default=None,
                     help="step 13: use kernels/obfuscated/<name> (renamed identifiers, neutral n meaning)")
+    ap.add_argument("--ablate", choices=sorted(ABLATIONS), default=None, help="step 16: remove one prompt part")
     ap.add_argument("--save-prompt", default=None, help="dry run: write the first rendered prompt to this file")
     args = ap.parse_args(argv)
 
@@ -175,7 +194,7 @@ def main(argv=None):
         print(f"{'kernel':<24} {'configs':>7} {'prompt chars':>12} {'est. in tokens':>14}" +
               ("  exact tokens" if counter else ""))
         for i, name in enumerate(names):
-            ctx = build_context(args.strategy, name, args.shots, args.variant)
+            ctx = ablate(build_context(args.strategy, name, args.shots, args.variant), args.ablate)
             system, prompt = render(args.strategy, ctx)
             if i == 0 and args.save_prompt:
                 Path(args.save_prompt).write_text(system + "\n\n" + prompt, encoding="utf-8")
@@ -202,12 +221,14 @@ def main(argv=None):
     preds, consecutive_errors = {}, 0
     jobs = []                                       # (name, ctx, system, prompt, sample, meta)
     for name in names:
-        ctx = build_context(args.strategy, name, args.shots, args.variant)
+        ctx = ablate(build_context(args.strategy, name, args.shots, args.variant), args.ablate)
         system, prompt = render(args.strategy, ctx)
         for s in range(args.samples):
             meta = {"run": run, "model_cfg": args.model, "kernel": name, "strategy": args.strategy, "sample": s}
             if args.variant:
                 meta["variant"] = args.variant
+            if args.ablate:
+                meta["ablation"] = args.ablate
             if "example_names" in ctx:
                 meta["examples"] = ctx["example_names"]
             jobs.append((name, ctx, system, prompt, s, meta))
