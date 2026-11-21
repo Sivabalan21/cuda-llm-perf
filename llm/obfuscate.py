@@ -139,9 +139,25 @@ def obfuscate(src, kernel_name, keep=None):
     # the program's own description of n (2nd string of bench::parse) would leak the algorithm
     s = re.sub(r'(bench::parse\(\s*argc\s*,\s*argv\s*,\s*"prog"\s*,\s*)"(?:\\.|[^"\\])*"', r'\1"see the prompt"', s)
     s = s.replace('#include "bench_util.cuh"', '#include "bench_util.cuh"   // timing harness (see above)', 1)
+    s = _hoist_includes(s)
     s = re.sub(r"[ \t]+\n", "\n", s)
     s = re.sub(r"\n{3,}", "\n\n", s)
     return s.strip() + "\n", mapping
+
+
+def _hoist_includes(s):
+    """Move #include lines that follow a #define above the first #define. Renamed macros (v1, v2, ...)
+    would otherwise rewrite same-named identifiers inside CUDA headers (cuda_fp16.hpp uses v1, v2)."""
+    lines = s.split("\n")
+    first = next((i for i, ln in enumerate(lines) if ln.lstrip().startswith("#define")), None)
+    if first is None:
+        return s
+    late = [i for i, ln in enumerate(lines) if i > first and ln.lstrip().startswith("#include")]
+    if not late:
+        return s
+    moved = [lines[i] for i in late]
+    rest = [ln for i, ln in enumerate(lines) if i not in set(late)]
+    return "\n".join(rest[:first] + moved + rest[first:])
 
 
 def leaks(src, original_names):
@@ -193,8 +209,8 @@ def build_and_check(names, block=256):
             for exe_i in (B.binary(name), exe):
                 r = subprocess.run([str(exe_i), "--n", str(n), "--block", str(block), "--check"],
                                    capture_output=True, text=True)
-                line = next((ln for ln in r.stdout.splitlines() if ln.startswith("{")), "{}")
-                oks.append(r.returncode == 0 and json.loads(line).get("correct") is True)
+                # read "correct" directly: blanked strings can make the program's extra JSON fields invalid
+                oks.append(r.returncode == 0 and bool(re.search(r'"correct":\s*true', r.stdout)))
         ok = all(oks) and same_res
         bad += not ok
         print(f"{name:<24} correct {sum(oks)}/{len(oks)}  same ptxas usage: {same_res}  -> {'OK' if ok else 'CHECK'}")

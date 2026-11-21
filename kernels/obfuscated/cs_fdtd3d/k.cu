@@ -5,10 +5,9 @@
 
 #include "bench_util.cuh"   // timing harness (see above)
 
+#include <cooperative_groups.h>
 #define v1    32
 #define v2 16
-
-#include <cooperative_groups.h>
 
 namespace cg = cooperative_groups;
 
