@@ -148,3 +148,8 @@ vec_mul sample 2: ok in 1807 out 14592 tokens
 vec_mul sample 1: ok in 1807 out 26378 tokens
 vec_mul sample 0: ok in 1807 out 24716 tokens
 vec_fdividef sample 1: ok in 1830 out 29070 tokens
+write_chars sample 0: ok in 3301 out 29882 tokens
+write_chars sample 1: ok in 3301 out 30444 tokens
+write_chars sample 2: ok in 3301 out 31324 tokens
+ledger for gemini-3.1-pro-preview: {'calls': 1076, 'cached': 3, 'errors': 0, 'input_tokens': 4130653, 'output_tokens': 26122120, 'cost_usd': 321.7267459999995, 'billed_usd': 321.7267459999995}
+abl pro no_grid exit 0
