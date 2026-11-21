@@ -15,3 +15,8 @@
 | gemini-3.1-flash-lite-think | dram write bytes | 1485 | 0.238 | +0.012 | 0.33 | 0.52 | 3 | 0 |
 | gemini-3.1-flash-lite-think | dram bytes | 1488 | 0.038 | +0.008 | 0.54 | 0.89 | 0 | 0 |
 | gemini-3.1-flash-lite-think | integer instructions | 1488 | 0.291 | -0.062 | 0.01 | 0.51 | 0 | 0 |
+| gemma-4-31b | flops (fp32 + fp64) | 954 | 0.013 | +0.000 | 0.60 | 0.87 | 30 | 0 |
+| gemma-4-31b | dram read bytes | 1488 | 0.001 | -0.001 | 0.84 | 0.90 | 0 | 0 |
+| gemma-4-31b | dram write bytes | 1485 | 0.240 | +0.012 | 0.33 | 0.52 | 3 | 0 |
+| gemma-4-31b | dram bytes | 1488 | 0.033 | +0.005 | 0.56 | 0.91 | 0 | 0 |
+| gemma-4-31b | integer instructions | 1488 | 0.288 | +0.000 | 0.08 | 0.54 | 0 | 0 |

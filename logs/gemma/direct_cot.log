@@ -1,0 +1,25 @@
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 22 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+=== restart workers 2 Sat Nov 21 15:26:03 EST 2026

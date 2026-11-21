@@ -1,0 +1,201 @@
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+
+  retry 1/5 in 22 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 22 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+=== restart workers 2 Sat Nov 21 15:26:03 EST 2026
+=== restart K=3 workers 4 Sat Nov 21 15:26:17 EST 2026
+  retry 1/5 in 37 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 37 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 58 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 58 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+count_chars sample 0: ok in 3237 out 8736 tokens
+cs_black_scholes sample 0: ok in 3905 out 6461 tokens
+  retry 1/5 in 58 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+count_chars sample 1: ok in 3237 out 10407 tokens
+  retry 2/5 in 58 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+count_chars sample 2: ok in 3237 out 9783 tokens
+cs_black_scholes sample 1: ok in 3905 out 7442 tokens
+cs_conv_cols sample 0: ok in 3235 out 6848 tokens
+cs_conv_cols sample 1: ok in 3235 out 7524 tokens
+  retry 1/5 in 57 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_conv_cols sample 2: ok in 3235 out 7945 tokens
+cs_black_scholes sample 2: ok in 3905 out 10361 tokens
+  retry 1/5 in 8 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 3/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_conv_rows sample 0: ok in 3291 out 9865 tokens
+  retry 4/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_conv_rows sample 1: ok in 3291 out 7306 tokens
+  retry 5/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+cs_conv_rows sample 2: ok in 3291 out 7770 tokens
+=== restart K=3 workers 1 Sat Nov 21 15:41:23 EST 2026
+count_chars sample 0: ok (cached) in 3237 out 8736 tokens
+count_chars sample 1: ok (cached) in 3237 out 10407 tokens
+count_chars sample 2: ok (cached) in 3237 out 9783 tokens
+cs_black_scholes sample 0: ok (cached) in 3905 out 6461 tokens
+cs_black_scholes sample 1: ok (cached) in 3905 out 7442 tokens
+cs_black_scholes sample 2: ok (cached) in 3905 out 10361 tokens
+cs_conv_cols sample 0: ok (cached) in 3235 out 6848 tokens
+cs_conv_cols sample 1: ok (cached) in 3235 out 7524 tokens
+cs_conv_cols sample 2: ok (cached) in 3235 out 7945 tokens
+cs_conv_rows sample 0: ok (cached) in 3291 out 9865 tokens
+cs_conv_rows sample 1: ok (cached) in 3291 out 7306 tokens
+cs_conv_rows sample 2: ok (cached) in 3291 out 7770 tokens
+cs_fdtd3d sample 0: ok in 3324 out 7398 tokens
+cs_fdtd3d sample 1: ok in 3324 out 8006 tokens
+=== restart K=3 workers 3 Sat Nov 21 15:51:12 EST 2026
+count_chars sample 0: ok (cached) in 3237 out 8736 tokens
+count_chars sample 1: ok (cached) in 3237 out 10407 tokens
+count_chars sample 2: ok (cached) in 3237 out 9783 tokens
+cs_black_scholes sample 0: ok (cached) in 3905 out 6461 tokens
+cs_black_scholes sample 1: ok (cached) in 3905 out 7442 tokens
+cs_black_scholes sample 2: ok (cached) in 3905 out 10361 tokens
+cs_conv_cols sample 0: ok (cached) in 3235 out 6848 tokens
+cs_conv_cols sample 1: ok (cached) in 3235 out 7524 tokens
+cs_conv_rows sample 0: ok (cached) in 3291 out 9865 tokens
+cs_conv_cols sample 2: ok (cached) in 3235 out 7945 tokens
+cs_conv_rows sample 1: ok (cached) in 3291 out 7306 tokens
+cs_conv_rows sample 2: ok (cached) in 3291 out 7770 tokens
+cs_fdtd3d sample 1: ok (cached) in 3324 out 8006 tokens
+cs_fdtd3d sample 0: ok (cached) in 3324 out 7398 tokens
+cs_fdtd3d sample 2: ok in 3324 out 7657 tokens
+cs_fwt_radix4 sample 0: ok in 2703 out 9446 tokens
+cs_fwt_radix4 sample 1: ok in 2703 out 8417 tokens
+cs_fwt_radix4 sample 2: ok in 2703 out 8061 tokens
+cs_nbody sample 0: ok in 4220 out 8669 tokens
+cs_nbody sample 1: ok in 4220 out 7504 tokens
+cs_nbody sample 2: ok in 4220 out 9413 tokens
+cs_recursive_gaussian sample 0: ok in 4297 out 7353 tokens
+cs_recursive_gaussian sample 1: ok in 4297 out 10083 tokens
+cs_reduce0 sample 0: ok in 3016 out 7192 tokens
+cs_recursive_gaussian sample 2: ok in 4297 out 7898 tokens
+cs_reduce0 sample 1: ok in 3016 out 9877 tokens
+cs_reduce1 sample 0: ok in 3024 out 11302 tokens
+cs_reduce0 sample 2: ok in 3016 out 12866 tokens
+cs_reduce1 sample 1: ok in 3024 out 10951 tokens
+cs_reduce2 sample 0: ok in 3012 out 7088 tokens
+cs_reduce2 sample 1: ok in 3012 out 5551 tokens
+cs_reduce1 sample 2: ok in 3024 out 11417 tokens
+cs_reduce2 sample 2: ok in 3012 out 9422 tokens
+cs_reduce3 sample 1: ok in 3050 out 7358 tokens
+cs_reduce3 sample 0: ok in 3050 out 10992 tokens
+cs_reduce6 sample 0: ok in 3757 out 8559 tokens
+cs_reduce3 sample 2: ok in 3050 out 9640 tokens
+cs_reduce6 sample 1: ok in 3757 out 6277 tokens
+cs_reduce6 sample 2: ok in 3757 out 6958 tokens
+cs_scalar_prod sample 1: ok in 2479 out 7578 tokens
+cs_scalar_prod sample 0: ok in 2479 out 11457 tokens
+cs_scalar_prod sample 2: ok in 2479 out 7456 tokens
+cs_scan_shared sample 0: ok in 3071 out 9048 tokens
+cs_scan_shared sample 1: ok in 3071 out 8796 tokens
+fp64_rational sample 0: ok in 2199 out 6720 tokens
+cs_scan_shared sample 2: ok in 3071 out 10101 tokens
+  retry 1/5 in 3 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 20 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+fp64_rational sample 1: ok in 2199 out 7265 tokens
+fp64_rational sample 2: ok in 2199 out 8488 tokens
+hb_bsearch sample 1: ok in 3165 out 9072 tokens
+hb_bsearch sample 0: ok in 3165 out 8773 tokens
+hb_bsearch sample 2: ok in 3165 out 9537 tokens
+hb_conv1d sample 0: ok in 3345 out 6856 tokens
+hb_conv1d sample 1: ok in 3345 out 7831 tokens
+hb_conv1d sample 2: ok in 3345 out 7760 tokens
+hb_entropy sample 0: ok in 3594 out 7779 tokens
+hb_entropy sample 1: ok in 3594 out 9349 tokens
+hb_entropy sample 2: ok in 3594 out 7705 tokens
+hb_hausdorff sample 0: ok in 3389 out 7433 tokens
+hb_hausdorff sample 1: ok in 3389 out 8131 tokens
+hb_hausdorff sample 2: ok in 3389 out 7203 tokens
+hb_haversine sample 0: ok in 3371 out 7288 tokens
+hb_haversine sample 1: ok in 3371 out 7274 tokens
+hb_haversine sample 2: ok in 3371 out 7638 tokens
+hb_heat2d sample 0: ok in 3124 out 7261 tokens
+hb_heat2d sample 1: ok in 3124 out 9540 tokens
+hb_heat2d sample 2: ok in 3124 out 8071 tokens
+hb_jenkins_hash sample 0: ok in 4259 out 8322 tokens
+hb_jenkins_hash sample 1: ok in 4259 out 6285 tokens
+hb_jenkins_hash sample 2: ok in 4259 out 9570 tokens
+hb_laplace3d sample 0: ok in 4205 out 10232 tokens
+hb_laplace3d sample 1: ok in 4205 out 7890 tokens
+hb_laplace3d sample 2: ok in 4205 out 5853 tokens
+hb_layernorm sample 0: ok in 3824 out 9562 tokens
+hb_layernorm sample 1: ok in 3824 out 8728 tokens
+hb_layernorm sample 2: ok in 3824 out 8335 tokens
+hb_lombscargle sample 0: ok in 4175 out 7509 tokens
+hb_lombscargle sample 2: ok in 4175 out 6891 tokens
+hb_lombscargle sample 1: ok in 4175 out 9330 tokens
+hb_mandelbrot sample 0: ok in 3331 out 6968 tokens
+hb_mandelbrot sample 1: ok in 3331 out 6220 tokens
+hb_mandelbrot sample 2: ok in 3331 out 7315 tokens
+hb_pnpoly sample 0: ok in 3506 out 8126 tokens
+hb_pnpoly sample 1: ok in 3506 out 7335 tokens
+hb_pnpoly sample 2: ok in 3506 out 8441 tokens
+hb_scan_bcao sample 0: ok in 3641 out 7962 tokens
+hb_scan_bcao sample 1: ok in 3641 out 9217 tokens
+hb_silu sample 0: ok in 3137 out 6795 tokens
+hb_scan_bcao sample 2: ok in 3641 out 13302 tokens
+hb_silu sample 2: ok in 3137 out 7794 tokens
+hb_silu sample 1: ok in 3137 out 8470 tokens
+hb_softmax sample 0: ok in 2992 out 10750 tokens; problems: ['(128, 1024): interval does not contain the estimate', '(384, 512): interval does not contain the estimate', '(384, 1024): interval does not contain the estimate']
