@@ -65,7 +65,7 @@ def load_env(path=ROOT / ".env"):
         os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
-def key_status(names=("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "VLLM_BASE_URL")):
+def key_status(names=("GEMINI_API_KEY", "GEMINI_API_KEY_HACKATHON", "ANTHROPIC_API_KEY", "VLLM_BASE_URL")):
     load_env()
     return {n: ("present" if os.environ.get(n) else "missing") for n in names}
 
@@ -112,7 +112,7 @@ class GeminiClient:
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}
         r = requests.post(self.URL.format(model=self.cfg["model_id"]), json=body, timeout=self.timeout,
-                          headers={"x-goog-api-key": _need("GEMINI_API_KEY"), "Content-Type": "application/json"})
+                          headers={"x-goog-api-key": _need(self.cfg.get("api_key_env", "GEMINI_API_KEY")), "Content-Type": "application/json"})
         if r.status_code in (429, 500, 502, 503, 504):
             wait = None
             try:
@@ -133,7 +133,7 @@ class GeminiClient:
     def count_tokens(self, system, prompt):
         url = self.URL.format(model=self.cfg["model_id"]).replace(":generateContent", ":countTokens")
         body = {"contents": [{"role": "user", "parts": [{"text": (system + "\n\n" if system else "") + prompt}]}]}
-        r = requests.post(url, json=body, timeout=60, headers={"x-goog-api-key": _need("GEMINI_API_KEY")})
+        r = requests.post(url, json=body, timeout=60, headers={"x-goog-api-key": _need(self.cfg.get("api_key_env", "GEMINI_API_KEY"))})
         if r.status_code != 200:
             raise LLMError(f"Gemini countTokens HTTP {r.status_code}: {r.text[:300]}")
         return int(r.json().get("totalTokens", 0))

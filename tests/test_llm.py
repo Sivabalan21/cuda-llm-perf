@@ -298,3 +298,25 @@ def test_gemini_daily_quota_is_not_retried(monkeypatch):
     with pytest.raises(CL.DailyQuotaError):
         CL.call_with_retries(CL.GeminiClient({"model_id": "m"}), "s", "p", sleep=waits.append, log=None)
     assert waits == []
+
+
+def test_gemini_key_env_per_model(monkeypatch):
+    seen = {}
+
+    class Resp:
+        status_code = 200
+
+        def json(self):
+            return {"candidates": [{"content": {"parts": [{"text": "{}"}]}, "finishReason": "STOP"}]}
+
+    def post(url, json=None, timeout=None, headers=None):
+        seen["key"] = headers["x-goog-api-key"]
+        return Resp()
+
+    monkeypatch.setenv("GEMINI_API_KEY", "free")
+    monkeypatch.setenv("OTHER_KEY", "other")
+    monkeypatch.setattr(CL.requests, "post", post)
+    CL.GeminiClient({"model_id": "m"}).complete("s", "p")
+    assert seen["key"] == "free"
+    CL.GeminiClient({"model_id": "m", "api_key_env": "OTHER_KEY"}).complete("s", "p")
+    assert seen["key"] == "other"
