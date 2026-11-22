@@ -1,0 +1,289 @@
+Predict the runtime of a CUDA program on a specific GPU.
+
+## GPU
+- GPU: an NVIDIA GPU (model and specifications not given)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = grid side N of the N x N x N fp32 grid (in + out = 8 N^3 bytes).
+
+## Source code
+```cuda
+#include <vector>
+
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- hecbench_util.h (inlined) ----
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include <cuda_runtime.h>
+
+namespace hb {
+
+struct Rng {
+  uint64_t s;
+  explicit Rng(uint64_t seed) : s(seed) {}
+  uint64_t next() {
+    uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+  }
+  uint32_t u32() { return (uint32_t)(next() >> 32); }
+
+  float uniform() { return (float)(next() >> 40) * (1.0f / 16777216.0f); }
+
+  float uniform(float lo, float hi) { return lo + (hi - lo) * uniform(); }
+  double uniform_d() { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
+
+  uint64_t below(uint64_t n) { return next() % n; }
+};
+
+inline dim3 block2d(int threads) {
+  switch (threads) {
+    case 64: return dim3(8, 8);
+    case 128: return dim3(16, 8);
+    case 256: return dim3(16, 16);
+    case 512: return dim3(32, 16);
+    case 1024: return dim3(32, 32);
+    default: return dim3(0, 0);
+  }
+}
+
+inline void require_block(const char* name, int block, const int* allowed, int n) {
+  for (int i = 0; i < n; i++)
+    if (allowed[i] == block) return;
+  fprintf(stderr, "%s: --block %d not supported; allowed:", name, block);
+  for (int i = 0; i < n; i++) fprintf(stderr, " %d", allowed[i]);
+  fprintf(stderr, "\n");
+  std::exit(2);
+}
+
+inline void require_block_std(const char* name, int block) {
+  static const int k[] = {64, 128, 256, 512, 1024};
+  require_block(name, block, k, 5);
+}
+
+inline void require(bool cond, const char* name, const char* msg) {
+  if (!cond) {
+    fprintf(stderr, "%s: %s\n", name, msg);
+    std::exit(2);
+  }
+}
+
+}
+
+// ---- end hecbench_util.h ----
+
+#define IOFF  1
+#define JOFF (BLOCK_X+2)
+#define KOFF (BLOCK_X+2)*(BLOCK_Y+2)
+#define INDEX(i,j,j_off)  (i + (j) * (j_off))
+
+template <int BLOCK_X, int BLOCK_Y>
+__global__ void laplace3d(int NX, int NY, int NZ, int pitch,
+                          const float *__restrict__ d_u1,
+                                float *__restrict__ d_u2)
+{
+  int   indg, indg_h, indg0;
+  int   i, j, k, ind, ind_h, halo, active;
+  float u2, sixth=1.0f/6.0f;
+
+  int NXM1 = NX-1;
+  int NYM1 = NY-1;
+  int NZM1 = NZ-1;
+
+  __shared__ float u1[3*KOFF];
+
+  const int threadIdx_x = threadIdx.x;
+  const int threadIdx_y = threadIdx.y;
+  const int blockIdx_x = blockIdx.x;
+  const int blockIdx_y = blockIdx.y;
+
+  k    = threadIdx_x + threadIdx_y*BLOCK_X;
+  halo = k < 2*(BLOCK_X+BLOCK_Y+2);
+
+  if (halo) {
+    if (threadIdx_y<2) {
+      i = threadIdx_x;
+      j = threadIdx_y*(BLOCK_Y+1) - 1;
+    }
+    else {
+      i = (k%2)*(BLOCK_X+1) - 1;
+      j =  k/2 - BLOCK_X - 1;
+    }
+
+    ind_h  = INDEX(i+1,j+1,JOFF) + KOFF;
+
+    i      = INDEX(i,blockIdx_x,BLOCK_X);
+    j      = INDEX(j,blockIdx_y,BLOCK_Y);
+    indg_h = INDEX(i,j,pitch);
+
+    halo   =  (i>=0) && (i<NX) && (j>=0) && (j<NY);
+  }
+
+  i    = threadIdx_x;
+  j    = threadIdx_y;
+  ind  = INDEX(i+1,j+1,JOFF) + KOFF;
+
+  i    = INDEX(i,blockIdx_x,BLOCK_X);
+  j    = INDEX(j,blockIdx_y,BLOCK_Y);
+  indg = INDEX(i,j,pitch);
+
+  active = (i<NX) && (j<NY);
+
+  if (active) u1[ind+KOFF] = d_u1[indg];
+  if (halo) u1[ind_h+KOFF] = d_u1[indg_h];
+
+  for (k=0; k<NZ; k++) {
+
+    if (active) {
+      indg0 = indg;
+      indg  = INDEX(indg,NY,pitch);
+      u1[ind-KOFF] = u1[ind];
+      u1[ind]      = u1[ind+KOFF];
+      if (k<NZM1)
+        u1[ind+KOFF] = d_u1[indg];
+    }
+
+    if (halo) {
+      indg_h = INDEX(indg_h,NY,pitch);
+      u1[ind_h-KOFF] = u1[ind_h];
+      u1[ind_h]      = u1[ind_h+KOFF];
+      if (k<NZM1)
+        u1[ind_h+KOFF] = d_u1[indg_h];
+    }
+
+    __syncthreads();
+
+    if (active) {
+      if (i==0 || i==NXM1 || j==0 || j==NYM1 || k==0 || k==NZM1) {
+        u2 = u1[ind];
+      }
+      else {
+        u2 = ( u1[ind-IOFF] + u1[ind+IOFF]
+             + u1[ind-JOFF] + u1[ind+JOFF]
+             + u1[ind-KOFF] + u1[ind+KOFF] ) * sixth;
+      }
+      d_u2[indg0] = u2;
+    }
+
+    __syncthreads();
+
+  }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "hb_laplace3d", "grid side N (N x N x N floats)");
+  hb::require_block_std("hb_laplace3d", a.block);
+  hb::require(a.n >= 3 && a.n <= 1024, "hb_laplace3d", "n must be in [3, 1024] (N^3 fits in int)");
+  const int NX = (int)a.n, NY = (int)a.n, NZ = (int)a.n;
+  const int pitch = NX;
+  const size_t cells = (size_t)NX * NY * NZ;
+  const size_t bytes = cells * sizeof(float);
+
+  std::vector<float> h_u1(cells), h_u2(cells);
+  hb::Rng rng(123);
+  for (size_t i = 0; i < cells; i++) h_u1[i] = rng.uniform();
+
+  float *d_u1, *d_u2;
+  CUDA_CHECK(cudaMalloc(&d_u1, bytes));
+  CUDA_CHECK(cudaMalloc(&d_u2, bytes));
+  CUDA_CHECK(cudaMemcpy(d_u1, h_u1.data(), bytes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_u2, 0xff, bytes));
+
+  const dim3 blk = hb::block2d(a.block);
+  const dim3 dimGrid(1 + (NX - 1) / blk.x, 1 + (NY - 1) / blk.y);
+  const long grid = (long)dimGrid.x * dimGrid.y;
+  auto launch = [&](cudaStream_t s) {
+    switch (a.block) {
+      case 64: laplace3d<8, 8><<<dimGrid, blk, 0, s>>>(NX, NY, NZ, pitch, d_u1, d_u2); break;
+      case 128: laplace3d<16, 8><<<dimGrid, blk, 0, s>>>(NX, NY, NZ, pitch, d_u1, d_u2); break;
+      case 256: laplace3d<16, 16><<<dimGrid, blk, 0, s>>>(NX, NY, NZ, pitch, d_u1, d_u2); break;
+      case 512: laplace3d<32, 16><<<dimGrid, blk, 0, s>>>(NX, NY, NZ, pitch, d_u1, d_u2); break;
+      case 1024: laplace3d<32, 32><<<dimGrid, blk, 0, s>>>(NX, NY, NZ, pitch, d_u1, d_u2); break;
+    }
+  };
+
+  auto verify = [&]() {
+    CUDA_CHECK(cudaMemcpy(h_u2.data(), d_u2, bytes, cudaMemcpyDeviceToHost));
+    const float sixth = 1.0f / 6.0f;
+    const size_t sj = NX, sk = (size_t)NX * NY;
+    for (int k = 0; k < NZ; k++)
+      for (int j = 0; j < NY; j++)
+        for (int i = 0; i < NX; i++) {
+          size_t ind = i + j * sj + k * sk;
+          float want;
+          if (i == 0 || i == NX - 1 || j == 0 || j == NY - 1 || k == 0 || k == NZ - 1)
+            want = h_u1[ind];
+          else
+            want = (h_u1[ind - 1] + h_u1[ind + 1] + h_u1[ind - sj] + h_u1[ind + sj] +
+                    h_u1[ind - sk] + h_u1[ind + sk]) * sixth;
+          if (!bench::close_rel(h_u2[ind], want, 1e-5, 1e-6)) return false;
+        }
+    return true;
+  };
+  char extra[64];
+  snprintf(extra, sizeof extra, "\"block_x\": %u, \"block_y\": %u", blk.x, blk.y);
+  int rc = bench::run("hb_laplace3d", a, grid, launch, verify, extra);
+  cudaFree(d_u1); cudaFree(d_u2);
+  return rc;
+}
+```
+
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 48 | 64 | 36 |
+| 48 | 128 | 18 |
+| 48 | 256 | 9 |
+| 48 | 512 | 6 |
+| 48 | 1024 | 4 |
+| 80 | 64 | 100 |
+| 80 | 128 | 50 |
+| 80 | 256 | 25 |
+| 80 | 512 | 15 |
+| 80 | 1024 | 9 |
+| 128 | 64 | 256 |
+| 128 | 128 | 128 |
+| 128 | 256 | 64 |
+| 128 | 512 | 32 |
+| 128 | 1024 | 16 |
+| 208 | 64 | 676 |
+| 208 | 128 | 338 |
+| 208 | 256 | 169 |
+| 208 | 512 | 91 |
+| 208 | 1024 | 49 |
+| 320 | 64 | 1600 |
+| 320 | 128 | 800 |
+| 320 | 256 | 400 |
+| 320 | 512 | 200 |
+| 320 | 1024 | 100 |
+| 512 | 64 | 4096 |
+| 512 | 128 | 2048 |
+| 512 | 256 | 1024 |
+| 512 | 512 | 512 |
+| 512 | 1024 | 256 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

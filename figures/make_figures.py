@@ -81,8 +81,7 @@ def fig_accuracy(head):
     a1.set_title("Runtime error (lower is better), 95% CI over kernels", loc="left", fontsize=9, color=INK)
     a2.set_title("Choosing the block size", loc="left", fontsize=9, color=INK)
     fams = [f for f in FAMILY if f in set(h["family"])]
-    fig.legend(handles=legend_handles(fams), loc="upper center", ncol=len(fams), fontsize=8,
-               bbox_to_anchor=(0.55, 1.03))
+    a1.legend(handles=legend_handles(fams), loc="upper right", fontsize=8)   # the top-right of panel 1 is empty
     save(fig, "fig1_accuracy")
 
 

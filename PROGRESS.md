@@ -38,9 +38,9 @@ the description of n, so it removes names and hints together. cs_fdtd3d was re-r
 (= B4 with ncu counts), 3.5 Flash-Lite 0.212, 3.1 Flash-Lite 0.207, Gemma 4 0.211. Feature check vs ncu (Pro): FLOPs
 0.023, DRAM read 0.001, DRAM write 0.220 (all models alike: ncu undercounts writes that stay in L2), int 0.176.
 Decomposition: counting error 0.023 vs roofline-model error 0.27 -> the time model, not the LLM's counting, limits accuracy.
-**Open model (Gemma 4 31B, gemma-4-31b-it via the hackathon key, free):** zero-shot K=3 0.260, hybrid H2 0.211 (153/153
-each). Few-shot K=3 run reordered at 20:02 to cover every kernel first (sample 0, then 1, then 2) before the key's
-21:00 cut-off; CoT not run (time). Gemma's rate limit is ~3 concurrent calls; a second key in the same project and the
+**Open model (Gemma 4 31B, gemma-4-31b-it via the hackathon key, free), all K=3, 153/153, 51 kernels:** zero-shot 0.268,
+few-shot 0.222 (vs Pro few-shot 0.182, n.s.), hybrid H2 0.211. Few-shot finished 20:48 (reordered at 20:02 to cover every
+kernel first). CoT not run (API time window; Gemma already reasons ~5k tokens per zero-shot answer). Gemma's rate limit is ~3 concurrent calls; a second key in the same project and the
 free tier (503 overloaded) did not add capacity.
 **Step 16 (go 2026-11-21), IN PROGRESS:** `eval/collect.py`, `eval/analysis.py` (cluster bootstrap 2,000 resamples, Holm-
 corrected Wilcoxon, error by tag, decomposition), `eval/case_studies.py`, `figures/make_figures.py` (7 figures), `Makefile`

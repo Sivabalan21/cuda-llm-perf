@@ -285,3 +285,757 @@ hb_jenkins_hash sample 1: ok in 10017 out 6965 tokens
 hb_jenkins_hash sample 2: ok in 10017 out 6578 tokens
 hb_laplace3d sample 0: ok in 9785 out 8042 tokens
 === restart K=3 workers 6 Sat Nov 21 18:54:45 EST 2026
+count_chars sample 1: ok (cached) in 8143 out 8788 tokens
+count_chars sample 0: ok (cached) in 8143 out 9340 tokens
+count_chars sample 2: ok (cached) in 8143 out 8494 tokens
+cs_black_scholes sample 0: ok (cached) in 8859 out 8612 tokens
+cs_black_scholes sample 1: ok (cached) in 8859 out 8725 tokens
+cs_black_scholes sample 2: ok (cached) in 8859 out 7241 tokens
+cs_conv_cols sample 0: ok (cached) in 8109 out 7468 tokens
+cs_conv_cols sample 1: ok (cached) in 8109 out 7886 tokens
+cs_conv_cols sample 2: ok (cached) in 8109 out 6756 tokens
+cs_conv_rows sample 0: ok (cached) in 8165 out 7403 tokens
+cs_conv_rows sample 1: ok (cached) in 8165 out 9198 tokens
+cs_conv_rows sample 2: ok (cached) in 8165 out 5305 tokens
+cs_fdtd3d sample 0: ok (cached) in 8991 out 7676 tokens
+cs_fdtd3d sample 1: ok (cached) in 8991 out 5846 tokens
+cs_fdtd3d sample 2: ok (cached) in 8991 out 7119 tokens
+cs_fwt_radix4 sample 0: ok (cached) in 8161 out 5972 tokens
+cs_fwt_radix4 sample 1: ok (cached) in 8161 out 7759 tokens
+cs_fwt_radix4 sample 2: ok (cached) in 8161 out 7606 tokens
+cs_nbody sample 0: ok (cached) in 9299 out 8224 tokens
+cs_nbody sample 1: ok (cached) in 9299 out 7355 tokens
+cs_nbody sample 2: ok (cached) in 9299 out 8666 tokens
+cs_recursive_gaussian sample 0: ok (cached) in 10726 out 8097 tokens
+cs_recursive_gaussian sample 1: ok (cached) in 10726 out 8725 tokens
+cs_recursive_gaussian sample 2: ok (cached) in 10726 out 7776 tokens
+cs_reduce0 sample 0: ok (cached) in 9674 out 8384 tokens
+cs_reduce0 sample 1: ok (cached) in 9674 out 10168 tokens
+cs_reduce0 sample 2: ok (cached) in 9674 out 8438 tokens
+cs_reduce1 sample 0: ok (cached) in 9682 out 7385 tokens
+cs_reduce1 sample 1: ok (cached) in 9682 out 6832 tokens
+cs_reduce1 sample 2: ok (cached) in 9682 out 9925 tokens
+cs_reduce2 sample 0: ok (cached) in 9670 out 6993 tokens
+cs_reduce2 sample 1: ok (cached) in 9670 out 6295 tokens
+cs_reduce2 sample 2: ok (cached) in 9670 out 9736 tokens
+cs_reduce3 sample 0: ok (cached) in 9708 out 9801 tokens
+cs_reduce3 sample 1: ok (cached) in 9708 out 8580 tokens
+cs_reduce3 sample 2: ok (cached) in 9708 out 6312 tokens
+cs_reduce6 sample 0: ok (cached) in 9906 out 6678 tokens
+cs_reduce6 sample 1: ok (cached) in 9906 out 7044 tokens
+cs_reduce6 sample 2: ok (cached) in 9906 out 6374 tokens
+cs_scalar_prod sample 0: ok (cached) in 7353 out 8964 tokens
+cs_scalar_prod sample 1: ok (cached) in 7353 out 10754 tokens
+cs_scalar_prod sample 2: ok (cached) in 7353 out 9184 tokens
+cs_scan_shared sample 0: ok (cached) in 8651 out 8010 tokens
+cs_scan_shared sample 1: ok (cached) in 8651 out 8560 tokens
+cs_scan_shared sample 2: ok (cached) in 8651 out 8635 tokens
+fp64_rational sample 0: ok (cached) in 6849 out 7351 tokens
+fp64_rational sample 1: ok (cached) in 6849 out 8551 tokens
+fp64_rational sample 2: ok (cached) in 6849 out 6441 tokens
+hb_bsearch sample 0: ok (cached) in 6774 out 8371 tokens
+hb_bsearch sample 1: ok (cached) in 6774 out 8449 tokens
+hb_bsearch sample 2: ok (cached) in 6774 out 8494 tokens
+hb_conv1d sample 0: ok (cached) in 7111 out 9428 tokens
+hb_conv1d sample 1: ok (cached) in 7111 out 8590 tokens
+hb_conv1d sample 2: ok (cached) in 7111 out 6484 tokens
+hb_entropy sample 0: ok (cached) in 9767 out 6762 tokens
+hb_entropy sample 1: ok (cached) in 9767 out 5608 tokens
+hb_entropy sample 2: ok (cached) in 9767 out 7804 tokens
+hb_hausdorff sample 0: ok (cached) in 9254 out 8483 tokens
+hb_hausdorff sample 1: ok (cached) in 9254 out 7440 tokens
+hb_hausdorff sample 2: ok (cached) in 9254 out 8895 tokens
+hb_haversine sample 0: ok (cached) in 8020 out 8929 tokens
+hb_haversine sample 1: ok (cached) in 8020 out 7089 tokens
+hb_haversine sample 2: ok (cached) in 8020 out 6496 tokens
+hb_heat2d sample 0: ok (cached) in 7906 out 6448 tokens
+hb_heat2d sample 1: ok (cached) in 7906 out 7693 tokens
+hb_heat2d sample 2: ok (cached) in 7906 out 6380 tokens
+hb_jenkins_hash sample 0: ok (cached) in 10017 out 7059 tokens
+hb_jenkins_hash sample 1: ok (cached) in 10017 out 6965 tokens
+hb_jenkins_hash sample 2: ok (cached) in 10017 out 6578 tokens
+hb_laplace3d sample 0: ok (cached) in 9785 out 8042 tokens
+  retry 1/5 in 8 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 8 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 8 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 8 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 8 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 8 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 3/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 3/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+=== restart K=3 workers 3 (back from 6) Sat Nov 21 18:56:49 EST 2026
+count_chars sample 0: ok (cached) in 8143 out 9340 tokens
+count_chars sample 1: ok (cached) in 8143 out 8788 tokens
+count_chars sample 2: ok (cached) in 8143 out 8494 tokens
+cs_black_scholes sample 0: ok (cached) in 8859 out 8612 tokens
+cs_black_scholes sample 1: ok (cached) in 8859 out 8725 tokens
+cs_black_scholes sample 2: ok (cached) in 8859 out 7241 tokens
+cs_conv_cols sample 0: ok (cached) in 8109 out 7468 tokens
+cs_conv_cols sample 1: ok (cached) in 8109 out 7886 tokens
+cs_conv_cols sample 2: ok (cached) in 8109 out 6756 tokens
+cs_conv_rows sample 0: ok (cached) in 8165 out 7403 tokens
+cs_conv_rows sample 1: ok (cached) in 8165 out 9198 tokens
+cs_conv_rows sample 2: ok (cached) in 8165 out 5305 tokens
+cs_fdtd3d sample 0: ok (cached) in 8991 out 7676 tokens
+cs_fdtd3d sample 1: ok (cached) in 8991 out 5846 tokens
+cs_fdtd3d sample 2: ok (cached) in 8991 out 7119 tokens
+cs_fwt_radix4 sample 0: ok (cached) in 8161 out 5972 tokens
+cs_fwt_radix4 sample 1: ok (cached) in 8161 out 7759 tokens
+cs_fwt_radix4 sample 2: ok (cached) in 8161 out 7606 tokens
+cs_nbody sample 0: ok (cached) in 9299 out 8224 tokens
+cs_nbody sample 1: ok (cached) in 9299 out 7355 tokens
+cs_nbody sample 2: ok (cached) in 9299 out 8666 tokens
+cs_recursive_gaussian sample 0: ok (cached) in 10726 out 8097 tokens
+cs_recursive_gaussian sample 1: ok (cached) in 10726 out 8725 tokens
+cs_recursive_gaussian sample 2: ok (cached) in 10726 out 7776 tokens
+cs_reduce0 sample 0: ok (cached) in 9674 out 8384 tokens
+cs_reduce0 sample 1: ok (cached) in 9674 out 10168 tokens
+cs_reduce0 sample 2: ok (cached) in 9674 out 8438 tokens
+cs_reduce1 sample 0: ok (cached) in 9682 out 7385 tokens
+cs_reduce1 sample 1: ok (cached) in 9682 out 6832 tokens
+cs_reduce1 sample 2: ok (cached) in 9682 out 9925 tokens
+cs_reduce2 sample 0: ok (cached) in 9670 out 6993 tokens
+cs_reduce2 sample 1: ok (cached) in 9670 out 6295 tokens
+cs_reduce2 sample 2: ok (cached) in 9670 out 9736 tokens
+cs_reduce3 sample 0: ok (cached) in 9708 out 9801 tokens
+cs_reduce3 sample 1: ok (cached) in 9708 out 8580 tokens
+cs_reduce3 sample 2: ok (cached) in 9708 out 6312 tokens
+cs_reduce6 sample 0: ok (cached) in 9906 out 6678 tokens
+cs_reduce6 sample 1: ok (cached) in 9906 out 7044 tokens
+cs_reduce6 sample 2: ok (cached) in 9906 out 6374 tokens
+cs_scalar_prod sample 0: ok (cached) in 7353 out 8964 tokens
+cs_scalar_prod sample 1: ok (cached) in 7353 out 10754 tokens
+cs_scalar_prod sample 2: ok (cached) in 7353 out 9184 tokens
+cs_scan_shared sample 0: ok (cached) in 8651 out 8010 tokens
+cs_scan_shared sample 1: ok (cached) in 8651 out 8560 tokens
+cs_scan_shared sample 2: ok (cached) in 8651 out 8635 tokens
+fp64_rational sample 0: ok (cached) in 6849 out 7351 tokens
+fp64_rational sample 1: ok (cached) in 6849 out 8551 tokens
+fp64_rational sample 2: ok (cached) in 6849 out 6441 tokens
+hb_bsearch sample 0: ok (cached) in 6774 out 8371 tokens
+hb_bsearch sample 1: ok (cached) in 6774 out 8449 tokens
+hb_bsearch sample 2: ok (cached) in 6774 out 8494 tokens
+hb_conv1d sample 0: ok (cached) in 7111 out 9428 tokens
+hb_conv1d sample 1: ok (cached) in 7111 out 8590 tokens
+hb_conv1d sample 2: ok (cached) in 7111 out 6484 tokens
+hb_entropy sample 0: ok (cached) in 9767 out 6762 tokens
+hb_entropy sample 1: ok (cached) in 9767 out 5608 tokens
+hb_entropy sample 2: ok (cached) in 9767 out 7804 tokens
+hb_hausdorff sample 0: ok (cached) in 9254 out 8483 tokens
+hb_hausdorff sample 1: ok (cached) in 9254 out 7440 tokens
+hb_hausdorff sample 2: ok (cached) in 9254 out 8895 tokens
+hb_haversine sample 0: ok (cached) in 8020 out 8929 tokens
+hb_haversine sample 1: ok (cached) in 8020 out 7089 tokens
+hb_haversine sample 2: ok (cached) in 8020 out 6496 tokens
+hb_heat2d sample 0: ok (cached) in 7906 out 6448 tokens
+hb_heat2d sample 1: ok (cached) in 7906 out 7693 tokens
+hb_heat2d sample 2: ok (cached) in 7906 out 6380 tokens
+hb_jenkins_hash sample 0: ok (cached) in 10017 out 7059 tokens
+hb_jenkins_hash sample 1: ok (cached) in 10017 out 6965 tokens
+hb_jenkins_hash sample 2: ok (cached) in 10017 out 6578 tokens
+hb_laplace3d sample 0: ok (cached) in 9785 out 8042 tokens
+  retry 1/5 in 4 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 4 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 4 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 2/5 in 59 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_layernorm sample 0: ok in 9859 out 7236 tokens
+hb_laplace3d sample 1: ok in 9785 out 8997 tokens
+hb_laplace3d sample 2: ok in 9785 out 7793 tokens
+  retry 1/5 in 22 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_layernorm sample 1: ok in 9859 out 6151 tokens
+hb_layernorm sample 2: ok in 9859 out 6878 tokens
+hb_lombscargle sample 0: ok in 9311 out 7455 tokens
+hb_lombscargle sample 1: ok in 9311 out 6985 tokens
+hb_lombscargle sample 2: ok in 9311 out 7336 tokens
+hb_mandelbrot sample 0: ok in 10057 out 6105 tokens
+hb_mandelbrot sample 1: ok in 10057 out 6976 tokens
+hb_mandelbrot sample 2: ok in 10057 out 7080 tokens
+=== restart kernels A (13), workers 3 Sat Nov 21 19:11:14 EST 2026
+hb_mandelbrot sample 0: ok (cached) in 10057 out 6105 tokens
+hb_mandelbrot sample 1: ok (cached) in 10057 out 6976 tokens
+hb_mandelbrot sample 2: ok (cached) in 10057 out 7080 tokens
+  retry 1/5 in 42 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 42 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 42 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+=== restart all remaining kernels, workers 3 Sat Nov 21 19:12:47 EST 2026 (free-key split abandoned: free tier 503)
+count_chars sample 1: ok (cached) in 8143 out 8788 tokens
+count_chars sample 0: ok (cached) in 8143 out 9340 tokens
+count_chars sample 2: ok (cached) in 8143 out 8494 tokens
+cs_black_scholes sample 0: ok (cached) in 8859 out 8612 tokens
+cs_black_scholes sample 1: ok (cached) in 8859 out 8725 tokens
+cs_black_scholes sample 2: ok (cached) in 8859 out 7241 tokens
+cs_conv_cols sample 0: ok (cached) in 8109 out 7468 tokens
+cs_conv_cols sample 1: ok (cached) in 8109 out 7886 tokens
+cs_conv_cols sample 2: ok (cached) in 8109 out 6756 tokens
+cs_conv_rows sample 0: ok (cached) in 8165 out 7403 tokens
+cs_conv_rows sample 1: ok (cached) in 8165 out 9198 tokens
+cs_conv_rows sample 2: ok (cached) in 8165 out 5305 tokens
+cs_fdtd3d sample 0: ok (cached) in 8991 out 7676 tokens
+cs_fdtd3d sample 1: ok (cached) in 8991 out 5846 tokens
+cs_fdtd3d sample 2: ok (cached) in 8991 out 7119 tokens
+cs_fwt_radix4 sample 0: ok (cached) in 8161 out 5972 tokens
+cs_fwt_radix4 sample 1: ok (cached) in 8161 out 7759 tokens
+cs_fwt_radix4 sample 2: ok (cached) in 8161 out 7606 tokens
+cs_nbody sample 0: ok (cached) in 9299 out 8224 tokens
+cs_nbody sample 1: ok (cached) in 9299 out 7355 tokens
+cs_nbody sample 2: ok (cached) in 9299 out 8666 tokens
+cs_recursive_gaussian sample 0: ok (cached) in 10726 out 8097 tokens
+cs_recursive_gaussian sample 1: ok (cached) in 10726 out 8725 tokens
+cs_recursive_gaussian sample 2: ok (cached) in 10726 out 7776 tokens
+cs_reduce0 sample 0: ok (cached) in 9674 out 8384 tokens
+cs_reduce0 sample 1: ok (cached) in 9674 out 10168 tokens
+cs_reduce0 sample 2: ok (cached) in 9674 out 8438 tokens
+cs_reduce1 sample 0: ok (cached) in 9682 out 7385 tokens
+cs_reduce1 sample 1: ok (cached) in 9682 out 6832 tokens
+cs_reduce1 sample 2: ok (cached) in 9682 out 9925 tokens
+cs_reduce2 sample 0: ok (cached) in 9670 out 6993 tokens
+cs_reduce2 sample 1: ok (cached) in 9670 out 6295 tokens
+cs_reduce2 sample 2: ok (cached) in 9670 out 9736 tokens
+cs_reduce3 sample 0: ok (cached) in 9708 out 9801 tokens
+cs_reduce3 sample 1: ok (cached) in 9708 out 8580 tokens
+cs_reduce3 sample 2: ok (cached) in 9708 out 6312 tokens
+cs_reduce6 sample 0: ok (cached) in 9906 out 6678 tokens
+cs_reduce6 sample 1: ok (cached) in 9906 out 7044 tokens
+cs_reduce6 sample 2: ok (cached) in 9906 out 6374 tokens
+cs_scalar_prod sample 0: ok (cached) in 7353 out 8964 tokens
+cs_scalar_prod sample 1: ok (cached) in 7353 out 10754 tokens
+cs_scalar_prod sample 2: ok (cached) in 7353 out 9184 tokens
+cs_scan_shared sample 0: ok (cached) in 8651 out 8010 tokens
+cs_scan_shared sample 1: ok (cached) in 8651 out 8560 tokens
+cs_scan_shared sample 2: ok (cached) in 8651 out 8635 tokens
+fp64_rational sample 0: ok (cached) in 6849 out 7351 tokens
+fp64_rational sample 1: ok (cached) in 6849 out 8551 tokens
+fp64_rational sample 2: ok (cached) in 6849 out 6441 tokens
+hb_bsearch sample 0: ok (cached) in 6774 out 8371 tokens
+hb_bsearch sample 1: ok (cached) in 6774 out 8449 tokens
+hb_bsearch sample 2: ok (cached) in 6774 out 8494 tokens
+hb_conv1d sample 0: ok (cached) in 7111 out 9428 tokens
+hb_conv1d sample 1: ok (cached) in 7111 out 8590 tokens
+hb_conv1d sample 2: ok (cached) in 7111 out 6484 tokens
+hb_entropy sample 0: ok (cached) in 9767 out 6762 tokens
+hb_entropy sample 1: ok (cached) in 9767 out 5608 tokens
+hb_entropy sample 2: ok (cached) in 9767 out 7804 tokens
+hb_hausdorff sample 0: ok (cached) in 9254 out 8483 tokens
+hb_hausdorff sample 1: ok (cached) in 9254 out 7440 tokens
+hb_hausdorff sample 2: ok (cached) in 9254 out 8895 tokens
+hb_haversine sample 0: ok (cached) in 8020 out 8929 tokens
+hb_haversine sample 1: ok (cached) in 8020 out 7089 tokens
+hb_heat2d sample 0: ok (cached) in 7906 out 6448 tokens
+hb_haversine sample 2: ok (cached) in 8020 out 6496 tokens
+hb_heat2d sample 1: ok (cached) in 7906 out 7693 tokens
+hb_heat2d sample 2: ok (cached) in 7906 out 6380 tokens
+hb_jenkins_hash sample 0: ok (cached) in 10017 out 7059 tokens
+hb_jenkins_hash sample 1: ok (cached) in 10017 out 6965 tokens
+hb_jenkins_hash sample 2: ok (cached) in 10017 out 6578 tokens
+hb_laplace3d sample 0: ok (cached) in 9785 out 8042 tokens
+hb_laplace3d sample 1: ok (cached) in 9785 out 8997 tokens
+hb_laplace3d sample 2: ok (cached) in 9785 out 7793 tokens
+hb_layernorm sample 0: ok (cached) in 9859 out 7236 tokens
+hb_layernorm sample 1: ok (cached) in 9859 out 6151 tokens
+hb_layernorm sample 2: ok (cached) in 9859 out 6878 tokens
+hb_lombscargle sample 0: ok (cached) in 9311 out 7455 tokens
+hb_lombscargle sample 1: ok (cached) in 9311 out 6985 tokens
+hb_lombscargle sample 2: ok (cached) in 9311 out 7336 tokens
+hb_mandelbrot sample 0: ok (cached) in 10057 out 6105 tokens
+hb_mandelbrot sample 1: ok (cached) in 10057 out 6976 tokens
+hb_mandelbrot sample 2: ok (cached) in 10057 out 7080 tokens
+  retry 1/5 in 6 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 6 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 6 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_pnpoly sample 2: ok in 9351 out 6291 tokens
+  retry 1/5 in 5 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_pnpoly sample 0: ok in 9351 out 7674 tokens
+  retry 1/5 in 26 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_pnpoly sample 1: ok in 9351 out 7987 tokens
+  retry 1/5 in 16 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_scan_bcao sample 0: ok in 10215 out 9823 tokens
+hb_scan_bcao sample 1: ok in 10215 out 8125 tokens
+  retry 1/5 in 13 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_scan_bcao sample 2: ok in 10215 out 10367 tokens
+hb_silu sample 0: ok in 9067 out 7707 tokens
+hb_silu sample 1: ok in 9067 out 7189 tokens
+  retry 1/5 in 39 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_silu sample 2: ok in 9067 out 5760 tokens
+  retry 1/5 in 30 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_softmax sample 2: ok in 7379 out 7665 tokens
+hb_softmax sample 0: ok in 7379 out 10706 tokens
+hb_softmax sample 1: ok in 7379 out 9700 tokens
+  retry 1/5 in 30 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_softmax_warp sample 0: ok in 9859 out 7791 tokens
+hb_softmax_warp sample 1: ok in 9859 out 6896 tokens
+  retry 1/5 in 41 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_softmax_warp sample 2: ok in 9859 out 8442 tokens
+hb_spmv_csr sample 0: ok in 8538 out 5978 tokens
+hb_spmv_csr sample 1: ok in 8538 out 6300 tokens
+  retry 1/5 in 4 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hb_spmv_csr sample 2: ok in 8538 out 7897 tokens
+hb_stencil1d sample 0: ok in 8284 out 6069 tokens
+hb_stencil1d sample 1: ok in 8284 out 6783 tokens
+hb_stencil1d sample 2: ok in 8284 out 6192 tokens
+hist_atomic sample 0: ok in 7075 out 7843 tokens
+hist_atomic sample 1: ok in 7075 out 9022 tokens
+hist_atomic sample 2: ok in 7075 out 6954 tokens
+  retry 1/5 in 21 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+hist_privatized sample 0: ok in 9268 out 7827 tokens
+hist_privatized sample 1: ok in 9268 out 7334 tokens
+hist_privatized sample 2: ok in 9268 out 7548 tokens
+jacobi_thread sample 0: ok in 7092 out 11413 tokens
+jacobi_thread sample 1: ok in 7092 out 10887 tokens
+jacobi_thread sample 2: ok in 7092 out 10755 tokens
+jacobi_warp sample 0: ok in 8040 out 5794 tokens
+jacobi_warp sample 1: ok in 8040 out 9478 tokens
+jacobi_warp sample 2: ok in 8040 out 8451 tokens
+sgemm_naive sample 0: ok in 6587 out 10669 tokens
+sgemm_naive sample 1: ok in 6587 out 8128 tokens
+sgemm_naive sample 2: ok in 6587 out 7985 tokens
+sgemm_tiled sample 0: ok in 6482 out 9120 tokens
+=== phase k=1 (cover every kernel first) Sat Nov 21 20:02:43 EST 2026
+count_chars sample 0: ok (cached) in 8143 out 9340 tokens
+cs_black_scholes sample 0: ok (cached) in 8859 out 8612 tokens
+cs_conv_rows sample 0: ok (cached) in 8165 out 7403 tokens
+cs_conv_cols sample 0: ok (cached) in 8109 out 7468 tokens
+cs_fdtd3d sample 0: ok (cached) in 8991 out 7676 tokens
+cs_fwt_radix4 sample 0: ok (cached) in 8161 out 5972 tokens
+cs_nbody sample 0: ok (cached) in 9299 out 8224 tokens
+cs_reduce0 sample 0: ok (cached) in 9674 out 8384 tokens
+cs_recursive_gaussian sample 0: ok (cached) in 10726 out 8097 tokens
+cs_reduce1 sample 0: ok (cached) in 9682 out 7385 tokens
+cs_reduce2 sample 0: ok (cached) in 9670 out 6993 tokens
+cs_reduce3 sample 0: ok (cached) in 9708 out 9801 tokens
+cs_scalar_prod sample 0: ok (cached) in 7353 out 8964 tokens
+cs_scan_shared sample 0: ok (cached) in 8651 out 8010 tokens
+fp64_rational sample 0: ok (cached) in 6849 out 7351 tokens
+cs_reduce6 sample 0: ok (cached) in 9906 out 6678 tokens
+hb_bsearch sample 0: ok (cached) in 6774 out 8371 tokens
+hb_conv1d sample 0: ok (cached) in 7111 out 9428 tokens
+hb_hausdorff sample 0: ok (cached) in 9254 out 8483 tokens
+hb_haversine sample 0: ok (cached) in 8020 out 8929 tokens
+hb_entropy sample 0: ok (cached) in 9767 out 6762 tokens
+hb_heat2d sample 0: ok (cached) in 7906 out 6448 tokens
+hb_jenkins_hash sample 0: ok (cached) in 10017 out 7059 tokens
+hb_layernorm sample 0: ok (cached) in 9859 out 7236 tokens
+hb_lombscargle sample 0: ok (cached) in 9311 out 7455 tokens
+hb_mandelbrot sample 0: ok (cached) in 10057 out 6105 tokens
+hb_laplace3d sample 0: ok (cached) in 9785 out 8042 tokens
+hb_scan_bcao sample 0: ok (cached) in 10215 out 9823 tokens
+hb_silu sample 0: ok (cached) in 9067 out 7707 tokens
+hb_pnpoly sample 0: ok (cached) in 9351 out 7674 tokens
+hb_spmv_csr sample 0: ok (cached) in 8538 out 5978 tokens
+hb_stencil1d sample 0: ok (cached) in 8284 out 6069 tokens
+hb_softmax sample 0: ok (cached) in 7379 out 10706 tokens
+hb_softmax_warp sample 0: ok (cached) in 9859 out 7791 tokens
+hist_atomic sample 0: ok (cached) in 7075 out 7843 tokens
+hist_privatized sample 0: ok (cached) in 9268 out 7827 tokens
+jacobi_thread sample 0: ok (cached) in 7092 out 11413 tokens
+jacobi_warp sample 0: ok (cached) in 8040 out 5794 tokens
+sgemm_naive sample 0: ok (cached) in 6587 out 10669 tokens
+sgemm_tiled sample 0: ok (cached) in 6482 out 9120 tokens
+  retry 1/5 in 7 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+  retry 1/5 in 7 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+sieve_global sample 0: ok in 8661 out 7724 tokens
+sieve_shared sample 0: ok in 8499 out 8155 tokens
+  retry 1/5 in 22 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+transpose_naive sample 0: ok in 7910 out 8534 tokens
+transpose_tiled sample 0: ok in 9041 out 6576 tokens
+trig_fast sample 0: ok in 6919 out 7886 tokens
+trig_accurate sample 0: ok in 6917 out 9658 tokens
+vec_div sample 0: ok in 6141 out 7342 tokens
+vec_div_1pt sample 0: ok in 5763 out 7920 tokens
+vec_fdividef sample 0: ok in 6168 out 8274 tokens
+vec_mul sample 0: ok in 6145 out 6067 tokens
+write_chars sample 0: ok in 7181 out 7381 tokens
+ledger for gemma-4-31b-it: {'calls': 876, 'cached': 440, 'errors': 1, 'input_tokens': 2023899, 'output_tokens': 3042711, 'cost_usd': 0.0, 'billed_usd': 0.0}
+gemma direct_fewshot phase k=1 exit 0
+=== phase k=2 (cover every kernel first) Sat Nov 21 20:17:43 EST 2026
+count_chars sample 0: ok (cached) in 8143 out 9340 tokens
+cs_black_scholes sample 0: ok (cached) in 8859 out 8612 tokens
+cs_conv_cols sample 0: ok (cached) in 8109 out 7468 tokens
+count_chars sample 1: ok (cached) in 8143 out 8788 tokens
+cs_conv_cols sample 1: ok (cached) in 8109 out 7886 tokens
+cs_conv_rows sample 0: ok (cached) in 8165 out 7403 tokens
+cs_black_scholes sample 1: ok (cached) in 8859 out 8725 tokens
+cs_fdtd3d sample 0: ok (cached) in 8991 out 7676 tokens
+cs_fwt_radix4 sample 0: ok (cached) in 8161 out 5972 tokens
+cs_conv_rows sample 1: ok (cached) in 8165 out 9198 tokens
+cs_nbody sample 0: ok (cached) in 9299 out 8224 tokens
+cs_fdtd3d sample 1: ok (cached) in 8991 out 5846 tokens
+cs_recursive_gaussian sample 0: ok (cached) in 10726 out 8097 tokens
+cs_nbody sample 1: ok (cached) in 9299 out 7355 tokens
+cs_fwt_radix4 sample 1: ok (cached) in 8161 out 7759 tokens
+cs_reduce0 sample 0: ok (cached) in 9674 out 8384 tokens
+cs_recursive_gaussian sample 1: ok (cached) in 10726 out 8725 tokens
+cs_reduce1 sample 0: ok (cached) in 9682 out 7385 tokens
+cs_reduce2 sample 0: ok (cached) in 9670 out 6993 tokens
+cs_reduce2 sample 1: ok (cached) in 9670 out 6295 tokens
+cs_reduce1 sample 1: ok (cached) in 9682 out 6832 tokens
+cs_reduce3 sample 0: ok (cached) in 9708 out 9801 tokens
+cs_reduce6 sample 0: ok (cached) in 9906 out 6678 tokens
+cs_reduce0 sample 1: ok (cached) in 9674 out 10168 tokens
+cs_scalar_prod sample 0: ok (cached) in 7353 out 8964 tokens
+cs_reduce6 sample 1: ok (cached) in 9906 out 7044 tokens
+cs_reduce3 sample 1: ok (cached) in 9708 out 8580 tokens
+cs_scan_shared sample 0: ok (cached) in 8651 out 8010 tokens
+fp64_rational sample 0: ok (cached) in 6849 out 7351 tokens
+cs_scalar_prod sample 1: ok (cached) in 7353 out 10754 tokens
+hb_bsearch sample 0: ok (cached) in 6774 out 8371 tokens
+cs_scan_shared sample 1: ok (cached) in 8651 out 8560 tokens
+hb_conv1d sample 0: ok (cached) in 7111 out 9428 tokens
+hb_bsearch sample 1: ok (cached) in 6774 out 8449 tokens
+hb_entropy sample 0: ok (cached) in 9767 out 6762 tokens
+fp64_rational sample 1: ok (cached) in 6849 out 8551 tokens
+hb_conv1d sample 1: ok (cached) in 7111 out 8590 tokens
+hb_hausdorff sample 0: ok (cached) in 9254 out 8483 tokens
+hb_haversine sample 0: ok (cached) in 8020 out 8929 tokens
+hb_entropy sample 1: ok (cached) in 9767 out 5608 tokens
+hb_heat2d sample 0: ok (cached) in 7906 out 6448 tokens
+hb_hausdorff sample 1: ok (cached) in 9254 out 7440 tokens
+hb_jenkins_hash sample 0: ok (cached) in 10017 out 7059 tokens
+hb_haversine sample 1: ok (cached) in 8020 out 7089 tokens
+hb_laplace3d sample 0: ok (cached) in 9785 out 8042 tokens
+hb_heat2d sample 1: ok (cached) in 7906 out 7693 tokens
+hb_layernorm sample 0: ok (cached) in 9859 out 7236 tokens
+hb_jenkins_hash sample 1: ok (cached) in 10017 out 6965 tokens
+hb_lombscargle sample 0: ok (cached) in 9311 out 7455 tokens
+hb_laplace3d sample 1: ok (cached) in 9785 out 8997 tokens
+hb_mandelbrot sample 0: ok (cached) in 10057 out 6105 tokens
+hb_layernorm sample 1: ok (cached) in 9859 out 6151 tokens
+hb_pnpoly sample 0: ok (cached) in 9351 out 7674 tokens
+hb_lombscargle sample 1: ok (cached) in 9311 out 6985 tokens
+hb_scan_bcao sample 0: ok (cached) in 10215 out 9823 tokens
+hb_pnpoly sample 1: ok (cached) in 9351 out 7987 tokens
+hb_silu sample 0: ok (cached) in 9067 out 7707 tokens
+hb_mandelbrot sample 1: ok (cached) in 10057 out 6976 tokens
+hb_softmax sample 0: ok (cached) in 7379 out 10706 tokens
+hb_scan_bcao sample 1: ok (cached) in 10215 out 8125 tokens
+hb_silu sample 1: ok (cached) in 9067 out 7189 tokens
+hb_softmax_warp sample 0: ok (cached) in 9859 out 7791 tokens
+hb_softmax sample 1: ok (cached) in 7379 out 9700 tokens
+hb_spmv_csr sample 0: ok (cached) in 8538 out 5978 tokens
+hb_spmv_csr sample 1: ok (cached) in 8538 out 6300 tokens
+hb_stencil1d sample 0: ok (cached) in 8284 out 6069 tokens
+hb_stencil1d sample 1: ok (cached) in 8284 out 6783 tokens
+hist_atomic sample 0: ok (cached) in 7075 out 7843 tokens
+hist_atomic sample 1: ok (cached) in 7075 out 9022 tokens
+hb_softmax_warp sample 1: ok (cached) in 9859 out 6896 tokens
+hist_privatized sample 0: ok (cached) in 9268 out 7827 tokens
+hist_privatized sample 1: ok (cached) in 9268 out 7334 tokens
+jacobi_thread sample 0: ok (cached) in 7092 out 11413 tokens
+jacobi_thread sample 1: ok (cached) in 7092 out 10887 tokens
+jacobi_warp sample 0: ok (cached) in 8040 out 5794 tokens
+jacobi_warp sample 1: ok (cached) in 8040 out 9478 tokens
+sgemm_naive sample 0: ok (cached) in 6587 out 10669 tokens
+sgemm_naive sample 1: ok (cached) in 6587 out 8128 tokens
+sgemm_tiled sample 0: ok (cached) in 6482 out 9120 tokens
+sieve_global sample 0: ok (cached) in 8661 out 7724 tokens
+sieve_shared sample 0: ok (cached) in 8499 out 8155 tokens
+  retry 1/5 in 11 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+sieve_shared sample 1: ok in 8499 out 6926 tokens
+transpose_naive sample 0: ok (cached) in 7910 out 8534 tokens
+sgemm_tiled sample 1: ok in 6482 out 7619 tokens
+transpose_tiled sample 0: ok (cached) in 9041 out 6576 tokens
+  retry 1/5 in 36 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+sieve_global sample 1: ok in 8661 out 8019 tokens
+trig_accurate sample 0: ok (cached) in 6917 out 9658 tokens
+  retry 1/5 in 27 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+transpose_naive sample 1: ok in 7910 out 6880 tokens
+trig_fast sample 0: ok (cached) in 6919 out 7886 tokens
+transpose_tiled sample 1: ok in 9041 out 6051 tokens
+vec_div sample 0: ok (cached) in 6141 out 7342 tokens
+trig_accurate sample 1: ok in 6917 out 7785 tokens
+vec_div_1pt sample 0: ok (cached) in 5763 out 7920 tokens
+trig_fast sample 1: ok in 6919 out 7089 tokens
+vec_fdividef sample 0: ok (cached) in 6168 out 8274 tokens
+vec_div sample 1: ok in 6141 out 8042 tokens
+vec_mul sample 0: ok (cached) in 6145 out 6067 tokens
+vec_div_1pt sample 1: ok in 5763 out 6468 tokens
+write_chars sample 0: ok (cached) in 7181 out 7381 tokens
+vec_mul sample 1: ok in 6145 out 7028 tokens
+vec_fdividef sample 1: ok in 6168 out 9347 tokens
+write_chars sample 1: ok in 7181 out 9978 tokens
+ledger for gemma-4-31b-it: {'calls': 978, 'cached': 530, 'errors': 1, 'input_tokens': 2109726, 'output_tokens': 3133943, 'cost_usd': 0.0, 'billed_usd': 0.0}
+gemma direct_fewshot phase k=2 exit 0
+=== phase k=3 (cover every kernel first) Sat Nov 21 20:33:17 EST 2026
+count_chars sample 0: ok (cached) in 8143 out 9340 tokens
+count_chars sample 1: ok (cached) in 8143 out 8788 tokens
+cs_black_scholes sample 0: ok (cached) in 8859 out 8612 tokens
+cs_black_scholes sample 1: ok (cached) in 8859 out 8725 tokens
+cs_conv_cols sample 0: ok (cached) in 8109 out 7468 tokens
+cs_conv_cols sample 1: ok (cached) in 8109 out 7886 tokens
+cs_black_scholes sample 2: ok (cached) in 8859 out 7241 tokens
+count_chars sample 2: ok (cached) in 8143 out 8494 tokens
+cs_conv_rows sample 0: ok (cached) in 8165 out 7403 tokens
+cs_conv_rows sample 1: ok (cached) in 8165 out 9198 tokens
+cs_fdtd3d sample 0: ok (cached) in 8991 out 7676 tokens
+cs_fdtd3d sample 1: ok (cached) in 8991 out 5846 tokens
+cs_conv_cols sample 2: ok (cached) in 8109 out 6756 tokens
+cs_conv_rows sample 2: ok (cached) in 8165 out 5305 tokens
+cs_fwt_radix4 sample 0: ok (cached) in 8161 out 5972 tokens
+cs_fwt_radix4 sample 1: ok (cached) in 8161 out 7759 tokens
+cs_nbody sample 0: ok (cached) in 9299 out 8224 tokens
+cs_nbody sample 1: ok (cached) in 9299 out 7355 tokens
+cs_fwt_radix4 sample 2: ok (cached) in 8161 out 7606 tokens
+cs_fdtd3d sample 2: ok (cached) in 8991 out 7119 tokens
+cs_recursive_gaussian sample 0: ok (cached) in 10726 out 8097 tokens
+cs_recursive_gaussian sample 1: ok (cached) in 10726 out 8725 tokens
+cs_reduce0 sample 0: ok (cached) in 9674 out 8384 tokens
+cs_reduce0 sample 1: ok (cached) in 9674 out 10168 tokens
+cs_nbody sample 2: ok (cached) in 9299 out 8666 tokens
+cs_reduce1 sample 0: ok (cached) in 9682 out 7385 tokens
+cs_recursive_gaussian sample 2: ok (cached) in 10726 out 7776 tokens
+cs_reduce1 sample 1: ok (cached) in 9682 out 6832 tokens
+cs_reduce2 sample 0: ok (cached) in 9670 out 6993 tokens
+cs_reduce2 sample 1: ok (cached) in 9670 out 6295 tokens
+cs_reduce1 sample 2: ok (cached) in 9682 out 9925 tokens
+cs_reduce3 sample 0: ok (cached) in 9708 out 9801 tokens
+cs_reduce3 sample 1: ok (cached) in 9708 out 8580 tokens
+cs_reduce0 sample 2: ok (cached) in 9674 out 8438 tokens
+cs_reduce6 sample 0: ok (cached) in 9906 out 6678 tokens
+cs_reduce2 sample 2: ok (cached) in 9670 out 9736 tokens
+cs_reduce6 sample 1: ok (cached) in 9906 out 7044 tokens
+cs_scalar_prod sample 0: ok (cached) in 7353 out 8964 tokens
+cs_scalar_prod sample 1: ok (cached) in 7353 out 10754 tokens
+cs_reduce3 sample 2: ok (cached) in 9708 out 6312 tokens
+cs_scan_shared sample 0: ok (cached) in 8651 out 8010 tokens
+cs_scan_shared sample 1: ok (cached) in 8651 out 8560 tokens
+cs_reduce6 sample 2: ok (cached) in 9906 out 6374 tokens
+cs_scalar_prod sample 2: ok (cached) in 7353 out 9184 tokens
+fp64_rational sample 0: ok (cached) in 6849 out 7351 tokens
+fp64_rational sample 1: ok (cached) in 6849 out 8551 tokens
+cs_scan_shared sample 2: ok (cached) in 8651 out 8635 tokens
+hb_bsearch sample 0: ok (cached) in 6774 out 8371 tokens
+hb_bsearch sample 1: ok (cached) in 6774 out 8449 tokens
+hb_conv1d sample 0: ok (cached) in 7111 out 9428 tokens
+hb_conv1d sample 1: ok (cached) in 7111 out 8590 tokens
+fp64_rational sample 2: ok (cached) in 6849 out 6441 tokens
+hb_entropy sample 0: ok (cached) in 9767 out 6762 tokens
+hb_entropy sample 1: ok (cached) in 9767 out 5608 tokens
+hb_conv1d sample 2: ok (cached) in 7111 out 6484 tokens
+hb_hausdorff sample 0: ok (cached) in 9254 out 8483 tokens
+hb_hausdorff sample 1: ok (cached) in 9254 out 7440 tokens
+hb_bsearch sample 2: ok (cached) in 6774 out 8494 tokens
+hb_haversine sample 0: ok (cached) in 8020 out 8929 tokens
+hb_haversine sample 1: ok (cached) in 8020 out 7089 tokens
+hb_entropy sample 2: ok (cached) in 9767 out 7804 tokens
+hb_heat2d sample 0: ok (cached) in 7906 out 6448 tokens
+hb_heat2d sample 1: ok (cached) in 7906 out 7693 tokens
+hb_haversine sample 2: ok (cached) in 8020 out 6496 tokens
+hb_jenkins_hash sample 0: ok (cached) in 10017 out 7059 tokens
+hb_jenkins_hash sample 1: ok (cached) in 10017 out 6965 tokens
+hb_hausdorff sample 2: ok (cached) in 9254 out 8895 tokens
+hb_laplace3d sample 0: ok (cached) in 9785 out 8042 tokens
+hb_laplace3d sample 1: ok (cached) in 9785 out 8997 tokens
+hb_jenkins_hash sample 2: ok (cached) in 10017 out 6578 tokens
+hb_layernorm sample 0: ok (cached) in 9859 out 7236 tokens
+hb_heat2d sample 2: ok (cached) in 7906 out 6380 tokens
+hb_layernorm sample 1: ok (cached) in 9859 out 6151 tokens
+hb_lombscargle sample 0: ok (cached) in 9311 out 7455 tokens
+hb_laplace3d sample 2: ok (cached) in 9785 out 7793 tokens
+hb_lombscargle sample 1: ok (cached) in 9311 out 6985 tokens
+hb_mandelbrot sample 0: ok (cached) in 10057 out 6105 tokens
+hb_mandelbrot sample 1: ok (cached) in 10057 out 6976 tokens
+hb_layernorm sample 2: ok (cached) in 9859 out 6878 tokens
+hb_lombscargle sample 2: ok (cached) in 9311 out 7336 tokens
+hb_pnpoly sample 0: ok (cached) in 9351 out 7674 tokens
+hb_pnpoly sample 1: ok (cached) in 9351 out 7987 tokens
+hb_scan_bcao sample 0: ok (cached) in 10215 out 9823 tokens
+hb_scan_bcao sample 1: ok (cached) in 10215 out 8125 tokens
+hb_mandelbrot sample 2: ok (cached) in 10057 out 7080 tokens
+hb_silu sample 0: ok (cached) in 9067 out 7707 tokens
+hb_silu sample 1: ok (cached) in 9067 out 7189 tokens
+hb_pnpoly sample 2: ok (cached) in 9351 out 6291 tokens
+hb_scan_bcao sample 2: ok (cached) in 10215 out 10367 tokens
+hb_softmax sample 0: ok (cached) in 7379 out 10706 tokens
+hb_softmax sample 1: ok (cached) in 7379 out 9700 tokens
+hb_softmax_warp sample 0: ok (cached) in 9859 out 7791 tokens
+hb_softmax_warp sample 1: ok (cached) in 9859 out 6896 tokens
+hb_silu sample 2: ok (cached) in 9067 out 5760 tokens
+hb_spmv_csr sample 0: ok (cached) in 8538 out 5978 tokens
+hb_spmv_csr sample 1: ok (cached) in 8538 out 6300 tokens
+hb_spmv_csr sample 2: ok (cached) in 8538 out 7897 tokens
+hb_stencil1d sample 0: ok (cached) in 8284 out 6069 tokens
+hb_softmax_warp sample 2: ok (cached) in 9859 out 8442 tokens
+hb_stencil1d sample 1: ok (cached) in 8284 out 6783 tokens
+hb_stencil1d sample 2: ok (cached) in 8284 out 6192 tokens
+hist_atomic sample 0: ok (cached) in 7075 out 7843 tokens
+hist_atomic sample 1: ok (cached) in 7075 out 9022 tokens
+hist_atomic sample 2: ok (cached) in 7075 out 6954 tokens
+hist_privatized sample 0: ok (cached) in 9268 out 7827 tokens
+hist_privatized sample 1: ok (cached) in 9268 out 7334 tokens
+hist_privatized sample 2: ok (cached) in 9268 out 7548 tokens
+hb_softmax sample 2: ok (cached) in 7379 out 7665 tokens
+jacobi_thread sample 0: ok (cached) in 7092 out 11413 tokens
+jacobi_thread sample 1: ok (cached) in 7092 out 10887 tokens
+jacobi_thread sample 2: ok (cached) in 7092 out 10755 tokens
+jacobi_warp sample 0: ok (cached) in 8040 out 5794 tokens
+jacobi_warp sample 1: ok (cached) in 8040 out 9478 tokens
+jacobi_warp sample 2: ok (cached) in 8040 out 8451 tokens
+sgemm_naive sample 0: ok (cached) in 6587 out 10669 tokens
+sgemm_naive sample 1: ok (cached) in 6587 out 8128 tokens
+sgemm_naive sample 2: ok (cached) in 6587 out 7985 tokens
+sgemm_tiled sample 0: ok (cached) in 6482 out 9120 tokens
+sgemm_tiled sample 1: ok (cached) in 6482 out 7619 tokens
+sieve_global sample 0: ok (cached) in 8661 out 7724 tokens
+sieve_global sample 1: ok (cached) in 8661 out 8019 tokens
+sieve_shared sample 0: ok (cached) in 8499 out 8155 tokens
+sieve_shared sample 1: ok (cached) in 8499 out 6926 tokens
+  retry 1/5 in 38 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+sgemm_tiled sample 2: ok in 6482 out 6016 tokens
+transpose_naive sample 0: ok (cached) in 7910 out 8534 tokens
+transpose_naive sample 1: ok (cached) in 7910 out 6880 tokens
+sieve_shared sample 2: ok in 8499 out 8874 tokens
+transpose_tiled sample 0: ok (cached) in 9041 out 6576 tokens
+transpose_tiled sample 1: ok (cached) in 9041 out 6051 tokens
+sieve_global sample 2: ok in 8661 out 7675 tokens
+trig_accurate sample 0: ok (cached) in 6917 out 9658 tokens
+trig_accurate sample 1: ok (cached) in 6917 out 7785 tokens
+  retry 1/5 in 23 s: Gemini HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan
+transpose_naive sample 2: ok in 7910 out 7806 tokens
+trig_fast sample 0: ok (cached) in 6919 out 7886 tokens
+trig_fast sample 1: ok (cached) in 6919 out 7089 tokens
+transpose_tiled sample 2: ok in 9041 out 7557 tokens
+vec_div sample 0: ok (cached) in 6141 out 7342 tokens
+vec_div sample 1: ok (cached) in 6141 out 8042 tokens
+trig_accurate sample 2: ok in 6917 out 7883 tokens
+vec_div_1pt sample 0: ok (cached) in 5763 out 7920 tokens
+vec_div_1pt sample 1: ok (cached) in 5763 out 6468 tokens
+trig_fast sample 2: ok in 6919 out 8593 tokens
+vec_fdividef sample 0: ok (cached) in 6168 out 8274 tokens
+vec_fdividef sample 1: ok (cached) in 6168 out 9347 tokens
+vec_div sample 2: ok in 6141 out 7082 tokens
+vec_mul sample 0: ok (cached) in 6145 out 6067 tokens
+vec_mul sample 1: ok (cached) in 6145 out 7028 tokens
+vec_div_1pt sample 2: ok in 5763 out 6378 tokens
+write_chars sample 0: ok (cached) in 7181 out 7381 tokens
+write_chars sample 1: ok (cached) in 7181 out 9978 tokens
+vec_fdividef sample 2: ok in 6168 out 7410 tokens
+vec_mul sample 2: ok in 6145 out 7904 tokens
+write_chars sample 2: ok in 7181 out 8157 tokens
+ledger for gemma-4-31b-it: {'calls': 1131, 'cached': 671, 'errors': 1, 'input_tokens': 2195553, 'output_tokens': 3225278, 'cost_usd': 0.0, 'billed_usd': 0.0}
+gemma direct_fewshot phase k=3 exit 0

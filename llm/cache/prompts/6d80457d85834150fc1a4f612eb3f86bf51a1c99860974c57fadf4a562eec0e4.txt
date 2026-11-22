@@ -1,0 +1,219 @@
+Predict the runtime of a CUDA program on a specific GPU.
+
+## GPU
+- GPU: an NVIDIA GPU (model and specifications not given)
+
+## How the runtime is measured
+- Built with nvcc 12.6, `-O3 -arch=sm_75`.
+- The harness (bench_util.cuh, not shown) calls the `launch` lambda in main(). The runtime is the
+  time of ONE call of `launch` (all kernel launches inside it), measured with CUDA events on a
+  stream: 5 warm-up calls, then 50 timed calls, median reported. Host code outside `launch`
+  (allocation, initialisation, copies, verification) is not timed.
+- Before every timed call the L2 cache is flushed, so data starts in DRAM (cold cache).
+- Exception: if that median is below 10 us, the reported runtime is instead the average over many
+  back-to-back calls of `launch` without flushing (warm L2), which removes most launch overhead.
+- `--block B` sets the block size used by the code (a.block); `--n N` sets the problem size (a.n).
+
+## Problem size
+In this program, n = range: odd numbers up to n (bitmap of n/2 bits).
+
+## Source code
+```cuda
+#include "bench_util.cuh"   // timing harness (see above)
+// ---- primes_host.h (inlined) ----
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+typedef unsigned long long u64;
+
+struct PrimeProblem {
+  u64 N;
+  unsigned int nbits, nwords;
+  std::vector<unsigned int> primes;
+  int nsmall;
+};
+
+static inline u64 isqrt_u64(u64 n) {
+  u64 r = (u64)sqrt((double)n);
+  while (r * r > n) r--;
+  while ((r + 1) * (r + 1) <= n) r++;
+  return r;
+}
+
+static inline std::vector<unsigned int> sieving_primes(u64 limit) {
+  std::vector<char> crossed(limit + 1, 0);
+  std::vector<unsigned int> primes;
+  for (u64 p = 3; p <= limit; p += 2) {
+    if (crossed[p]) continue;
+    primes.push_back((unsigned int)p);
+    for (u64 m = p * p; m <= limit; m += 2 * p) crossed[m] = 1;
+  }
+  return primes;
+}
+
+static inline PrimeProblem make_problem(long N, unsigned int small_prime) {
+  if (N < 3 || N > 4294967295L) {
+    fprintf(stderr, "N must be in [3, 2^32-1]\n");
+    std::exit(2);
+  }
+  PrimeProblem P;
+  P.N = (u64)N;
+  P.nbits = (unsigned int)((P.N - 1) / 2 + 1);
+  P.nwords = (P.nbits + 31) / 32;
+  P.primes = sieving_primes(isqrt_u64(P.N));
+  P.nsmall = 0;
+  while (P.nsmall < (int)P.primes.size() && P.primes[P.nsmall] <= small_prime) P.nsmall++;
+  return P;
+}
+
+static inline std::vector<unsigned int> cpu_bitmap(const PrimeProblem& P) {
+  std::vector<unsigned int> bm(P.nwords, 0);
+  bm[0] |= 1u;
+  for (unsigned int p : P.primes)
+    for (u64 k = ((u64)p * p) >> 1; k < P.nbits; k += p) bm[k >> 5] |= 1u << (k & 31);
+  return bm;
+}
+
+static inline int cpu_num_digits(unsigned int n) {
+  int d = 1;
+  while (n >= 10) { n /= 10; d++; }
+  return d;
+}
+
+static inline std::vector<u64> cpu_len(const PrimeProblem& P, const std::vector<unsigned int>& bm) {
+  std::vector<u64> len(P.nwords, 0);
+  for (unsigned int w = 0; w < P.nwords; w++)
+    for (int bit = 0; bit < 32; bit++) {
+      u64 k = (u64)w * 32 + bit;
+      if (k >= P.nbits || (bm[w] >> bit) & 1u) continue;
+      len[w] += 1 + cpu_num_digits((unsigned int)(2 * k + 1));
+    }
+  return len;
+}
+
+static inline std::string cpu_text(const PrimeProblem& P, const std::vector<unsigned int>& bm) {
+  std::string t = "2";
+  char buf[16];
+  for (u64 k = 0; k < P.nbits; k++)
+    if (!((bm[k >> 5] >> (k & 31)) & 1u)) {
+      snprintf(buf, sizeof buf, " %llu", 2 * k + 1);
+      t += buf;
+    }
+  return t;
+}
+
+// ---- end primes_host.h ----
+
+#define SEG_WORDS    8192
+#define SEG_BITS     (SEG_WORDS * 32)
+#define SMALL_PRIME  1024
+
+__device__ __forceinline__ unsigned int first_multiple(unsigned int p, unsigned int lo)
+{
+    unsigned int start = (p * p) >> 1;
+    if (start >= lo) return start;
+    unsigned int off = ((p >> 1) + p - lo % p) % p;
+    return lo + off;
+}
+
+__global__ void sieve_segments_global(unsigned int *bitmap, const unsigned int *primes,
+                                      int nprimes, int nsmall,
+                                      unsigned int nbits, unsigned int nwords)
+{
+    unsigned int lo = blockIdx.x * SEG_BITS;
+    unsigned int hi = min(lo + SEG_BITS, nbits);
+
+    if (blockIdx.x == 0 && threadIdx.x == 0) atomicOr(&bitmap[0], 1u);
+
+    for (int i = 0; i < nsmall; i++) {
+        unsigned int p = primes[i];
+        unsigned int stride = p * blockDim.x;
+        for (unsigned int k = first_multiple(p, lo) + threadIdx.x * p; k < hi; k += stride)
+            atomicOr(&bitmap[k >> 5], 1u << (k & 31));
+    }
+
+    for (int i = nsmall + threadIdx.x; i < nprimes; i += blockDim.x) {
+        unsigned int p = primes[i];
+        for (unsigned int k = first_multiple(p, lo); k < hi; k += p)
+            atomicOr(&bitmap[k >> 5], 1u << (k & 31));
+    }
+}
+
+int main(int argc, char** argv) {
+  bench::Args a = bench::parse(argc, argv, "sieve_global", "upper end of the range to sieve (3 .. 2^32-1)");
+  PrimeProblem P = make_problem(a.n, SMALL_PRIME);
+  const int nprimes = (int)P.primes.size();
+  const unsigned int nblocks = (P.nbits + SEG_BITS - 1) / SEG_BITS;
+
+  unsigned int *d_primes, *d_bitmap;
+  CUDA_CHECK(cudaMalloc(&d_primes, sizeof(unsigned int) * (nprimes > 0 ? nprimes : 1)));
+  CUDA_CHECK(cudaMalloc(&d_bitmap, sizeof(unsigned int) * P.nwords));
+  if (nprimes > 0)
+    CUDA_CHECK(cudaMemcpy(d_primes, P.primes.data(), sizeof(unsigned int) * nprimes, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemset(d_bitmap, 0, sizeof(unsigned int) * P.nwords));
+
+  auto launch = [&](cudaStream_t s) {
+    sieve_segments_global<<<nblocks, a.block, 0, s>>>(d_bitmap, d_primes, nprimes, P.nsmall, P.nbits, P.nwords);
+  };
+  auto verify = [&]() {
+    std::vector<unsigned int> got(P.nwords);
+    CUDA_CHECK(cudaMemcpy(got.data(), d_bitmap, sizeof(unsigned int) * P.nwords, cudaMemcpyDeviceToHost));
+    return got == cpu_bitmap(P);
+  };
+  char extra[128];
+  snprintf(extra, sizeof extra, "\"nprimes\": %d, \"nsmall\": %d, \"seg_words\": %d", nprimes, P.nsmall, SEG_WORDS);
+  int rc = bench::run("sieve_global", a, nblocks, launch, verify, extra);
+  cudaFree(d_primes); cudaFree(d_bitmap);
+  return rc;
+}
+```
+
+
+## Configurations
+Predict the runtime for every configuration below (30 rows). The grid size is
+what the host code computes for that n and block.
+
+| n | block | grid (blocks) |
+|---|---|---|
+| 1048576 | 64 | 2 |
+| 1048576 | 128 | 2 |
+| 1048576 | 256 | 2 |
+| 1048576 | 512 | 2 |
+| 1048576 | 1024 | 2 |
+| 4194304 | 64 | 8 |
+| 4194304 | 128 | 8 |
+| 4194304 | 256 | 8 |
+| 4194304 | 512 | 8 |
+| 4194304 | 1024 | 8 |
+| 16777216 | 64 | 32 |
+| 16777216 | 128 | 32 |
+| 16777216 | 256 | 32 |
+| 16777216 | 512 | 32 |
+| 16777216 | 1024 | 32 |
+| 67108864 | 64 | 128 |
+| 67108864 | 128 | 128 |
+| 67108864 | 256 | 128 |
+| 67108864 | 512 | 128 |
+| 67108864 | 1024 | 128 |
+| 268435456 | 64 | 512 |
+| 268435456 | 128 | 512 |
+| 268435456 | 256 | 512 |
+| 268435456 | 512 | 512 |
+| 268435456 | 1024 | 512 |
+| 1073741824 | 64 | 2048 |
+| 1073741824 | 128 | 2048 |
+| 1073741824 | 256 | 2048 |
+| 1073741824 | 512 | 2048 |
+| 1073741824 | 1024 | 2048 |
+
+## Answer format
+Return only this JSON object:
+{"predictions": [{"n": <int>, "block": <int>, "log10_runtime_us": <number>, "log10_low_us": <number>, "log10_high_us": <number>}, ...]}
+- exactly one entry per configuration, with n and block copied from the table;
+- log10_runtime_us: your best estimate of log10 of the runtime in microseconds (2.0 means 100 us);
+- log10_low_us, log10_high_us: a range that you are 80% sure contains the true runtime.

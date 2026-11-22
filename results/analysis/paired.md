@@ -18,8 +18,8 @@
 | 3.1 Flash-Lite zero-shot | 3.1 Flash-Lite few-shot | 51 | 0.218 | 0.287 | -0.004 | 27/51 | 0.873 | 1 |
 | 3.1 Pro zero-shot | 3.5 Flash-Lite zero-shot | 51 | 0.222 | 0.218 | -0.016 | 31/51 | 0.0559 | 1 |
 | 3.1 Pro few-shot | 3.5 Flash-Lite few-shot | 51 | 0.162 | 0.184 | -0.001 | 26/51 | 0.97 | 1 |
-| Gemma 4 31B zero-shot | 3.1 Pro zero-shot | 51 | 0.245 | 0.222 | +0.033 | 15/51 | 0.00537 | 0.118 |
-| Gemma 4 31B few-shot | 3.1 Pro few-shot | 23 | 0.197 | 0.188 | +0.004 | 11/23 | 0.823 | 1 |
+| Gemma 4 31B zero-shot | 3.1 Pro zero-shot | 51 | 0.259 | 0.222 | +0.033 | 15/51 | 0.00522 | 0.115 |
+| Gemma 4 31B few-shot | 3.1 Pro few-shot | 51 | 0.206 | 0.162 | +0.024 | 21/51 | 0.171 | 1 |
 | 3.5 Flash-Lite zero-shot [no GPU specs] | 3.5 Flash-Lite zero-shot | 51 | 0.271 | 0.218 | -0.012 | 27/51 | 0.91 | 1 |
 | 3.5 Flash-Lite zero-shot [no grid] | 3.5 Flash-Lite zero-shot | 51 | 0.186 | 0.218 | -0.018 | 29/51 | 0.177 | 1 |
 | 3.1 Pro zero-shot [no GPU specs] | 3.1 Pro zero-shot | 51 | 0.280 | 0.222 | +0.060 | 13/51 | 0.0177 | 0.372 |

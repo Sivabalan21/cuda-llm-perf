@@ -1,0 +1,13 @@
+=== start kernels B (12) on the free key, workers 2 Sat Nov 21 19:11:14 EST 2026
+  retry 1/5 in 10 s: Gemini HTTP 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+  retry 2/5 in 20 s: Gemini HTTP 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+  retry 3/5 in 40 s: Gemini HTTP 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
