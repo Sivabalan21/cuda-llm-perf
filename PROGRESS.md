@@ -30,7 +30,28 @@ Best LLM: Pro few-shot 0.182 median |log10| (B2 0.135, B4 0.160); Pro picks bloc
 **Step 13 (go 2026-11-21):** `llm/obfuscate.py`, 20 public kernels in `kernels/obfuscated/`. cuda2 check
 (`python llm/obfuscate.py --build --check`): **20/20 OK** (correct at 2 sizes, identical ptxas registers/shared memory).
 Runs `step13_{35lite,pro}_{zero,cot}` (zero-shot and CoT only: few-shot retrieval would key on the original code).
-**Step 14 (go 2026-11-21):** `models/hybrid.py`; extraction runs `step14_{pro,35lite,31lite}`.
+**Step 13 DONE 2026-11-21:** `eval/obfuscation.py` -> `results/obfuscation/`. Delta median |log10| (obfuscated -
+original, 20 kernels): 3.5 Flash-Lite zero -0.081 / CoT +0.008; Pro zero -0.032 / CoT +0.030. No sign that names help
+(the one p<0.05 is in the "obfuscated is better" direction; not significant after Holm). Obfuscation also neutralised
+the description of n, so it removes names and hints together. cs_fdtd3d was re-run after the include-hoisting fix.
+**Step 14 DONE 2026-11-21:** `models/hybrid.py` -> `results/hybrid/`. H2 (calibrated roofline on LLM counts): Pro 0.160
+(= B4 with ncu counts), 3.5 Flash-Lite 0.212, 3.1 Flash-Lite 0.207, Gemma 4 0.211. Feature check vs ncu (Pro): FLOPs
+0.023, DRAM read 0.001, DRAM write 0.220 (all models alike: ncu undercounts writes that stay in L2), int 0.176.
+Decomposition: counting error 0.023 vs roofline-model error 0.27 -> the time model, not the LLM's counting, limits accuracy.
+**Open model (Gemma 4 31B, gemma-4-31b-it via the hackathon key, free):** zero-shot K=3 0.260, hybrid H2 0.211 (153/153
+each). Few-shot K=3 run reordered at 20:02 to cover every kernel first (sample 0, then 1, then 2) before the key's
+21:00 cut-off; CoT not run (time). Gemma's rate limit is ~3 concurrent calls; a second key in the same project and the
+free tier (503 overloaded) did not add capacity.
+**Step 16 (go 2026-11-21), IN PROGRESS:** `eval/collect.py`, `eval/analysis.py` (cluster bootstrap 2,000 resamples, Holm-
+corrected Wilcoxon, error by tag, decomposition), `eval/case_studies.py`, `figures/make_figures.py` (7 figures), `Makefile`
+(`make figures`). Ablations (zero-shot, prompt part removed): 3.5 Flash-Lite no GPU specs 0.267 / no grid 0.267 (vs 0.257,
+n.s.); Pro no GPU specs 0.276 (worse on 38/51 kernels, raw p=0.018, Holm 0.35) / no grid 0.202 (n.s.). Most method-vs-
+method differences among the top methods are within noise with 51 kernels; LLM counts in XGBoost (H3) vs static-only
+B3 is the strongest effect (Holm p = 5e-5).
+**LLM spend 2026-11-21: $358.61** at list price on the hackathon key (ledger; a few cost lines were lost to concurrent
+appends before the file lock, so the real figure is slightly higher). Gemma: $0. No Anthropic spend.
+**Step 17 (LoRA):** not possible via the Gemini API (no tuning endpoint on this key). Options for Sun 11-22: Vast.ai
+(~$5-15, needs a spending OK) or cuda2 device 1 (free, ~1.5B model, home quota risk), or skip.
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.
 Fallback if it slips: reduced scope, ~30–35 kernels.
