@@ -26,7 +26,7 @@ with 51 kernels the tests only resolve large differences.
   formula): there ncu is dominated by something other than the kernel's own writes. So B1/B2/B4 also see biased inputs.
 ## RQ4 trends and block choice
 - Rank correlation with runtime is about 0.97-0.99 for every method including B0; it does not separate them.
-- Mean block regret: B4 5.1%, Pro few-shot 5.1%, H3 4.8-5.7%; roofline methods (B1, B2, H1, H2) 24-33%. Pro picks blocks
+- Mean block regret: B4 5.1%, Pro few-shot 5.1%, H3 4.7-6.4%; roofline methods (B1, B2, H1, H2) 24-33%. Pro picks blocks
   well directly; the hybrid needs a learned model (H3).
 ## RQ5 memorization
 - Renaming identifiers (20 kernels) gives no consistent change: -0.081, +0.008, -0.032, +0.030. One raw p = 0.044, in the
@@ -58,3 +58,8 @@ These causes are consistent with the counters; contention itself was not measure
 - One GPU; 51 kernels; Pro and Gemma K=3 vs K=5 for Flash-Lite; Gemma CoT not run; LoRA: see PROGRESS.md.
 - 6 of the answers were unusable (2 renamed-code, 4 hybrid); the other samples of those kernels were used.
 - $358.61 is a lower bound on list-price spend (calls stopped midway and a few overwritten ledger lines are not counted).
+
+## Reproduction on CIMS (2026-11-24, cuda2, fresh clone at 640b1ae)
+195 tests passed; baselines reproduced unchanged; all tables and figures rebuilt with `make`. Only results that fit a
+model at evaluation time differ from the laptop: H3 (XGBoost) by 0.002-0.014, and H2 in trailing digits. The committed
+hybrid results are the cuda2 ones.
