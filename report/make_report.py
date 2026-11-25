@@ -322,7 +322,26 @@ def main():
       "the cause; the first run is kept in results/finetune. Both runs used one seed and a rented NVIDIA A100, because "
       "training was not feasible on CIMS in the time available.")
 
-    h("5.7 Limitations", 2)
+    h("5.7 Size of the differences", 2)
+    p("A non-significant test does not say how large a difference could be, so we also give 95% bootstrap intervals for the "
+      "median per-kernel difference in error. This analysis was added after the main results were known, and the intervals "
+      "are not adjusted for multiple comparisons, unlike the Holm p-values. A negative value means that A is more accurate; "
+      "0.04 in log10 is about 10%.")
+    Q = pd.read_csv(A / "paired.csv").set_index(["A", "B"])
+    sel = [(H2, B2), (H2, B4), (H2, FS), (FS, B2), (FS, B4), (H3, B4), (H3, B3), ("3.1 Pro zero-shot", FS),
+           ("Gemma 4 31B few-shot", FS), ("3.1 Pro zero-shot [no GPU specs]", "3.1 Pro zero-shot"), (LORA, FROZ), (LORA, FS)]
+    table([["A", "B", "A - B [95% CI]", "Holm p"]]
+          + [[x, y, "{:+.3f} [{:+.3f}, {:+.3f}]".format(*Q.loc[(x, y), ["median_diff", "diff_lo", "diff_hi"]]),
+              "<0.001" if Q.loc[(x, y), "p_holm"] < 0.001 else f"{Q.loc[(x, y), 'p_holm']:.3f}"] for x, y in sel],
+          "Table 3. Differences in median error between selected methods.")
+    p("H2 and B2 use the same calibrated time model, the first with LLM counts and the second with ncu counts. Their "
+      "difference is +0.002 with an interval of -0.016 to +0.018, so for a typical kernel the LLM counts can replace the "
+      "profiler counts in this model with a change in error of at most about 4%. This is the clearest evidence of close "
+      "agreement. The intervals of Pro few-shot against B2 and B4 are wider: they allow Pro few-shot to be slightly better "
+      "or up to about 0.1 (25 to 30%) worse, so those comparisons remain open. For Pro without GPU specifications the "
+      "interval excludes zero although the corrected p-value is 0.39, so we treat that effect as suggestive.")
+
+    h("5.8 Limitations", 2)
     p("One GPU and 51 kernels; hosted models may change; K differs between models; Gemma CoT was not run; 6 LLM answers "
       "were unusable and the other samples of those kernels were used; ncu under-counts writes that stay in the L2. "
       "H3 differs slightly by platform (at most 0.014); the values here are from cuda2.")
@@ -332,8 +351,9 @@ def main():
         "Reading only source code, current LLMs predict CUDA runtime on this GPU to within about a factor of 1.5 at the "
         "median; we found no significant difference from baselines that use profiler counters, but 51 kernels cannot "
         "resolve small gaps.",
-        "LLMs count FLOPs and bytes read well, and their counts significantly improve a static-feature model; the time "
-        "model is the larger source of error.",
+        "LLMs count FLOPs and bytes read well: in a calibrated roofline their counts replace profiler counts with almost "
+        "no change for a typical kernel, and they significantly improve a static-feature model. The time model is the "
+        "larger source of error.",
         "Atomics, irregular access and latency-bound kernels are predicted worst, and block-size choice needs a model of "
         "scheduling, not only of work."])
 

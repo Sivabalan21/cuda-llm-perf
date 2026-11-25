@@ -106,6 +106,14 @@ def headline(base, allp, d):
     return pd.DataFrame(rows).sort_values("median_abs_log10")
 
 
+def paired_bootstrap(diff, b=B, seed=SEED):
+    """95% percentile interval of the MEDIAN per-kernel difference, resampling kernels (2,000 times)."""
+    x = np.asarray(diff, dtype=float)
+    rng = np.random.default_rng(seed)
+    med = np.median(x[rng.integers(0, len(x), (b, len(x)))], axis=1)
+    return float(np.percentile(med, 2.5)), float(np.percentile(med, 97.5))
+
+
 def paired(d):
     pk = d.groupby(["method", "kernel"])["abs_err"].median().unstack(0)
     rows = []
@@ -117,7 +125,8 @@ def paired(d):
             continue
         diff = x[a] - x[b]
         p = stats.wilcoxon(x[a], x[b]).pvalue if (diff != 0).any() else 1.0
-        rows.append({"A": a, "B": b, "kernels": len(x), "median_A": float(x[a].median()),
+        lo, hi = paired_bootstrap(diff)
+        rows.append({"A": a, "B": b, "kernels": len(x), "diff_lo": lo, "diff_hi": hi, "median_A": float(x[a].median()),
                      "median_B": float(x[b].median()), "median_diff": float(diff.median()),
                      "A_better_kernels": int((diff < 0).sum()), "p": float(p)})
     r = pd.DataFrame(rows)
@@ -182,11 +191,12 @@ def main():
     (OUT / "headline.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
     p = paired(d)
-    P = ["| A | B | kernels | median A | median B | median diff (A-B) | A better on | p | p (Holm) |",
+    p.to_csv(OUT / "paired.csv", index=False)
+    P = ["| A | B | kernels | median A | median B | median diff (A-B) [95% CI] | A better on | p | p (Holm) |",
          "|" + "---|" * 9]
     for _, r in p.iterrows():
         P.append(f"| {r['A']} | {r['B']} | {r['kernels']} | {r['median_A']:.3f} | {r['median_B']:.3f} | "
-                 f"{r['median_diff']:+.3f} | {r['A_better_kernels']}/{r['kernels']} | {r['p']:.3g} | {r['p_holm']:.3g} |")
+                 f"{r['median_diff']:+.3f} [{r['diff_lo']:+.3f}, {r['diff_hi']:+.3f}] | {r['A_better_kernels']}/{r['kernels']} | {r['p']:.3g} | {r['p_holm']:.3g} |")
     (OUT / "paired.md").write_text("\n".join(P) + "\n", encoding="utf-8")
 
     T = []

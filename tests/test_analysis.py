@@ -28,3 +28,11 @@ def test_paired_holm_is_monotone_and_bounded(monkeypatch):
     r = AN.paired(pd.DataFrame(rows))
     assert (r["p_holm"] >= r["p"]).all() and (r["p_holm"] <= 1).all()
     assert r.set_index("B").loc["Y", "p_holm"] < 0.01        # a real 0.3 shift is detected
+
+
+def test_paired_bootstrap_covers_shift_and_is_seeded():
+    rng = np.random.default_rng(1)
+    x = 0.2 + rng.normal(0, 0.05, 51)
+    lo, hi = AN.paired_bootstrap(x)
+    assert lo < np.median(x) < hi and lo > 0.1 and (lo, hi) == AN.paired_bootstrap(x)
+    assert AN.paired_bootstrap(np.zeros(10)) == (0.0, 0.0)

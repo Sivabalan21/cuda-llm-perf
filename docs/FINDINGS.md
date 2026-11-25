@@ -71,3 +71,8 @@ hybrid results are the cuda2 ones.
 - Run 1 (0.727 / 1.007) fed sorted configuration lines at test time but shuffled ones in training. Found after scoring
   run 1; run 2 changes only the test order. Run 2 in sorted order reproduces run 1 (0.735 / 1.007); on training kernels
   sorting alone raises the LoRA error from about 0.09 to 0.50-0.64. Both runs are in results/finetune.
+
+## Size of the differences (added after the main results; unadjusted 95% intervals, `paired.md`)
+- H2 vs B2 (same time model, LLM vs ncu counts): +0.002 [-0.016, +0.018]. LLM counts can replace ncu counts here.
+- Pro few-shot vs B2 +0.018 [-0.008, +0.107]; vs B4 -0.003 [-0.069, +0.102]: open, could be up to about 0.1 worse.
+- H3 vs B3 -0.288 [-0.400, -0.194]. Pro without GPU specs +0.060 [+0.037, +0.108] (Holm p 0.39: suggestive).

@@ -185,13 +185,40 @@ On training kernels the LoRA models reach an error of 0.08 to 0.09, against 0.49
 
 A correction is reported for transparency. In a first run the configuration lines were shuffled in training but sorted at test time, and the errors were 0.727 (LoRA) and 1.007 (control). We found the mismatch after scoring that run. The second run kept the data, the settings and the seed and changed only the test order (mean of eight random orders). Sorting the lines alone raises the error on training kernels from 0.09 to about 0.5 to 0.6, which confirms the cause; the first run is kept in results/finetune. Both runs used one seed and a rented NVIDIA A100, because training was not feasible on CIMS in the time available.
 
+\subsection{Size of the differences}
+A non-significant test does not say how large a difference could be, so we also give 95\% bootstrap intervals for the median per-kernel difference in error. This analysis was added after the main results were known, and the intervals are not adjusted for multiple comparisons, unlike the Holm p-values. A negative value means that A is more accurate; 0.04 in log10 is about 10\%.
+
+\begin{table}[htbp]\centering\small
+\caption{Differences in median error between selected methods.}
+\begin{tabular}{lrrr}
+\toprule
+A & B & A - B [95\% CI] & Holm p \\
+\midrule
+3.1 Pro hybrid H2 calibrated & B2 calibrated roofline (ncu) & +0.002 [$-$0.016, +0.018] & 1.000 \\
+3.1 Pro hybrid H2 calibrated & B4 XGBoost + ncu & $-$0.020 [$-$0.077, +0.046] & 1.000 \\
+3.1 Pro hybrid H2 calibrated & 3.1 Pro few-shot & $-$0.016 [$-$0.069, +0.016] & 1.000 \\
+3.1 Pro few-shot & B2 calibrated roofline (ncu) & +0.018 [$-$0.008, +0.107] & 1.000 \\
+3.1 Pro few-shot & B4 XGBoost + ncu & $-$0.003 [$-$0.069, +0.102] & 1.000 \\
+3.1 Pro hybrid H3 XGBoost & B4 XGBoost + ncu & +0.021 [$-$0.013, +0.086] & 0.683 \\
+3.1 Pro hybrid H3 XGBoost & B3 XGBoost static & $-$0.288 [$-$0.400, $-$0.194] & $<$0.001 \\
+3.1 Pro zero-shot & 3.1 Pro few-shot & +0.003 [$-$0.009, +0.026] & 1.000 \\
+Gemma 4 31B few-shot & 3.1 Pro few-shot & +0.024 [$-$0.008, +0.054] & 1.000 \\
+3.1 Pro zero-shot [no GPU specs] & 3.1 Pro zero-shot & +0.060 [+0.037, +0.108] & 0.390 \\
+Qwen 1.5B LoRA & Qwen 1.5B frozen + head & $-$0.118 [$-$0.175, $-$0.059] & 0.007 \\
+Qwen 1.5B LoRA & 3.1 Pro few-shot & +0.286 [+0.119, +0.516] & $<$0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+H2 and B2 use the same calibrated time model, the first with LLM counts and the second with ncu counts. Their difference is +0.002 with an interval of $-$0.016 to +0.018, so for a typical kernel the LLM counts can replace the profiler counts in this model with a change in error of at most about 4\%. This is the clearest evidence of close agreement. The intervals of Pro few-shot against B2 and B4 are wider: they allow Pro few-shot to be slightly better or up to about 0.1 (25 to 30\%) worse, so those comparisons remain open. For Pro without GPU specifications the interval excludes zero although the corrected p-value is 0.39, so we treat that effect as suggestive.
+
 \subsection{Limitations}
 One GPU and 51 kernels; hosted models may change; K differs between models; Gemma CoT was not run; 6 LLM answers were unusable and the other samples of those kernels were used; ncu under-counts writes that stay in the L2. H3 differs slightly by platform (at most 0.014); the values here are from cuda2.
 
 \section{Conclusions}
 \begin{itemize}
   \item Reading only source code, current LLMs predict CUDA runtime on this GPU to within about a factor of 1.5 at the median; we found no significant difference from baselines that use profiler counters, but 51 kernels cannot resolve small gaps.
-  \item LLMs count FLOPs and bytes read well, and their counts significantly improve a static-feature model; the time model is the larger source of error.
+  \item LLMs count FLOPs and bytes read well: in a calibrated roofline their counts replace profiler counts with almost no change for a typical kernel, and they significantly improve a static-feature model. The time model is the larger source of error.
   \item Atomics, irregular access and latency-bound kernels are predicted worst, and block-size choice needs a model of scheduling, not only of work.
 \end{itemize}
 
