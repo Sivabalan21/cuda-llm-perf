@@ -10,7 +10,8 @@ Stand-alone: needs only this file and data.jsonl, plus torch, transformers, peft
 
     python train_lora.py --data data.jsonl --out out_lora
     python train_lora.py --data data.jsonl --out out_frozen --no-lora
-Outputs: <out>/preds.csv, <out>/log.json
+Outputs: <out>/preds.csv (mean over 8 random configuration orders, matching training), <out>/preds_sorted.csv
+(sorted order, as in the first run), <out>/log.json (with the training-kernel error under both orders)
 """
 import argparse
 import csv
@@ -19,6 +20,9 @@ import math
 import random
 import time
 from pathlib import Path
+
+
+EVAL_ORDERS = 8        # test-time predictions are averaged over this many random line orders, as in training
 
 
 def cfg_line(c):
@@ -75,7 +79,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     log = {"args": vars(a), "torch": torch.__version__,
            "device": torch.cuda.get_device_name(0) if dev == "cuda" else "cpu", "folds": {}}
-    rows = []
+    rows = {"shuffled": [], "sorted": []}
     for f in folds:
         t0 = time.time()
         random.seed(a.seed)
@@ -139,21 +143,42 @@ def main(argv=None):
             losses.append(tot / len(tr))
             print(f"fold {f} epoch {ep + 1}/{a.epochs} train loss {losses[-1]:.4f} ({time.time() - t0:.0f} s)", flush=True)
         bb.eval()
+        def predict(k, orders):
+            """Mean log10 prediction per configuration over `orders` random line orders (0 = sorted order)."""
+            m = len(k["configs"])
+            acc = [0.0] * m
+            for o in range(max(1, orders)):
+                ix = list(range(m))
+                if orders:
+                    random.Random(1000 + o).shuffle(ix)
+                for i, v in zip(ix, forward(k, [k["configs"][i] for i in ix]).tolist()):
+                    acc[i] += (v * ys + ym) / max(1, orders)
+            return acc
+
+        diag = {}
         with torch.no_grad():
-            for k in te:
-                for c, p in zip(k["configs"], forward(k, k["configs"]).tolist()):
-                    rows.append([k["kernel"], c["n"], c["block"], f"{10 ** (p * ys + ym):.6g}", f])
-        log["folds"][f] = {"train_kernels": len(tr), "test_kernels": len(te), "seconds": round(time.time() - t0, 1),
+            for name, orders in (("shuffled", EVAL_ORDERS), ("sorted", 0)):
+                errs = []                                  # TRAINING kernels only: diagnostic of the line order
+                for k in tr:
+                    errs += [v - math.log10(c["label_us"]) for c, v in zip(k["configs"], predict(k, orders)) if c["ok"]]
+                diag[name] = {"train_median_abs_log10": sorted(map(abs, errs))[len(errs) // 2],
+                              "train_bias_log10": sorted(errs)[len(errs) // 2]}
+                for k in te:
+                    for c, v in zip(k["configs"], predict(k, orders)):
+                        rows[name].append([k["kernel"], c["n"], c["block"], f"{10 ** v:.6g}", f])
+        print(f"fold {f} TRAIN-kernel error: {diag}", flush=True)
+        log["folds"][f] = {"order_diagnostic": diag, "train_kernels": len(tr), "test_kernels": len(te), "seconds": round(time.time() - t0, 1),
                            "train_loss": losses}
-        with (out / "preds.csv").open("w", newline="") as fh:            # rewritten after every fold
-            w = csv.writer(fh, lineterminator="\n")
-            w.writerow(["kernel", "n", "block", "pred_us", "fold"])
-            w.writerows(rows)
+        for name, fn in (("shuffled", "preds.csv"), ("sorted", "preds_sorted.csv")):    # rewritten after every fold
+            with (out / fn).open("w", newline="") as fh:
+                w = csv.writer(fh, lineterminator="\n")
+                w.writerow(["kernel", "n", "block", "pred_us", "fold"])
+                w.writerows(rows[name])
         (out / "log.json").write_text(json.dumps(log, indent=1) + "\n")
         del bb
         if dev == "cuda":
             torch.cuda.empty_cache()
-    print(f"done: {len(rows)} predictions -> {out / 'preds.csv'}")
+    print(f"done: {len(rows['shuffled'])} predictions -> {out / 'preds.csv'}")
 
 
 if __name__ == "__main__":
