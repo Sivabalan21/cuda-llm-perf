@@ -715,6 +715,27 @@
    "top1_hit": 0.1931372549019608
   },
   {
+   "method": "Qwen 1.5B LoRA",
+   "family": "Qwen 1.5B",
+   "strategy": "out_lora",
+   "variant": "",
+   "kernels": 51,
+   "rows": 1486,
+   "median_abs_log10": 0.49374786686089583,
+   "ci_lo": 0.3825824340331181,
+   "ci_hi": 0.65988231745072,
+   "within_2x": 0.30148048452220727,
+   "bias_log10": 0.05075561283197627,
+   "spearman_median": 0.9743842364532018,
+   "spearman_q25": 0.9675035754012393,
+   "spearman_q75": 0.9823039528746125,
+   "regret_mean": 0.1953640367964139,
+   "regret_ci_lo": 0.10302552916708756,
+   "regret_ci_hi": 0.3140592407438519,
+   "regret_p90": 0.5206178419185545,
+   "top1_hit": 0.27450980392156865
+  },
+  {
    "method": "B0 median-by-size",
    "family": "baseline",
    "strategy": "B0",
@@ -755,6 +776,27 @@
    "regret_ci_hi": 0.19102760790958687,
    "regret_p90": 0.3389673251401053,
    "top1_hit": 0.2908496732026144
+  },
+  {
+   "method": "Qwen 1.5B frozen + head",
+   "family": "Qwen 1.5B",
+   "strategy": "out_frozen",
+   "variant": "",
+   "kernels": 51,
+   "rows": 1486,
+   "median_abs_log10": 0.6043040749196895,
+   "ci_lo": 0.4947389921429629,
+   "ci_hi": 0.7380752450767929,
+   "within_2x": 0.24293405114401076,
+   "bias_log10": 0.24076681515101284,
+   "spearman_median": 0.969629553224411,
+   "spearman_q25": 0.9466073414905452,
+   "spearman_q75": 0.9764673571651217,
+   "regret_mean": 0.2673556567905176,
+   "regret_ci_lo": 0.1516860558964969,
+   "regret_ci_hi": 0.4083804115508187,
+   "regret_p90": 0.6496964565138409,
+   "top1_hit": 0.2679738562091503
   }
  ],
  "paired": [
@@ -833,7 +875,7 @@
    "median_diff": -0.02800323623322787,
    "A_better_kernels": 32,
    "p": 0.019110588960474614,
-   "p_holm": 0.3822117792094923
+   "p_holm": 0.4013223681699669
   },
   {
    "A": "3.1 Pro hybrid H3 XGBoost",
@@ -844,7 +886,7 @@
    "median_diff": 0.020800832385236445,
    "A_better_kernels": 24,
    "p": 0.03414090869156308,
-   "p_holm": 0.6486772651396986
+   "p_holm": 0.6828181738312616
   },
   {
    "A": "3.1 Pro hybrid H3 XGBoost",
@@ -855,7 +897,7 @@
    "median_diff": -0.2884010097173172,
    "A_better_kernels": 42,
    "p": 1.45032004599201e-06,
-   "p_holm": 3.4807681103808235e-05
+   "p_holm": 4.0608961287776276e-05
   },
   {
    "A": "3.5 Flash-Lite hybrid H3 XGBoost",
@@ -866,7 +908,7 @@
    "median_diff": -0.29199462491069234,
    "A_better_kernels": 39,
    "p": 1.4253773633971572e-05,
-   "p_holm": 0.00032783679358134617
+   "p_holm": 0.0003705981144832609
   },
   {
    "A": "3.1 Pro zero-shot",
@@ -965,7 +1007,7 @@
    "median_diff": 0.03320064073265211,
    "A_better_kernels": 15,
    "p": 0.005217438937919755,
-   "p_holm": 0.11478365663423462
+   "p_holm": 0.12000109557215437
   },
   {
    "A": "Gemma 4 31B few-shot",
@@ -1009,7 +1051,7 @@
    "median_diff": 0.06005274833350538,
    "A_better_kernels": 13,
    "p": 0.017716664287365864,
-   "p_holm": 0.37204995003468316
+   "p_holm": 0.389766614322049
   },
   {
    "A": "3.1 Pro zero-shot [no grid]",
@@ -1021,6 +1063,50 @@
    "A_better_kernels": 27,
    "p": 0.6527635040598475,
    "p_holm": 1.0
+  },
+  {
+   "A": "Qwen 1.5B LoRA",
+   "B": "Qwen 1.5B frozen + head",
+   "kernels": 51,
+   "median_A": 0.45952447523355966,
+   "median_B": 0.5925197441068242,
+   "median_diff": -0.11789700293471661,
+   "A_better_kernels": 35,
+   "p": 0.00028614367702515804,
+   "p_holm": 0.006867448248603793
+  },
+  {
+   "A": "Qwen 1.5B LoRA",
+   "B": "B3 XGBoost static",
+   "kernels": 51,
+   "median_A": 0.45952447523355966,
+   "median_B": 0.5887849280234065,
+   "median_diff": -0.138401559775724,
+   "A_better_kernels": 30,
+   "p": 0.055852182035584695,
+   "p_holm": 1.0
+  },
+  {
+   "A": "Qwen 1.5B LoRA",
+   "B": "B4 XGBoost + ncu",
+   "kernels": 51,
+   "median_A": 0.45952447523355966,
+   "median_B": 0.1470564783420456,
+   "median_diff": 0.2740125053927316,
+   "A_better_kernels": 6,
+   "p": 1.5928869856318223e-06,
+   "p_holm": 4.30079486120592e-05
+  },
+  {
+   "A": "Qwen 1.5B LoRA",
+   "B": "3.1 Pro few-shot",
+   "kernels": 51,
+   "median_A": 0.45952447523355966,
+   "median_B": 0.16176733060008242,
+   "median_diff": 0.28610568562546956,
+   "A_better_kernels": 13,
+   "p": 2.4641315792041334e-05,
+   "p_holm": 0.0006160328948010334
   }
  ],
  "decomposition_median": {

@@ -34,10 +34,19 @@ Run all commands from the top folder of this project.
    Paid models refuse to run without --allow-spend and --budget. Saved answers are reused from llm/cache/.
    The models are hosted by Google and may change or disappear; the saved answers are the record.
 
+6. FINE-TUNING (optional; ran on a rented A100, not on CIMS)
+     python finetune/make_data.py             # writes finetune/data.jsonl from the saved measurements
+     python finetune/train_lora.py --help     # needs torch, transformers 4.49.0 and peft 0.14.0 (not in .venv)
+   The saved predictions are in results/finetune/ and are used by make figures.
+
+7. REPORT
+     python report/make_report.py             # rewrites report/latex/main.tex from the result tables
+
 FOLDERS
   kernels/   own_coursework (original assignment files), novel (own kernels), public (HeCBench / CUDA samples
              extracts), obfuscated (renamed copies); sources and licenses are in each meta.yaml
   harness/   timing, ncu profiling, sweep, static features      data/    measurements, splits, GPU specification
   llm/       prompts, clients, cache, parsing                   models/  baselines and hybrid
+  finetune/  LoRA training script and data               report/  LaTeX report
   eval/      metrics, statistics, case studies                  figures/ figure script and figures
   docs/      project plan and FINDINGS.md                       tests/   unit tests

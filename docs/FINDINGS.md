@@ -63,3 +63,11 @@ These causes are consistent with the counters; contention itself was not measure
 195 tests passed; baselines reproduced unchanged; all tables and figures rebuilt with `make`. Only results that fit a
 model at evaluation time differ from the laptop: H3 (XGBoost) by 0.002-0.014, and H2 in trailing digits. The committed
 hybrid results are the cuda2 ones.
+
+## RQ6 fine-tuning (Qwen2.5-Coder-1.5B, LoRA + regression head, 5 folds, 1 seed, rented A100)
+- Held-out error: LoRA 0.494 [0.383, 0.660], frozen control 0.604, B3 0.551, B4 0.160, Pro few-shot 0.182.
+  LoRA beats the control (Holm p 0.007) and loses to B4 and Pro few-shot (Holm p < 0.001). Versus B3: not significant.
+- Training kernels: 0.08-0.09. The models memorize about 41 kernels and do not generalize.
+- Run 1 (0.727 / 1.007) fed sorted configuration lines at test time but shuffled ones in training. Found after scoring
+  run 1; run 2 changes only the test order. Run 2 in sorted order reproduces run 1 (0.735 / 1.007); on training kernels
+  sorting alone raises the LoRA error from about 0.09 to 0.50-0.64. Both runs are in results/finetune.

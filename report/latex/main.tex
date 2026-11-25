@@ -179,7 +179,11 @@ Signed median log10 errors below are for B2, B4, Pro few-shot and Pro H2; counte
 \end{itemize}
 
 \subsection{Fine-tuning a small model (RQ6)}
-\todo{Fine-tuning results are not in yet.}
+We fine-tuned Qwen2.5-Coder-1.5B~\cite{qwen} with LoRA~\cite{lora} (rank 16, 40 epochs) and a linear head that predicts log10 runtime from the hidden state at each configuration line and from n, block and grid size. One model was trained per fold and predicts only held-out groups; a control trains only the head on the frozen model. LoRA reaches 0.494 [0.383, 0.660] and the control 0.604 [0.495, 0.738]. LoRA is significantly better than the control (Holm p = 0.007), but significantly worse than B4 (0.160) and Pro few-shot (0.182; Holm p $<$ 0.001 for both). It is not significantly different from B3 (0.551), and its block regret (19.5\%) is higher than that of B3 (12.3\%).
+
+On training kernels the LoRA models reach an error of 0.08 to 0.09, against 0.49 on held-out kernels. About 41 training kernels are enough to fit but not to generalize, which agrees with the remark of Bolet et al.~\cite{bolet} that fine-tuning needs much more data. A model that already understands code and is used as a counter makes better use of a small data set.
+
+A correction is reported for transparency. In a first run the configuration lines were shuffled in training but sorted at test time, and the errors were 0.727 (LoRA) and 1.007 (control). We found the mismatch after scoring that run. The second run kept the data, the settings and the seed and changed only the test order (mean of eight random orders). Sorting the lines alone raises the error on training kernels from 0.09 to about 0.5 to 0.6, which confirms the cause; the first run is kept in results/finetune. Both runs used one seed and a rented NVIDIA A100, because training was not feasible on CIMS in the time available.
 
 \subsection{Limitations}
 One GPU and 51 kernels; hosted models may change; K differs between models; Gemma CoT was not run; 6 LLM answers were unusable and the other samples of those kernels were used; ncu under-counts writes that stay in the L2. H3 differs slightly by platform (at most 0.014); the values here are from cuda2.

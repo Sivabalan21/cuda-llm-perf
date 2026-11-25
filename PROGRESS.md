@@ -50,7 +50,9 @@ method differences among the top methods are within noise with 51 kernels; LLM c
 B3 is the strongest effect (Holm p = 5e-5).
 **LLM spend 2026-11-21: $358.61** at list price on the hackathon key (ledger; a few cost lines were lost to concurrent
 appends before the file lock, so the real figure is slightly higher). Gemma: $0. No Anthropic spend.
-**Step 17 (LoRA):** not possible via the Gemini API (no tuning endpoint on this key). Options for Sun 11-22: Vast.ai
+**Step 17 DONE 2026-11-24:** LoRA on Qwen2.5-Coder-1.5B on a rented Vast.ai A100 (about $0.61/h; NYU HPC tried first,
+the A100 did not start). Results and the run-1 correction: `docs/FINDINGS.md`. Scripts: `finetune/`.
+Earlier note: **Step 17 (LoRA):** not possible via the Gemini API (no tuning endpoint on this key). Options for Sun 11-22: Vast.ai
 (~$5-15, needs a spending OK) or cuda2 device 1 (free, ~1.5B model, home quota risk), or skip.
 **Scope decided 2026-11-20: full plan, full scale** (see the Final decisions box in docs/PROJECT_PLAN.md), with guard rails:
 kernel cutoff Sat 11-21 18:00; open model + LoRA time-boxed to Mon 11-23 and cut first; Tue/Wed for the report.

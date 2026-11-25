@@ -304,16 +304,23 @@ def main():
         "correctly predicts nearly equal times."])
 
     h("5.6 Fine-tuning a small model (RQ6)", 2)
-    if ft:
-        p(f"We fine-tuned Qwen2.5-Coder-1.5B [[qwen]] with LoRA [[lora]] (rank 16) and a regression head, training one model per fold and "
-          f"predicting only held-out groups. Settings were fixed before any test score was computed. The control trains "
-          f"only the head on the frozen model. LoRA reaches {ci(LORA)} and the control {ci(FROZ)}, against {e(B3)} for "
-          f"B3, {e(B4)} for B4 and {e(FS)} for Pro few-shot; block regret is {reg(LORA)} and {reg(FROZ)}.")
-        todo("One or two sentences interpreting this result (see results/analysis/paired.md).")
-        p("Training used a rented A100, because the model does not run on CIMS in the available time; the saved "
-          "predictions are in results/finetune. One seed was used.")
-    else:
-        todo("Fine-tuning results are not in yet.")
+    assert ft, "results/finetune is missing"
+    p(f"We fine-tuned Qwen2.5-Coder-1.5B [[qwen]] with LoRA [[lora]] (rank 16, 40 epochs) and a linear head that predicts "
+      f"log10 runtime from the hidden state at each configuration line and from n, block and grid size. One model was "
+      f"trained per fold and predicts only held-out groups; a control trains only the head on the frozen model. LoRA "
+      f"reaches {ci(LORA)} and the control {ci(FROZ)}. LoRA is significantly better than the control (Holm p = 0.007), but "
+      f"significantly worse than B4 ({e(B4)}) and Pro few-shot ({e(FS)}; Holm p < 0.001 for both). It is not significantly "
+      f"different from B3 ({e(B3)}), and its block regret ({reg(LORA)}) is higher than that of B3 ({reg(B3)}).")
+    p("On training kernels the LoRA models reach an error of 0.08 to 0.09, against 0.49 on held-out kernels. About 41 "
+      "training kernels are enough to fit but not to generalize, which agrees with the remark of Bolet et al. [[bolet]] "
+      "that fine-tuning needs much more data. A model that already understands code and is used as a counter makes better "
+      "use of a small data set.")
+    p("A correction is reported for transparency. In a first run the configuration lines were shuffled in training but "
+      "sorted at test time, and the errors were 0.727 (LoRA) and 1.007 (control). We found the mismatch after scoring that "
+      "run. The second run kept the data, the settings and the seed and changed only the test order (mean of eight random "
+      "orders). Sorting the lines alone raises the error on training kernels from 0.09 to about 0.5 to 0.6, which confirms "
+      "the cause; the first run is kept in results/finetune. Both runs used one seed and a rented NVIDIA A100, because "
+      "training was not feasible on CIMS in the time available.")
 
     h("5.7 Limitations", 2)
     p("One GPU and 51 kernels; hosted models may change; K differs between models; Gemma CoT was not run; 6 LLM answers "

@@ -11,3 +11,4 @@ bin/
 # can be rerun on CIMS without network access or a GPU.
 llm/ledger.jsonl.lock
 report/report_latex.zip
+finetune/results*.tgz
