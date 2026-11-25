@@ -93,7 +93,7 @@ def features(samples, df):
                             vals.append(v)
                 row[col] = statistics.median(vals) if vals else np.nan
             tags = [a.get("access_pattern") for _, a in parsed]
-            row["llm_access_pattern"] = max(set(tags), key=tags.count) if tags else None
+            row["llm_access_pattern"] = max(sorted(set(map(str, tags))), key=[str(t) for t in tags].count) if tags else None  # sorted: deterministic ties
             rows.append(row)
     f = pd.DataFrame(rows)
     f["llm_dram_bytes"] = f["llm_dram_read_bytes"] + f["llm_dram_write_bytes"]

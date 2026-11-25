@@ -35,14 +35,14 @@ original, 20 kernels): 3.5 Flash-Lite zero -0.081 / CoT +0.008; Pro zero -0.032 
 (the one p<0.05 is in the "obfuscated is better" direction; not significant after Holm). Obfuscation also neutralised
 the description of n, so it removes names and hints together. cs_fdtd3d was re-run after the include-hoisting fix.
 **Step 14 DONE 2026-11-21:** `models/hybrid.py` -> `results/hybrid/`. H2 (calibrated roofline on LLM counts): Pro 0.160
-(= B4 with ncu counts), 3.5 Flash-Lite 0.212, 3.1 Flash-Lite 0.207, Gemma 4 0.211. Feature check vs ncu (Pro): FLOPs
-0.023, DRAM read 0.001, DRAM write 0.220 (all models alike: ncu undercounts writes that stay in L2), int 0.176.
+(B4 with ncu counts: 0.160; difference n.s.), 3.5 Flash-Lite 0.212, 3.1 Flash-Lite 0.207, Gemma 4 0.211. Feature check vs ncu (Pro): FLOPs
+0.023, DRAM read 0.001, DRAM write 0.220 (ncu misses writes that stay in the L2: confirmed in write_check.md), int 0.176.
 Decomposition: counting error 0.023 vs roofline-model error 0.27 -> the time model, not the LLM's counting, limits accuracy.
 **Open model (Gemma 4 31B, gemma-4-31b-it via the hackathon key, free), all K=3, 153/153, 51 kernels:** zero-shot 0.268,
 few-shot 0.222 (vs Pro few-shot 0.182, n.s.), hybrid H2 0.211. Few-shot finished 20:48 (reordered at 20:02 to cover every
 kernel first). CoT not run (API time window; Gemma already reasons ~5k tokens per zero-shot answer). Gemma's rate limit is ~3 concurrent calls; a second key in the same project and the
 free tier (503 overloaded) did not add capacity.
-**Step 16 (go 2026-11-21), IN PROGRESS:** `eval/collect.py`, `eval/analysis.py` (cluster bootstrap 2,000 resamples, Holm-
+**Step 16 DONE 2026-11-24** (findings and corrections: `docs/FINDINGS.md`): `eval/collect.py`, `eval/analysis.py` (cluster bootstrap 2,000 resamples, Holm-
 corrected Wilcoxon, error by tag, decomposition), `eval/case_studies.py`, `figures/make_figures.py` (7 figures), `Makefile`
 (`make figures`). Ablations (zero-shot, prompt part removed): 3.5 Flash-Lite no GPU specs 0.267 / no grid 0.267 (vs 0.257,
 n.s.); Pro no GPU specs 0.276 (worse on 38/51 kernels, raw p=0.018, Holm 0.35) / no grid 0.202 (n.s.). Most method-vs-
@@ -284,9 +284,10 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
     rendered on CIMS are byte-identical to the laptop's, so the cached responses replay on CIMS.
 
 ## Open problems
-- Fixed 2026-11-20: LLM runs stalled for hours. Google's daily-quota 429 carries `retryDelay` ≈ 5 h, and the retry loop obeyed it
-  silently. Google counts more requests than our ledger shows (failed/503 calls count too). Now: a daily-quota 429 stops the run
-  at once (exit 4); other waits are capped at 600 s and logged; each attempt has a 900 s wall-clock deadline (`llm/clients.py`).
+- 2026-11-20 LLM run stalls. Corrected 2026-11-24: the last stop (22:01) was the daily quota (429, retryDelay about 5 h).
+  The two earlier stalls (after 18:41 and 20:32) are unexplained: calls succeeded right after each restart, so the daily
+  quota was not yet used up (possibly laptop sleep or a hung connection). Now: daily-quota 429 stops the run at once
+  (exit 4), waits are capped at 600 s and logged, each attempt has a 900 s deadline (`llm/clients.py`).
 - hb_silu failed verification once in the probe (n=33554432) but passed every rerun and all 30 sweep1 configs. Cause unknown;
   diagnostics are in place.
 - Hand oracle DRAM formulas are inaccurate for sieve_* / count_chars / write_chars (see step 8). Fix or document them before step 14.

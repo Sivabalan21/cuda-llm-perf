@@ -26,7 +26,8 @@ OUT = ROOT / "results" / "analysis"
 PAIRS = [("jacobi_thread", "jacobi_warp", "one thread per row vs. one warp per row"),
          ("transpose_naive", "transpose_tiled", "uncoalesced writes vs. shared-memory tiles"),
          ("sgemm_naive", "sgemm_tiled", "global-memory GEMM vs. shared-memory tiled GEMM"),
-         ("trig_accurate", "trig_fast", "accurate sinf/cosf vs. fast __sinf/__cosf intrinsics")]
+         ("trig_accurate", "trig_fast", "accurate sinf/cosf vs. fast __sinf/__cosf intrinsics"),
+         ("vec_div", "vec_fdividef", "IEEE division vs. the __fdividef intrinsic")]
 SHOW = ["B2 calibrated roofline (ncu)", "3.1 Pro zero-shot", "3.1 Pro CoT", "3.1 Pro few-shot",
         "3.1 Pro hybrid H2 calibrated"]
 CACHE = ROOT / "llm" / "cache" / "gemini-3.1-pro-preview"

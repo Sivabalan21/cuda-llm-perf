@@ -108,3 +108,30 @@
 
 > 1. Kernel execution analysis: Each thread processes one element, doing an 8-iteration unrolled loop. Each iteration computes compile-time constant scale factors, resulting in about 2 FMULs, 1 MUFU.EX2, 1 MUFU.SIN, and 1 FMA per iteration. The bottleneck in compute is the SFU (MUFU instructions). The Turing GPU (SM_75) has 16 SFUs per SM. 16 MUFU ops per thread over 68 SMs at 1350 MHz gives a compute limit of ~10.9 ps per element. 2. Memory traffic: Each thread reads 4 bytes and writes 4 bytes (8 bytes total). At the measured 557 GB/s ceiling, this takes ~14.4 ps per element. Since 14.4 ps > 10.9 ps, the kernel is strictly memory-bandwidth bound for cold-cache accesses. 3. Small sizes and L2 
 
+## vec_div vs vec_fdividef: IEEE division vs. the __fdividef intrinsic
+
+| | vec_div | vec_fdividef |
+|---|---|---|
+| configuration | n=67108864, block=256 | n=67108864, block=256 |
+| measured (us) | 1475.9 | 1474.6 |
+| B2 calibrated roofline (ncu) (us) | 1769.0 | 1769.0 |
+| 3.1 Pro zero-shot (us) | 1445.4 | 1448.8 |
+| 3.1 Pro CoT (us) | 1445.4 | 1452.1 |
+| 3.1 Pro few-shot (us) | 1445.4 | 1448.8 |
+| 3.1 Pro hybrid H2 calibrated (us) | 1683.9 | 1683.9 |
+| ncu DRAM bytes | 8.05e+08 | 8.05e+08 |
+| 3.1 Pro formula DRAM bytes | 8.05e+08 | 8.05e+08 |
+| ncu FP32 FLOPs | 6.71e+08 | 6.71e+07 |
+| achieved occupancy % | 98 | 98 |
+| memory throughput % | 84 | 84 |
+| SM throughput % | 9 | 9 |
+| registers / thread | 23 | 20 |
+
+**3.1 Pro CoT reasoning, vec_div (sample 0, first 700 characters):**
+
+> The kernel executes a vector division (c[i] = a[i] / b[i]) using a fixed grid size of 4096 blocks. Performance is determined by memory bandwidth, launch overhead, and block scheduling ('wave') overhead. 1. Memory Traffic & Compute: Each element requires 12 bytes of DRAM access. With a theoretical max bandwidth of 557 GB/s, large arrays are strictly memory bound (e.g., 67M elements = 805 MB -> ~1.45 ms). Compute (1 single-precision division per element) is fully hidden by the memory latency, as division throughput on 68 SMs is much higher than the memory fetch rate. 2. Block Scheduling & Wave Overhead: The host always launches exactly 4096 blocks. Because the RTX 2080 Ti has 68 SMs, these blo
+
+**3.1 Pro CoT reasoning, vec_fdividef (sample 0, first 700 characters):**
+
+> The kernel computes an element-wise division of two vectors of size N. Memory accesses are 12 bytes per element (2 reads, 1 write). The operations (__fdividef) map to fast SFU instructions with massive throughput (~1.4 Tops/s), so the kernel is deeply memory bandwidth bound. A critical detail in the harness is that the grid size is hardcoded to 4096 blocks, regardless of N or B (block size). For small N, this means most threads compute 'i < n', find it false, and exit immediately, resulting in 'empty blocks'. Because an SM can only host a limited number of blocks at a time (e.g., 16 blocks for B=64; 1 block for B=1024), these empty blocks must run in sequential 'waves' on the 68 SMs. A wave 
+
