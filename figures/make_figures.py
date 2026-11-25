@@ -32,7 +32,8 @@ A = ROOT / "results" / "analysis"
 FIG = ROOT / "figures"
 INK, INK2, MUTED, GRID = "#0b0b0b", "#52524e", "#8a8984", "#e1e0d9"
 FAMILY = {"baseline": ("#8a8984", "s"), "3.1 Flash-Lite": ("#2a78d6", "o"), "3.5 Flash-Lite": ("#eb6834", "D"),
-          "3.1 Pro": ("#1baf7a", "^"), "Gemma 4 31B": ("#eda100", "v")}
+          "3.1 Pro": ("#1baf7a", "^"), "Gemma 4 31B": ("#eda100", "v"),
+          "Qwen 1.5B": ("#e87ba4", "P")}
 L2_BYTES = 5.5 * 2 ** 20
 
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": INK2,

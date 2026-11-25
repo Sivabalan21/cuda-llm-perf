@@ -51,7 +51,9 @@ PAIRS = [("3.1 Pro few-shot", "B2 calibrated roofline (ncu)"), ("3.1 Pro few-sho
          ("3.5 Flash-Lite zero-shot [no GPU specs]", "3.5 Flash-Lite zero-shot"),
          ("3.5 Flash-Lite zero-shot [no grid]", "3.5 Flash-Lite zero-shot"),
          ("3.1 Pro zero-shot [no GPU specs]", "3.1 Pro zero-shot"),
-         ("3.1 Pro zero-shot [no grid]", "3.1 Pro zero-shot")]
+         ("3.1 Pro zero-shot [no grid]", "3.1 Pro zero-shot"),
+         ("Qwen 1.5B LoRA", "Qwen 1.5B frozen + head"), ("Qwen 1.5B LoRA", "B3 XGBoost static"),
+         ("Qwen 1.5B LoRA", "B4 XGBoost + ncu"), ("Qwen 1.5B LoRA", "3.1 Pro few-shot")]
 KEY_METHODS = ["B2 calibrated roofline (ncu)", "B4 XGBoost + ncu", "3.1 Pro few-shot", "3.1 Pro hybrid H2 calibrated",
                "3.5 Flash-Lite few-shot", "3.5 Flash-Lite hybrid H2 calibrated", "Gemma 4 31B zero-shot"]
 

@@ -36,6 +36,7 @@ RUNS = {"step12": "", "step12_cot": "", "step12_fewshot": "", "step12_35lite": "
         "abl_no_grid_pro": "no grid"}
 BASELINE_NAMES = {"B0": "B0 median-by-size", "B1": "B1 roofline (ncu)", "B2": "B2 calibrated roofline (ncu)",
                   "B3": "B3 XGBoost static", "B4": "B4 XGBoost + ncu"}
+FINETUNE = {"out_lora": "Qwen 1.5B LoRA", "out_frozen": "Qwen 1.5B frozen + head"}
 HYBRID_NAMES = {"H1": "hybrid H1 roofline", "H2": "hybrid H2 calibrated", "H3": "hybrid H3 XGBoost"}
 
 
@@ -69,6 +70,14 @@ def collect(min_kernels=1):
         for h, hname in HYBRID_NAMES.items():
             rows.append(hp[M.KEYS].assign(method=f"{mname} {hname}", family=mname, model=cfg, strategy=h,
                                           variant="", pred_us=hp[h]))
+    for d, name in FINETUNE.items():                        # step 17 (trained on the other folds only)
+        f = ROOT / "results" / "finetune" / d / "preds.csv"
+        if not f.exists():
+            print(f"skip fine-tuning {d}: not run")
+            continue
+        fp = pd.read_csv(f)
+        rows.append(fp[M.KEYS].assign(method=name, family="Qwen 1.5B", model="Qwen2.5-Coder-1.5B", strategy=d,
+                                      variant="", pred_us=fp["pred_us"]))
     return pd.concat(rows, ignore_index=True)
 
 
