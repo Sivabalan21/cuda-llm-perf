@@ -33,7 +33,7 @@ with 51 kernels the tests only resolve large differences.
   "renamed is better" direction, 4 tests. With 20 kernels this cannot exclude a modest effect.
 - Own kernels are harder for B2 as well (0.154 vs 0.112 on public), so the LLM gap does not isolate memorization.
 ## Ablations (zero-shot)
-- No GPU specs: 3.5 Flash-Lite 0.257 -> 0.267; Pro 0.234 -> 0.276, worse on 38/51 kernels (raw p 0.018, Holm 0.37).
+- No GPU specs: 3.5 Flash-Lite 0.257 -> 0.267; Pro 0.234 -> 0.276, worse on 38/51 kernels (raw p 0.018, Holm 0.39).
   The protocol text still said `-arch=sm_75`, so the GPU generation was not hidden. No grid column: no significant change.
 ## Open model
 - Gemma 4 31B: zero-shot 0.268, few-shot 0.222, hybrid H2 0.211; its FLOP and read counts match Pro's closely.

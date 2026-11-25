@@ -278,7 +278,7 @@ def main():
       "slightly higher error on our own kernels than on public ones (0.200 against 0.180), but so does B2 (0.154 against 0.112).")
     fig("fig5_obfuscation", "Figure 6. Per-kernel error with original and renamed identifiers.")
     p("Removing the GPU specification raised the zero-shot error of 3.5 Flash-Lite from 0.257 to 0.267 and of Pro from "
-      "0.234 to 0.276 (worse on 38 of 51 kernels; p = 0.018 before and 0.37 after correction). The prompt still named the "
+      "0.234 to 0.276 (worse on 38 of 51 kernels; p = 0.018 before and 0.39 after correction). The prompt still named the "
       "sm_75 architecture, so this removes the numbers rather than the GPU generation. Removing the grid size had no "
       "significant effect.")
     fig("fig7_ablation", "Figure 7. Ablations of the zero-shot prompt.", 5.0)
