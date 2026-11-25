@@ -10,3 +10,4 @@ bin/
 # NOTE: data/ and llm/cache/ are intentionally committed so the evaluation
 # can be rerun on CIMS without network access or a GPU.
 llm/ledger.jsonl.lock
+report/report_latex.zip

@@ -1,19 +1,56 @@
 #!/usr/bin/env python3
-"""Build the report draft (Word) from the saved result tables and figures. Numbers come from results/analysis.
+"""Build the LaTeX report draft from the saved result tables and figures (numbers come from results/analysis).
 
-    python report/make_report.py        # writes report/report_draft.docx  (needs python-docx; laptop only)
+    python report/make_report.py        # writes report/latex/main.tex and copies the figures next to it
+    cd report/latex && pdflatex main && pdflatex main      (or upload the folder to Overleaf)
+WARNING: overwrites main.tex. Once you start editing main.tex by hand, do not run this again.
 """
 import argparse
+import re
+import shutil
 import sys
 from pathlib import Path
 
 import pandas as pd
-from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Inches, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "results" / "analysis"
+TEX = ROOT / "report" / "latex"
+PRE = r"""\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx,graphicx,booktabs,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TO DO] #1}}}
+\title{Predicting CUDA Kernel Runtime with Large Language Models}
+\author{Siva Balan Saravanan (ss21176)\\ New York University\\
+GPUs: Architecture and Programming, Fall 2026, Project 2}
+\date{}
+\begin{document}
+\maketitle
+"""
+BIB = r"""
+% Check every entry (authors, title, venue, year) against the paper, cite it with \cite{...} in Section 2,
+% and delete the ones you do not use.
+\begin{thebibliography}{99}
+\bibitem{roofline} S. Williams, A. Waterman, and D. Patterson. Roofline: an insightful visual performance model for
+multicore architectures. Communications of the ACM, 2009. doi:10.1145/1498765.1498785
+\bibitem{hongkim} S. Hong and H. Kim. An analytical model for a GPU architecture with memory-level and thread-level
+parallelism awareness. ISCA, 2009. doi:10.1145/1555754.1555775
+\bibitem{baghsorkhi} S. Baghsorkhi et al. PPoPP, 2010. doi:10.1145/1693453.1693470 (complete this entry)
+\bibitem{gpumech} GPUMech. MICRO, 2014. doi:10.1109/MICRO.2014.59 (complete this entry)
+\bibitem{gpgpusim} GPGPU-Sim. ISPASS, 2009. doi:10.1109/ISPASS.2009.4919648 (complete this entry)
+\bibitem{accelsim} Accel-Sim. ISCA, 2020. doi:10.1109/ISCA45697.2020.00047 (complete this entry)
+\bibitem{braun} L. Braun et al. 2020. arXiv:2001.07104 (complete this entry)
+\bibitem{neusight} S. Lee et al. NeuSight. arXiv:2407.13853 (complete this entry)
+\bibitem{bolet} G. Bolet et al. 2025. arXiv:2505.03988 (complete this entry)
+\bibitem{gpuflopbench} gpuFLOPBench. 2025. arXiv:2512.04355 (complete this entry)
+\bibitem{omniwise} Omniwise. 2025. arXiv:2506.20886 (complete this entry)
+\bibitem{llmperf} LLMPerf. 2025. arXiv:2503.11244 (complete this entry)
+\end{thebibliography}
+\end{document}
+"""
 
 
 def main():
@@ -27,47 +64,51 @@ def main():
     LORA, FROZ = "Qwen 1.5B LoRA", "Qwen 1.5B frozen + head"
     ft = LORA in H.index and FROZ in H.index
 
-    d = Document()
-    for s in d.sections:
-        s.left_margin = s.right_margin = s.top_margin = s.bottom_margin = Inches(1)
-    d.styles["Normal"].font.name, d.styles["Normal"].font.size = "Times New Roman", Pt(11)
+    L = []
+
+    def esc(t):
+        t = t.replace("\\", r"\textbackslash{}")
+        for c in "&%$#_":
+            t = t.replace(c, "\\" + c)
+        t = t.replace("|", r"\textbar{}").replace("<", "$<$").replace(">", "$>$")
+        return re.sub(r"(?<![\w.])-(?=\d)", "$-$", t)
 
     def h(t, lvl=1):
-        d.add_heading(t, lvl)
+        t = re.sub(r"^\d+(\.\d+)?\.? ", "", t)
+        if t == "Abstract":
+            L.append(r"\begin{abstract}")
+            state["abstract"] = True
+            return
+        if state.pop("abstract", False):
+            L.append(r"\end{abstract}" + "\n")
+        star = "*" if t in ("Acknowledgment",) else ""
+        L.append((r"\section" if lvl == 1 else r"\subsection") + star + "{" + esc(t) + "}")
 
     def p(t):
-        d.add_paragraph(t).paragraph_format.space_after = Pt(6)
+        L.append(esc(t) + "\n")
 
     def todo(t):
-        r = d.add_paragraph().add_run("[TO DO] " + t)
-        r.bold, r.font.color.rgb = True, RGBColor(0xC0, 0, 0)
+        L.append(r"\todo{" + esc(t) + "}\n")
 
     def bullets(xs):
-        for x in xs:
-            d.add_paragraph(x, style="List Bullet")
+        L.append("\n".join([r"\begin{itemize}"] + [r"  \item " + esc(x) for x in xs] + [r"\end{itemize}", ""]))
 
     def table(rows, caption, size=9):
-        c = d.add_paragraph(caption)
-        c.runs[0].italic = True
-        t = d.add_table(rows=len(rows), cols=len(rows[0]), style="Light Grid Accent 1")
-        for i, row in enumerate(rows):
-            for j, v in enumerate(row):
-                cell = t.cell(i, j)
-                cell.text = str(v)
-                for r in cell.paragraphs[0].runs:
-                    r.font.size = Pt(size)
-        d.add_paragraph()
+        n = len(rows[0])
+        body = [" & ".join(esc(str(v)) for v in r) + r" \\" for r in rows]
+        L.append("\n".join([r"\begin{table}[htbp]\centering\small",
+                            r"\caption{" + esc(re.sub(r"^Table \d+\. ", "", caption)) + "}",
+                            r"\begin{tabular}{l" + "r" * (n - 1) + "}", r"\toprule", body[0], r"\midrule", *body[1:],
+                            r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]))
 
     def fig(name, caption, width=6.3):
-        d.add_picture(str(ROOT / "figures" / f"{name}.png"), width=Inches(width))
-        d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-        c = d.add_paragraph(caption)
-        c.runs[0].italic = True
+        shutil.copy(ROOT / "figures" / f"{name}.pdf", TEX / f"{name}.pdf")
+        L.append("\n".join([r"\begin{figure}[htbp]\centering",
+                            rf"\includegraphics[width={min(1, width / 6.3):.2f}\linewidth]{{{name}.pdf}}",
+                            r"\caption{" + esc(re.sub(r"^Figure \d+\. ", "", caption)) + "}", r"\end{figure}", ""]))
 
-    d.add_heading("Predicting CUDA Kernel Runtime with Large Language Models", 0)
-    p("Siva Balan Saravanan (ss21176), New York University. GPUs: Architecture and Programming, Fall 2026, Project 2 "
-      "(using LLMs to predict the performance of a kernel).")
-
+    state = {}
+    TEX.mkdir(parents=True, exist_ok=True)
     h("Abstract")
     p(f"We ask whether large language models (LLMs) can predict the runtime of CUDA kernels from source code, and whether "
       f"it helps to let the LLM count work while a performance model computes the time. We measured 51 kernels at about six "
@@ -253,14 +294,11 @@ def main():
         "Atomics, irregular access and latency-bound kernels are predicted worst, and block-size choice needs a model of "
         "scheduling, not only of work."])
 
-    h("References")
-    todo("Complete after writing Section 2; papers only. Check the authors, venue and year of every entry.")
     h("Acknowledgment")
     todo("Adjust to the course policy: AI tools (Claude) were used for code, analysis scripts and drafting; the study's "
          "LLMs were Gemini and Gemma.")
-    out = ROOT / "report" / "report_draft.docx"
-    d.save(out)
-    print(f"wrote {out} (fine-tuning section: {'filled' if ft else 'pending'})")
+    (TEX / "main.tex").write_text(PRE + "\n".join(L) + BIB, encoding="utf-8", newline="\n")
+    print(f"wrote {TEX / 'main.tex'} (fine-tuning section: {'filled' if ft else 'pending'})")
     return 0
 
 
