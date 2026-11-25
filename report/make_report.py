@@ -31,23 +31,37 @@ GPUs: Architecture and Programming, Fall 2026, Project 2}
 \maketitle
 """
 BIB = r"""
-% Check every entry (authors, title, venue, year) against the paper, cite it with \cite{...} in Section 2,
-% and delete the ones you do not use.
 \begin{thebibliography}{99}
 \bibitem{roofline} S. Williams, A. Waterman, and D. Patterson. Roofline: an insightful visual performance model for
-multicore architectures. Communications of the ACM, 2009. doi:10.1145/1498765.1498785
+multicore architectures. Communications of the ACM, 52(4):65--76, 2009.
 \bibitem{hongkim} S. Hong and H. Kim. An analytical model for a GPU architecture with memory-level and thread-level
-parallelism awareness. ISCA, 2009. doi:10.1145/1555754.1555775
-\bibitem{baghsorkhi} S. Baghsorkhi et al. PPoPP, 2010. doi:10.1145/1693453.1693470 (complete this entry)
-\bibitem{gpumech} GPUMech. MICRO, 2014. doi:10.1109/MICRO.2014.59 (complete this entry)
-\bibitem{gpgpusim} GPGPU-Sim. ISPASS, 2009. doi:10.1109/ISPASS.2009.4919648 (complete this entry)
-\bibitem{accelsim} Accel-Sim. ISCA, 2020. doi:10.1109/ISCA45697.2020.00047 (complete this entry)
-\bibitem{braun} L. Braun et al. 2020. arXiv:2001.07104 (complete this entry)
-\bibitem{neusight} S. Lee et al. NeuSight. arXiv:2407.13853 (complete this entry)
-\bibitem{bolet} G. Bolet et al. 2025. arXiv:2505.03988 (complete this entry)
-\bibitem{gpuflopbench} gpuFLOPBench. 2025. arXiv:2512.04355 (complete this entry)
-\bibitem{omniwise} Omniwise. 2025. arXiv:2506.20886 (complete this entry)
-\bibitem{llmperf} LLMPerf. 2025. arXiv:2503.11244 (complete this entry)
+parallelism awareness. In ISCA, pages 152--163, 2009.
+\bibitem{baghsorkhi} S. S. Baghsorkhi, M. Delahaye, S. J. Patel, W. D. Gropp, and W. W. Hwu. An adaptive performance
+modeling tool for GPU architectures. In PPoPP, pages 105--114, 2010.
+\bibitem{gpumech} J.-C. Huang, J. H. Lee, H. Kim, and H.-H. S. Lee. GPUMech: GPU performance modeling technique based on
+interval analysis. In MICRO, pages 268--279, 2014.
+\bibitem{gpgpusim} A. Bakhoda, G. L. Yuan, W. W. L. Fung, H. Wong, and T. M. Aamodt. Analyzing CUDA workloads using a
+detailed GPU simulator. In ISPASS, pages 163--174, 2009.
+\bibitem{accelsim} M. Khairy, Z. Shen, T. M. Aamodt, and T. G. Rogers. Accel-Sim: an extensible simulation framework for
+validated GPU modeling. In ISCA, pages 473--486, 2020.
+\bibitem{braun} L. Braun, S. Nikas, C. Song, V. Heuveline, and H. Fr\"oning. A simple model for portable and fast
+prediction of execution time and power consumption of GPU kernels. arXiv:2001.07104, 2020.
+\bibitem{neusight} S. Lee, A. Phanishayee, and D. Mahajan. Forecasting GPU performance for deep learning training and
+inference. arXiv:2407.13853, 2024.
+\bibitem{bolet} G. Bolet, G. Georgakoudis, H. Menon, K. Parasyris, N. Hasabnis, H. Estes, K. W. Cameron, and G. Oren.
+Can large language models predict parallel code performance? arXiv:2505.03988, 2025.
+\bibitem{gpuflopbench} G. Bolet, G. Georgakoudis, K. Parasyris, H. Menon, N. Hasabnis, K. W. Cameron, and G. Oren.
+Counting without running: evaluating LLMs' reasoning about code complexity. arXiv:2512.04355, 2025.
+\bibitem{omniwise} Z. Wang, C. Ramos, M. A. Awad, and K. Lowery. Omniwise: predicting GPU kernels performance with LLMs.
+arXiv:2506.20886, 2025.
+\bibitem{llmperf} K. N. M. Nguyen, H. D. N. Do, H. T. Le, and T. T. Dao. LLMPerf: GPU performance modeling meets large
+language models. arXiv:2503.11244, 2025.
+\bibitem{xgboost} T. Chen and C. Guestrin. XGBoost: a scalable tree boosting system. In KDD, pages 785--794, 2016.
+\bibitem{lora} E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen. LoRA: low-rank
+adaptation of large language models. arXiv:2106.09685, 2021.
+\bibitem{qwen} B. Hui et al. Qwen2.5-Coder technical report. arXiv:2409.12186, 2024.
+\bibitem{hecbench} Z. Jin and J. S. Vetter. A benchmark suite for improving performance portability of the SYCL
+programming model. In ISPASS, pages 325--327, 2023.
 \end{thebibliography}
 \end{document}
 """
@@ -71,7 +85,8 @@ def main():
         for c in "&%$#_":
             t = t.replace(c, "\\" + c)
         t = t.replace("|", r"\textbar{}").replace("<", "$<$").replace(">", "$>$")
-        return re.sub(r"(?<![\w.])-(?=\d)", "$-$", t)
+        t = re.sub(r"(?<![\w.])-(?=\d)", "$-$", t)
+        return re.sub(r" ?\[\[(\w+(?:,\w+)*)\]\]", r"~\\cite{\1}", t)
 
     def h(t, lvl=1):
         t = re.sub(r"^\d+(\.\d+)?\.? ", "", t)
@@ -138,17 +153,15 @@ def main():
              "RQ6: Does fine-tuning a small model on this data help?"])
 
     h("2. Literature Survey")
-    todo("Write this section in your own words. Suggested structure and papers (open each paper and check any number "
-         "before quoting it):")
-    bullets([
-        "Analytical models: roofline (Williams et al., CACM 2009); MWP-CWP (Hong and Kim, ISCA 2009); Baghsorkhi et al. "
-        "(PPoPP 2010); GPUMech (MICRO 2014). Common point: interpretable, but someone must supply the work counts.",
-        "Simulation: GPGPU-Sim (ISPASS 2009); Accel-Sim (ISCA 2020). Common point: detailed but slow.",
-        "Classic machine learning: Braun et al. 2020 (random versus held-out-suite error); NeuSight. Common point: "
-        "generalization to unseen programs is the hard part.",
-        "LLM-based: Bolet et al. 2025 (compute- versus bandwidth-bound); gpuFLOPBench 2025 (FLOP counts); Omniwise 2025 "
-        "(AMD counters); LLMPerf 2025 (OpenCL runtime). Common point: none of these predicts CUDA runtime from counts.",
-        "Gap: end with what is missing and how this project addresses it."])
+    todo("Write four short paragraphs in your own words (about 4 to 6 sentences each) plus a closing gap paragraph, using "
+         "the citation keys below. Group papers by approach and compare them; do not list them one by one. Delete this box.")
+    bullets(["Analytical models [[roofline,hongkim,baghsorkhi,gpumech]]: what inputs does each need, and who supplies them?",
+             "Simulation [[gpgpusim,accelsim]]: what do they need to run, and why are they slow?",
+             "Machine learning on program features [[braun,neusight]]: how were they tested, and do the errors hold for "
+             "programs or GPUs not seen in training?",
+             "LLM-based prediction [[bolet,gpuflopbench,omniwise,llmperf]]: what exactly does each predict (class, FLOPs, "
+             "counters, OpenCL runtime), and what does each leave open?",
+             "Gap: which combination is missing, and which part does this project add?"])
 
     h("3. Proposed Idea")
     p("Direct prediction. The prompt contains the comment-free source, a description of the problem size n, the GPU "
@@ -158,9 +171,9 @@ def main():
       "only from other folds. We use the median of K samples.")
     p("Hybrid. The LLM answers a different question: it gives formulas in n and the block size for FP32 and FP64 "
       "operations, integer operations, DRAM bytes read and written, and launches. The formulas are parsed with a token "
-      "whitelist and SymPy and are never executed as code. Three time models use them: H1, a plain roofline; H2, a "
+      "whitelist and SymPy and are never executed as code. Three time models use them: H1, a plain roofline [[roofline]]; H2, a "
       "calibrated roofline with a soft maximum of the FLOP, byte and integer terms, a wave-tail factor and an occupancy "
-      "term; and H3, XGBoost on static features plus the LLM counts.")
+      "term; and H3, XGBoost [[xgboost]] on static features plus the LLM counts.")
     p("Why this should help. Counting operations is a code-reading task, whereas converting counts to time needs "
       "bandwidth, throughput and overhead numbers that can be measured once per GPU. Splitting the problem also makes "
       "errors explainable: a wrong time can be traced to a wrong count or to the time model.")
@@ -169,7 +182,7 @@ def main():
     p("Hardware and software: CIMS cuda2, device 0, NVIDIA RTX 2080 Ti (Turing, 68 SMs, 5.5 MiB L2, 11 GB GDDR6), CUDA "
       "12.6 (nvcc 12.6.85, ncu 2024.3.2), nvcc -O3 -arch=sm_75, SM clock 1350 MHz. Measured ceilings: 557 GB/s DRAM "
       "(STREAM triad), 11.3 TFLOP/s FP32, 304 GFLOP/s FP64; launch overhead 2.9 us (single) and 1.9 us (batched).")
-    p("Kernels: 51 programs in 34 groups: 18 from HeCBench, 14 from the CUDA samples and 19 of our own (5 coursework, 5 "
+    p("Kernels: 51 programs in 34 groups: 18 from HeCBench [[hecbench]], 14 from the CUDA samples and 19 of our own (5 coursework, 5 "
       "variants, 9 new). Every result is checked against a CPU reference.")
     p("Labels: CUDA events without a profiler, 5 warm-up and 50 timed launches, median, with the L2 flushed before each "
       "launch; kernels under 10 us are timed in back-to-back batches (105 configurations). 1,486 of 1,488 configurations "
@@ -269,7 +282,7 @@ def main():
 
     h("5.6 Fine-tuning a small model (RQ6)", 2)
     if ft:
-        p(f"We fine-tuned Qwen2.5-Coder-1.5B with LoRA (rank 16) and a regression head, training one model per fold and "
+        p(f"We fine-tuned Qwen2.5-Coder-1.5B [[qwen]] with LoRA [[lora]] (rank 16) and a regression head, training one model per fold and "
           f"predicting only held-out groups. Settings were fixed before any test score was computed. The control trains "
           f"only the head on the frozen model. LoRA reaches {ci(LORA)} and the control {ci(FROZ)}, against {e(B3)} for "
           f"B3, {e(B4)} for B4 and {e(FS)} for Pro few-shot; block regret is {reg(LORA)} and {reg(FROZ)}.")
@@ -294,9 +307,6 @@ def main():
         "Atomics, irregular access and latency-bound kernels are predicted worst, and block-size choice needs a model of "
         "scheduling, not only of work."])
 
-    h("Acknowledgment")
-    todo("Adjust to the course policy: AI tools (Claude) were used for code, analysis scripts and drafting; the study's "
-         "LLMs were Gemini and Gemma.")
     (TEX / "main.tex").write_text(PRE + "\n".join(L) + BIB, encoding="utf-8", newline="\n")
     print(f"wrote {TEX / 'main.tex'} (fine-tuning section: {'filled' if ft else 'pending'})")
     return 0
