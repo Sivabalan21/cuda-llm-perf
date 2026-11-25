@@ -153,15 +153,38 @@ def main():
              "RQ6: Does fine-tuning a small model on this data help?"])
 
     h("2. Literature Survey")
-    todo("Write four short paragraphs in your own words (about 4 to 6 sentences each) plus a closing gap paragraph, using "
-         "the citation keys below. Group papers by approach and compare them; do not list them one by one. Delete this box.")
-    bullets(["Analytical models [[roofline,hongkim,baghsorkhi,gpumech]]: what inputs does each need, and who supplies them?",
-             "Simulation [[gpgpusim,accelsim]]: what do they need to run, and why are they slow?",
-             "Machine learning on program features [[braun,neusight]]: how were they tested, and do the errors hold for "
-             "programs or GPUs not seen in training?",
-             "LLM-based prediction [[bolet,gpuflopbench,omniwise,llmperf]]: what exactly does each predict (class, FLOPs, "
-             "counters, OpenCL runtime), and what does each leave open?",
-             "Gap: which combination is missing, and which part does this project add?"])
+    p("Work on predicting GPU performance can be grouped by where the knowledge about the program and about the hardware "
+      "comes from: equations, detailed simulation, models trained on measurements, or language models that read code.")
+    p("Analytical models describe the hardware with equations. The roofline model [[roofline]] bounds performance by peak "
+      "compute and by memory bandwidth times operational intensity. Later models add GPU-specific mechanisms: memory-level "
+      "and thread-level parallelism [[hongkim]], a performance modeling tool for GPU architectures [[baghsorkhi]], and "
+      "interval analysis [[gpumech]]. These models are cheap to evaluate and their results can be explained. Their common "
+      "requirement is a description of the work, such as operation counts and memory traffic, which must come from a "
+      "programmer, a compiler, a profiler or a trace. The simplest of them also ignore effects such as serialization of "
+      "atomics, which matter in our results.")
+    p("Simulators replace equations with a model of the machine that is run step by step. GPGPU-Sim [[gpgpusim]] executes "
+      "CUDA workloads on a detailed GPU model, and Accel-Sim [[accelsim]] adds a trace-driven front end for NVIDIA's native "
+      "instruction set and infrastructure for validating the model against hardware. Simulation can represent contention "
+      "and caching that simple equations miss, but every input has to be simulated, which is impractical when many kernels, "
+      "sizes and block sizes must be compared quickly.")
+    p("Machine-learning models learn the link between program features and time from measurements. Braun et al. [[braun]] "
+      "train random forests on hardware-independent features of 189 kernels and report median errors between 8.86% and 52% "
+      "for execution time, depending on the GPU. NeuSight [[neusight]] instead predicts small working sets and bounds the "
+      "prediction by performance laws, which helps on models and GPUs that were not used in training. Two lessons apply "
+      "here: how the test programs are held out strongly affects what an error means, and combining learning with physical "
+      "limits can generalize better than learning alone. Our grouped splits and our hybrid follow these lessons.")
+    p("Recent work uses large language models (LLMs) that read the source. The studies differ mainly in what is predicted. "
+      "Bolet et al. [[bolet]] ask whether a kernel is compute-bound or bandwidth-bound; reasoning models reach up to 64% "
+      "accuracy from source alone and 100% when profiling data is given. gpuFLOPBench [[gpuflopbench]] asks for FLOP counts "
+      "and finds errors of several orders of magnitude when operations are hidden in divisions or math functions; our "
+      "prompt therefore states how such operations are to be counted. Omniwise [[omniwise]] fine-tunes a model to predict "
+      "counters such as bandwidth and cache hit rates on AMD GPUs. LLMPerf [[llmperf]] predicts runtime, but for OpenCL, "
+      "with a mean absolute percentage error of 24.25% on generated validation programs and 46.1% on public ones.")
+    p("Taken together, analytical models need counts that someone must supply, while the LLM studies predict classes, counts "
+      "or counters, or predict time directly. We are not aware of a study that lets an LLM supply operation and byte counts "
+      "as formulas in the problem size, checks them against a profiler, and feeds them to a calibrated model to predict the "
+      "runtime of CUDA kernels, including the choice of block size and a test for memorized code. This project combines "
+      "these parts on one GPU.")
 
     h("3. Proposed Idea")
     p("Direct prediction. The prompt contains the comment-free source, a description of the problem size n, the GPU "
