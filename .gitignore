@@ -12,3 +12,4 @@ bin/
 llm/ledger.jsonl.lock
 report/report_latex.zip
 finetune/results*.tgz
+report/report_latex/

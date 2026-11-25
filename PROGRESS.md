@@ -359,3 +359,6 @@ Plan: the full plan for now. **Checkpoint end of Sat 2026-11-21:** decide whethe
   (`{'ok': 1486, 'unstable': 2}`), ncu + dataset at 12:42 (`ncu status: {'ok': 1488}`, `wrote data/processed/dataset.csv (1488 rows)`).
 - 2026-11-19 23:58 EST, cuda2: `bash ~/day1_check.sh cuda-12.6`. ncu failed with InterprocessLockFailed.
 - 2026-11-20, cuda2: `bash ~/day1_check.sh cuda-12.6` (with the TMPDIR fix). All checks passed; key outputs above.
+
+## Final CIMS check (2026-11-24, cuda2, commit 34b3416)
+`make figures` on cuda2 reproduces `headline.md` and `paired.md` exactly (fine-tuning and difference intervals included).
