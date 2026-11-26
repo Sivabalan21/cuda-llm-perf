@@ -20,7 +20,9 @@ PRE = r"""\documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{mathptmx,graphicx,booktabs,xcolor}
+\usepackage{mathptmx,graphicx,booktabs,xcolor,amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TO DO] #1}}}
 \title{Predicting CUDA Kernel Runtime with Large Language Models}
@@ -32,38 +34,66 @@ GPUs: Architecture and Programming, Fall 2026, Project 2}
 """
 BIB = r"""
 \begin{thebibliography}{99}
-\bibitem{roofline} S. Williams, A. Waterman, and D. Patterson. Roofline: an insightful visual performance model for
-multicore architectures. Communications of the ACM, 52(4):65--76, 2009.
-\bibitem{hongkim} S. Hong and H. Kim. An analytical model for a GPU architecture with memory-level and thread-level
-parallelism awareness. In ISCA, pages 152--163, 2009.
-\bibitem{baghsorkhi} S. S. Baghsorkhi, M. Delahaye, S. J. Patel, W. D. Gropp, and W. W. Hwu. An adaptive performance
-modeling tool for GPU architectures. In PPoPP, pages 105--114, 2010.
-\bibitem{gpumech} J.-C. Huang, J. H. Lee, H. Kim, and H.-H. S. Lee. GPUMech: GPU performance modeling technique based on
-interval analysis. In MICRO, pages 268--279, 2014.
-\bibitem{gpgpusim} A. Bakhoda, G. L. Yuan, W. W. L. Fung, H. Wong, and T. M. Aamodt. Analyzing CUDA workloads using a
-detailed GPU simulator. In ISPASS, pages 163--174, 2009.
-\bibitem{accelsim} M. Khairy, Z. Shen, T. M. Aamodt, and T. G. Rogers. Accel-Sim: an extensible simulation framework for
-validated GPU modeling. In ISCA, pages 473--486, 2020.
-\bibitem{braun} L. Braun, S. Nikas, C. Song, V. Heuveline, and H. Fr\"oning. A simple model for portable and fast
-prediction of execution time and power consumption of GPU kernels. arXiv:2001.07104, 2020.
-\bibitem{neusight} S. Lee, A. Phanishayee, and D. Mahajan. Forecasting GPU performance for deep learning training and
-inference. arXiv:2407.13853, 2024.
+\bibitem{roofline} S. Williams, A. Waterman, and D. Patterson. \textbf{Roofline: an insightful visual performance model for
+multicore architectures}. Communications of the ACM, 52(4):65--76, 2009.
+\bibitem{hongkim} S. Hong and H. Kim. \textbf{An analytical model for a GPU architecture with memory-level and thread-level
+parallelism awareness}. In ISCA, pages 152--163, 2009.
+\bibitem{baghsorkhi} S. S. Baghsorkhi, M. Delahaye, S. J. Patel, W. D. Gropp, and W. W. Hwu. \textbf{An adaptive performance
+modeling tool for GPU architectures}. In PPoPP, pages 105--114, 2010.
+\bibitem{gpumech} J.-C. Huang, J. H. Lee, H. Kim, and H.-H. S. Lee. \textbf{GPUMech: GPU performance modeling technique based on
+interval analysis}. In MICRO, pages 268--279, 2014.
+\bibitem{gpgpusim} A. Bakhoda, G. L. Yuan, W. W. L. Fung, H. Wong, and T. M. Aamodt. \textbf{Analyzing CUDA workloads using a
+detailed GPU simulator}. In ISPASS, pages 163--174, 2009.
+\bibitem{accelsim} M. Khairy, Z. Shen, T. M. Aamodt, and T. G. Rogers. \textbf{Accel-Sim: an extensible simulation framework for
+validated GPU modeling}. In ISCA, pages 473--486, 2020.
+\bibitem{braun} L. Braun, S. Nikas, C. Song, V. Heuveline, and H. Fr\"oning. \textbf{A simple model for portable and fast
+prediction of execution time and power consumption of GPU kernels}. arXiv:2001.07104, 2020.
+\bibitem{neusight} S. Lee, A. Phanishayee, and D. Mahajan. \textbf{Forecasting GPU performance for deep learning training and
+inference}. arXiv:2407.13853, 2024.
 \bibitem{bolet} G. Bolet, G. Georgakoudis, H. Menon, K. Parasyris, N. Hasabnis, H. Estes, K. W. Cameron, and G. Oren.
-Can large language models predict parallel code performance? arXiv:2505.03988, 2025.
+\textbf{Can large language models predict parallel code performance?} arXiv:2505.03988, 2025.
 \bibitem{gpuflopbench} G. Bolet, G. Georgakoudis, K. Parasyris, H. Menon, N. Hasabnis, K. W. Cameron, and G. Oren.
-Counting without running: evaluating LLMs' reasoning about code complexity. arXiv:2512.04355, 2025.
-\bibitem{omniwise} Z. Wang, C. Ramos, M. A. Awad, and K. Lowery. Omniwise: predicting GPU kernels performance with LLMs.
+\textbf{Counting without running: evaluating LLMs' reasoning about code complexity}. arXiv:2512.04355, 2025.
+\bibitem{omniwise} Z. Wang, C. Ramos, M. A. Awad, and K. Lowery. \textbf{Omniwise: predicting GPU kernels performance with LLMs}.
 arXiv:2506.20886, 2025.
-\bibitem{llmperf} K. N. M. Nguyen, H. D. N. Do, H. T. Le, and T. T. Dao. LLMPerf: GPU performance modeling meets large
-language models. arXiv:2503.11244, 2025.
-\bibitem{xgboost} T. Chen and C. Guestrin. XGBoost: a scalable tree boosting system. In KDD, pages 785--794, 2016.
-\bibitem{lora} E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen. LoRA: low-rank
-adaptation of large language models. arXiv:2106.09685, 2021.
-\bibitem{qwen} B. Hui et al. Qwen2.5-Coder technical report. arXiv:2409.12186, 2024.
-\bibitem{hecbench} Z. Jin and J. S. Vetter. A benchmark suite for improving performance portability of the SYCL
-programming model. In ISPASS, pages 325--327, 2023.
+\bibitem{llmperf} K. N. M. Nguyen, H. D. N. Do, H. T. Le, and T. T. Dao. \textbf{LLMPerf: GPU performance modeling meets large
+language models}. arXiv:2503.11244, 2025.
+\bibitem{xgboost} T. Chen and C. Guestrin. \textbf{XGBoost: a scalable tree boosting system}. In KDD, pages 785--794, 2016.
+\bibitem{lora} E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen. \textbf{LoRA: low-rank
+adaptation of large language models}. arXiv:2106.09685, 2021.
+\bibitem{qwen} B. Hui et al. \textbf{Qwen2.5-Coder technical report}. arXiv:2409.12186, 2024.
+\bibitem{hecbench} Z. Jin and J. S. Vetter. \textbf{A benchmark suite for improving performance portability of the SYCL
+programming model}. In ISPASS, pages 325--327, 2023.
 \end{thebibliography}
 \end{document}
+"""
+
+
+FIG = r"""\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small, node distance=4mm and 7mm,
+  box/.style={draw, rounded corners, align=center, minimum height=9mm, text width=27mm},
+  llm/.style={box, fill=blue!8}, num/.style={box, fill=gray!12}, arr/.style={-{Stealth[length=2mm]}}]
+\node[box] (src) {Kernel source\\+ size meaning};
+\node[box, below=of src] (gpu) {GPU specification\\+ measured ceilings};
+\node[box, below=of gpu] (cfg) {Configurations\\$(n, \text{block}, \text{grid})$};
+\node[llm, right=12mm of gpu, yshift=11mm] (d) {LLM: direct\\(zero-shot, CoT,\\few-shot)};
+\node[llm, right=12mm of gpu, yshift=-11mm] (x) {LLM: counts as\\formulas in $n$, block};
+\node[box, right=of d] (dt) {$\log_{10}$ runtime\\per configuration};
+\node[num, right=of x] (ev) {Safe parsing,\\evaluation at each $(n, \text{block})$};
+\node[num, right=of ev] (tm) {Time model\\H1 / H2 / H3};
+\node[box, above=of tm] (ht) {$\log_{10}$ runtime\\per configuration};
+\draw[arr] (src.east) -- (d.west); \draw[arr] (src.east) -- (x.west);
+\draw[arr] (gpu.east) -- (d.west); \draw[arr] (gpu.east) -- (x.west);
+\draw[arr] (cfg.east) -- (d.west); \draw[arr] (cfg.east) -- (x.west);
+\draw[arr] (d) -- (dt); \draw[arr] (x) -- (ev); \draw[arr] (ev) -- (tm); \draw[arr] (tm) -- (ht);
+\end{tikzpicture}
+\caption{Direct prediction (top) and the proposed hybrid (bottom). Blue: done by the LLM; gray: deterministic code.}
+\end{figure}
+"""
+EQ = r"""\begin{equation}
+t = L + \operatorname{smax}_8\!\left(\frac{F}{\alpha P_{32}}, \frac{B}{\beta W}, \frac{I}{\gamma P_{32}/2}\right)
+\cdot \frac{\lceil w \rceil}{w} \cdot \max\!\left(1, \frac{o^*}{o}\right)
+\end{equation}
 """
 
 
@@ -102,6 +132,9 @@ def main():
     def p(t):
         L.append(esc(t) + "\n")
 
+    def raw(t):
+        L.append(t + "\n")
+
     def todo(t):
         L.append(r"\todo{" + esc(t) + "}\n")
 
@@ -125,16 +158,17 @@ def main():
     state = {}
     TEX.mkdir(parents=True, exist_ok=True)
     h("Abstract")
-    p(f"We ask whether large language models (LLMs) can predict the runtime of CUDA kernels from source code, and whether "
-      f"it helps to let the LLM count work while a performance model computes the time. We measured 51 kernels at about six "
-      f"problem sizes and five block sizes (1,488 configurations) on one RTX 2080 Ti and evaluated three Gemini models and "
-      f"one open model (Gemma 4 31B) against five non-LLM baselines, always predicting kernels whose group was held out of "
-      f"training. The best direct prediction (Gemini 3.1 Pro with two retrieved examples) has a median absolute log10 error "
-      f"of {ci(FS)}; the hybrid with a calibrated roofline reaches {ci(H2)}. A calibrated roofline that uses profiler "
-      f"counters of the test kernel reaches {ci(B2)}; with 51 kernels these differences are not statistically significant. "
-      f"Adding LLM-extracted counts to a static-feature model reduces its error from {e(B3)} to {e(H3)}, which is "
-      f"significant. Swapping measured for LLM counts changes a plain roofline by a median of only 0.02 to 0.03, while that "
-      f"roofline itself is off by 0.27: in this setting the time model, not the counting, limits accuracy.")
+    p(f"Choosing kernel variants and launch configurations normally requires running every candidate on the target GPU, "
+      f"so a model that predicts CUDA kernel runtime from source code would make tuning and automatic kernel search much "
+      f"cheaper. We study whether large language models (LLMs) can provide such predictions, and propose a hybrid in which "
+      f"the LLM reads the code and writes formulas for its floating-point work, integer work and DRAM traffic, while a "
+      f"calibrated performance model turns these counts into time. On 51 kernels measured at 1,488 problem-size and "
+      f"block-size configurations on an RTX 2080 Ti, with every kernel predicted by a model that never saw its group, the "
+      f"best direct prediction (Gemini 3.1 Pro with two retrieved examples) has a median absolute log10 error of {e(FS)} (a "
+      f"factor of 1.5) and the hybrid {e(H2)}, close to a calibrated roofline that uses profiler counters of the test "
+      f"kernel ({e(B2)}). In the same time model, the LLM counts replace the profiler counts with a median change in error "
+      f"of only +0.002 (95% interval -0.016 to +0.018), and adding them to a static-feature model reduces its error from "
+      f"{e(B3)} to {e(H3)}; the time model, not the counting, limits accuracy.")
 
     h("1. Introduction")
     p("Choosing among kernel variants, problem sizes or block sizes normally means compiling and running each candidate on "
@@ -158,62 +192,127 @@ def main():
     p("Analytical models describe the hardware with equations. The roofline model [[roofline]] bounds performance by peak "
       "compute and by memory bandwidth times operational intensity. Later models add GPU-specific mechanisms: memory-level "
       "and thread-level parallelism [[hongkim]], a performance modeling tool for GPU architectures [[baghsorkhi]], and "
-      "interval analysis [[gpumech]]. These models are cheap to evaluate and their results can be explained. Their common "
-      "requirement is a description of the work, such as operation counts and memory traffic, which must come from a "
-      "programmer, a compiler, a profiler or a trace. The simplest of them also ignore effects such as serialization of "
-      "atomics, which matter in our results.")
+      "interval analysis [[gpumech]]. Pros: they are cheap to evaluate, need few or no measurements, and explain their "
+      "predictions. Cons: they need a description of the work, such as operation counts and memory traffic, which must "
+      "come from a programmer, a compiler, a profiler or a trace, and the simplest ones ignore effects such as the "
+      "serialization of atomics, which matter in our results.")
     p("Simulators replace equations with a model of the machine that is run step by step. GPGPU-Sim [[gpgpusim]] executes "
       "CUDA workloads on a detailed GPU model, and Accel-Sim [[accelsim]] adds a trace-driven front end for NVIDIA's native "
-      "instruction set and infrastructure for validating the model against hardware. Simulation can represent contention "
-      "and caching that simple equations miss, but every input has to be simulated, which is impractical when many kernels, "
-      "sizes and block sizes must be compared quickly.")
+      "instruction set and infrastructure for validating the model against hardware. Pros: they can represent contention "
+      "and caching that simple equations miss. Cons: every input has to be simulated, which is far slower than running it, "
+      "and the simulator must be configured and validated for each GPU, so they do not suit quick comparisons of many "
+      "kernels, sizes and block sizes.")
     p("Machine-learning models learn the link between program features and time from measurements. Braun et al. [[braun]] "
       "train random forests on hardware-independent features of 189 kernels and report median errors between 8.86% and 52% "
-      "for execution time, depending on the GPU. NeuSight [[neusight]] instead predicts small working sets and bounds the "
-      "prediction by performance laws, which helps on models and GPUs that were not used in training. Two lessons apply "
-      "here: how the test programs are held out strongly affects what an error means, and combining learning with physical "
-      "limits can generalize better than learning alone. Our grouped splits and our hybrid follow these lessons.")
+      "for execution time, depending on the GPU. NeuSight [[neusight]] predicts small working sets and bounds the prediction "
+      "by performance laws, which helps on models and GPUs that were not used in training. Pros: once trained they are fast "
+      "and need no hand-written model. Cons: they need many measurements, their features must be extracted by tools, and "
+      "their accuracy depends strongly on how similar the test programs are to the training programs. Two lessons apply "
+      "to us: how test programs are held out changes what an error means, and combining learning with physical limits can "
+      "generalize better than learning alone. Our grouped splits and our hybrid follow these lessons.")
     p("Recent work uses large language models (LLMs) that read the source. The studies differ mainly in what is predicted. "
       "Bolet et al. [[bolet]] ask whether a kernel is compute-bound or bandwidth-bound; reasoning models reach up to 64% "
       "accuracy from source alone and 100% when profiling data is given. gpuFLOPBench [[gpuflopbench]] asks for FLOP counts "
       "and finds errors of several orders of magnitude when operations are hidden in divisions or math functions; our "
       "prompt therefore states how such operations are to be counted. Omniwise [[omniwise]] fine-tunes a model to predict "
       "counters such as bandwidth and cache hit rates on AMD GPUs. LLMPerf [[llmperf]] predicts runtime, but for OpenCL, "
-      "with a mean absolute percentage error of 24.25% on generated validation programs and 46.1% on public ones.")
-    p("Taken together, analytical models need counts that someone must supply, while the LLM studies predict classes, counts "
-      "or counters, or predict time directly. We are not aware of a study that lets an LLM supply operation and byte counts "
-      "as formulas in the problem size, checks them against a profiler, and feeds them to a calibrated model to predict the "
-      "runtime of CUDA kernels, including the choice of block size and a test for memorized code. This project combines "
-      "these parts on one GPU.")
+      "with a mean absolute percentage error of 24.25% on generated validation programs and 46.1% on public ones. Pros: "
+      "they need only the source code, and the model already knows common programming patterns. Cons: answers are not "
+      "deterministic, may come from memorized code, and are hard to check, and most studies predict a single quantity "
+      "(a class, a count or a counter) rather than time across problem sizes and launch configurations.")
+    p("Why this is not enough: analytical models need counts that someone must supply, while the LLM studies predict "
+      "classes, counts or counters, or predict time directly without checking the reasoning behind it. We are not aware "
+      "of a study that lets an LLM supply operation and byte counts as formulas in the problem size, checks those counts "
+      "against a profiler, feeds them to a calibrated time model, and evaluates the result on CUDA kernels across problem "
+      "sizes and block sizes, with a test for memorized code. This project combines these parts on one GPU.")
 
     h("3. Proposed Idea")
-    p("Direct prediction. The prompt contains the comment-free source, a description of the problem size n, the GPU "
-      "specification with measured ceilings, the measurement protocol and the list of configurations. The model returns "
-      "log10 runtime and an 80% interval for every configuration. We test zero-shot, chain-of-thought (CoT) and few-shot "
-      "prompts; few-shot adds the two most similar kernels, with measured runtimes, chosen by TF-IDF over device code and "
-      "only from other folds. We use the median of K samples.")
-    p("Hybrid. The LLM answers a different question: it gives formulas in n and the block size for FP32 and FP64 "
-      "operations, integer operations, DRAM bytes read and written, and launches. The formulas are parsed with a token "
-      "whitelist and SymPy and are never executed as code. Three time models use them: H1, a plain roofline [[roofline]]; H2, a "
-      "calibrated roofline with a soft maximum of the FLOP, byte and integer terms, a wave-tail factor and an occupancy "
-      "term; and H3, XGBoost [[xgboost]] on static features plus the LLM counts.")
-    p("Why this should help. Counting operations is a code-reading task, whereas converting counts to time needs "
-      "bandwidth, throughput and overhead numbers that can be measured once per GPU. Splitting the problem also makes "
-      "errors explainable: a wrong time can be traced to a wrong count or to the time model.")
+    p("We compare two ways of using an LLM (Figure 1). In direct prediction the LLM reads the program and states runtimes. "
+      "In the proposed hybrid the LLM only describes the work as formulas, and deterministic code computes the time. This "
+      "section describes both and explains the reason for each choice.")
+    raw(FIG)
+    h("3.1 Input given to the LLM", 2)
+    p("Every prompt contains the same context. (1) The program source with comments removed and the project's own "
+      "header files pasted in, so that the model sees all code that runs, and comments cannot reveal the intended "
+      "behavior or the expected speed. (2) A sentence that defines the problem size n for this program (for example "
+      "``number of rows; each row has 784 floats''), because n means different things in different programs. (3) The GPU: "
+      "name, architecture, number of SMs, limits per SM, cache sizes, and the bandwidth, FP32 and FP64 throughput and "
+      "launch overhead that we measured on this GPU. Measured values are given instead of data-sheet values because they "
+      "are what a kernel can actually reach. (4) The measurement protocol, including the L2 flush and the batched timing "
+      "of very short kernels, because these decide what ``runtime'' means. (5) The list of configurations (n, block size "
+      "and the resulting grid size). One call predicts all configurations of a kernel, so the model must keep its answers "
+      "consistent across sizes, and the number of calls stays small.")
+    h("3.2 Direct prediction", 2)
+    p("The model returns, for every configuration, log10 of the runtime in microseconds and an 80% interval, as JSON. We "
+      "ask for log10 because runtimes span more than five orders of magnitude, and an error of a factor of two should "
+      "count the same for a 5 us kernel as for a 50 ms one. We test three prompts. Zero-shot gives only the context. "
+      "Chain-of-thought (CoT) also asks the model to write out, before answering, the work, the DRAM traffic, the limiting "
+      "resource and the effect of the block size. Few-shot adds two other kernels with their measured runtimes, chosen as "
+      "the most similar device code (TF-IDF over the __global__ and __device__ functions). The examples come only from "
+      "kernels in other cross-validation folds; otherwise the model could see measurements of the kernel it is predicting "
+      "or of a close variant. Each prompt is sent K times (K = 3 or 5) with reasoning enabled, and the prediction is the "
+      "median of the K answers in log10, which is robust to a single bad answer.")
+    h("3.3 Hybrid: the LLM counts, a model computes the time", 2)
+    p("The second prompt asks the model not to predict time, but to describe one call of the kernel launch as formulas in "
+      "n and the block size: FP32 and FP64 floating-point operations, integer instructions, DRAM bytes read and written, "
+      "the number of launches, and barriers per block. It also states the counting rules: a fused multiply-add counts as "
+      "two operations, divisions and transcendental functions count as the several instructions they compile to (the "
+      "main source of error found by gpuFLOPBench [[gpuflopbench]]), and data reused while it fits in the 5.5 MiB L2 is "
+      "read from DRAM once. Formulas instead of numbers are requested so that one answer covers every size, and so that "
+      "the model has to reason about how the work grows with n.")
+    p("The formulas are never executed as code. They are split into tokens, and only numbers, n, block, the four "
+      "arithmetic operators, powers, parentheses and a short list of functions (log, sqrt, ceil, floor, min, max) are "
+      "accepted; only then are they parsed with SymPy. Each formula is evaluated at every configuration, and the median "
+      "over the K answers is used for each quantity. These counts feed three time models of increasing flexibility.")
+    p("H1 is the plain roofline [[roofline]]: time = max(FLOPs / FLOP rate, bytes / bandwidth) plus the launch overhead, "
+      "with the measured ceilings. It has no fitted parameters and shows what the counts alone imply.")
+    p("H2 is a calibrated roofline:")
+    raw(EQ)
+    p("where F, B and I are the LLM's FLOP, byte and integer counts, P32 and W are the measured FP32 throughput and "
+      "bandwidth, smax8 is a smooth maximum (the 8-norm), w is the number of waves of thread blocks, o is the occupancy "
+      "computed from the compiled kernel, and L, alpha, beta, gamma and o* are five parameters fitted by robust least "
+      "squares on log10 time, using only kernels of the other folds. The smooth maximum allows two resources to be "
+      "nearly balanced, the wave factor charges for a partly empty last wave, and the occupancy term slows kernels that "
+      "cannot keep enough warps active. Five parameters are few enough to fit from about 40 kernels without overfitting.")
+    p("H3 is gradient-boosted trees (XGBoost [[xgboost]]) on static features of the compiled kernel (instruction mix, "
+      "registers, shared memory, occupancy, waves, log n and grid size) plus the logarithms of the LLM counts. It can learn "
+      "effects that H2 does not model, such as how the block size interacts with scheduling, but it needs training data.")
+    h("3.4 Why split the task", 2)
+    p("Counting operations and bytes is a code-reading task, which LLMs are trained for. Turning counts into time needs "
+      "exact hardware numbers and arithmetic, which an equation does reliably and an LLM does not. Splitting the task also "
+      "makes every prediction explainable: the counts can be compared with a profiler, so a wrong runtime can be traced "
+      "either to a wrong count or to the time model. Section 5.2 uses this to locate the main source of error.")
+    h("3.5 Guarding against misleading results", 2)
+    bullets([
+        "Leakage: all variants and sizes of a program stay in the same fold, and few-shot examples and model fitting use "
+        "only other folds.",
+        "Memorization: we rename every identifier in 20 public kernels and repeat the predictions (Section 5.4).",
+        "Unfair baselines: B1, B2 and B4 receive profiler counters of the test kernel, which the LLM never sees, so they "
+        "are a strong reference rather than a weak one.",
+        "Noise: K samples per prompt, 95% bootstrap intervals over kernels and Holm-corrected paired tests."])
 
     h("4. Experimental Setup")
     p("Hardware and software: CIMS cuda2, device 0, NVIDIA RTX 2080 Ti (Turing, 68 SMs, 5.5 MiB L2, 11 GB GDDR6), CUDA "
       "12.6 (nvcc 12.6.85, ncu 2024.3.2), nvcc -O3 -arch=sm_75, SM clock 1350 MHz. Measured ceilings: 557 GB/s DRAM "
       "(STREAM triad), 11.3 TFLOP/s FP32, 304 GFLOP/s FP64; launch overhead 2.9 us (single) and 1.9 us (batched).")
-    p("Kernels: 51 programs in 34 groups: 18 from HeCBench [[hecbench]], 14 from the CUDA samples and 19 of our own (5 coursework, 5 "
-      "variants, 9 new). Every result is checked against a CPU reference.")
+    p("Kernels: 51 programs in 34 groups: 18 from HeCBench [[hecbench]], 14 from the CUDA samples and 19 of our own (5 "
+      "coursework, 5 variants, 9 new). Each is a stand-alone program with a CPU reference against which every result is "
+      "checked. Every kernel runs at 6 problem sizes, chosen per kernel to span working sets below and above the L2, and "
+      "at block sizes 64, 128, 256, 512 and 1024 where the kernel allows them (46 kernels have all five, 5 have three or "
+      "four), giving 1,488 configurations. The runtime of a kernel varies by a median factor of about 300 over its sizes.")
     p("Labels: CUDA events without a profiler, 5 warm-up and 50 timed launches, median, with the L2 flushed before each "
       "launch; kernels under 10 us are timed in back-to-back batches (105 configurations). 1,486 of 1,488 configurations "
       "passed the 5% variation limit (median CV 0.6%); runtimes span 2.5 us to 138 ms. A repeat sweep drifted by a median "
       "factor of 1.001 (5th to 95th percentile 0.994 to 1.019). Counters come from a separate Nsight Compute pass.")
-    p("Models: Gemini 3.1 Flash-Lite and 3.5 Flash-Lite (K=5), Gemini 3.1 Pro (K=3) and the open-weights Gemma 4 31B "
-      "(K=3, no CoT), all called through the Gemini API with reasoning enabled. All responses are stored, so the results "
-      "can be rebuilt without calling a model.")
+    p("Models: Gemini 3.1 Flash-Lite and Gemini 3.5 Flash-Lite (K=5), Gemini 3.1 Pro (K=3) and the open-weights Gemma 4 "
+      "31B (K=3, no CoT), called through the Gemini API on 20 and 21 November 2026 with the provider's default temperature "
+      "and the highest reasoning level; Gemini 3.1 Pro was allowed 65,536 output tokens. Every request and response, "
+      "including the model's reasoning summary, is stored with a hash of the model, prompt and sample number, so all "
+      "results can be rebuilt without calling a model. Of all answers, 6 could not be used (2 not valid JSON, 4 with a "
+      "formula that did not parse); the other samples of those kernels were used.")
+    p("Software: Python 3.12 with NumPy 1.26, pandas 2.2, SciPy 1.13, SymPy 1.13 and XGBoost 2.1 (depth 5, learning rate "
+      "0.05, 500 rounds). The fine-tuning of Section 5.6 used PyTorch, Transformers 4.49 and PEFT 0.14 on one NVIDIA "
+      "A100 (40 GB).")
     p("Baselines: B0 median by size; B1 plain roofline with ncu counts; B2 calibrated roofline with ncu counts; B3 XGBoost "
       "on static features; B4 XGBoost on static features and ncu counts. B1, B2 and B4 use counters measured on the test "
       "kernel, which an LLM reading only source code does not have.")
@@ -224,6 +323,11 @@ def main():
       "the slowdown of the chosen block size relative to the best one.")
 
     h("5. Experiments and Analysis")
+    p("Measures of success. We consider the LLM approaches successful if (1) their median error is clearly lower than "
+      "that of the baselines that also lack measurements of the test kernel (B0 and B3) and close to that of the "
+      "baselines that use its profiler counters (B2 and B4); (2) they pick block sizes with low regret; (3) the extracted "
+      "counts are within a factor of two of Nsight Compute for most configurations; and (4) accuracy does not drop when "
+      "identifiers are renamed. The experiments below measure each of these.")
     h("5.1 Accuracy (RQ1, RQ2)", 2)
     M = [B2, B4, FS, "3.5 Flash-Lite few-shot", "3.5 Flash-Lite CoT", "Gemma 4 31B few-shot", "3.1 Pro CoT",
          "3.1 Pro zero-shot", "3.5 Flash-Lite zero-shot", "Gemma 4 31B zero-shot", "3.1 Flash-Lite zero-shot",
