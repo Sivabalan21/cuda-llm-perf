@@ -49,4 +49,4 @@ FOLDERS
   llm/       prompts, clients, cache, parsing                   models/  baselines and hybrid
   finetune/  LoRA training script and data               report/  LaTeX report
   eval/      metrics, statistics, case studies                  figures/ figure script and figures
-  docs/      project plan and FINDINGS.md                       tests/   unit tests
+                                                                tests/   unit tests
