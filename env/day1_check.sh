@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Day-one verification on a CIMS cuda machine (see docs/PROJECT_PLAN.md,
-# "First-day verification commands on CIMS").
+# First-day verification on a CIMS cuda machine: toolchain, profiler permissions, metric
+# names and a smoke kernel, before any measurement.
 #
 # Usage:  bash day1_check.sh [CUDA_MODULE]
 #   CUDA_MODULE  optional module name to `module load` (e.g. cuda-12.6).

@@ -84,7 +84,7 @@ claude-opus-5-5:
   billing: paid
   price_in_per_m: 4.00
   price_out_per_m: 20.00
-  price_source: "Anthropic pricing via the claude-api reference (cached 2026-11-03) and docs/PROJECT_PLAN.md"
+  price_source: "Anthropic pricing page (checked 2026-11-03); not used in this study"
   max_output_tokens: 32000
   effort: high                              # Opus 5.5 default is medium; thinking is always on (adaptive)
 
@@ -96,7 +96,7 @@ claude-haiku-5-5:
   billing: paid
   price_in_per_m: 0.10
   price_out_per_m: 0.50
-  price_source: "Anthropic pricing via the claude-api reference (cached 2026-11-03) and docs/PROJECT_PLAN.md"
+  price_source: "Anthropic pricing page (checked 2026-11-03); not used in this study"
   max_output_tokens: 32000
   effort: high
 

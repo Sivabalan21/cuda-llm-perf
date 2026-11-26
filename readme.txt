@@ -42,6 +42,12 @@ Run all commands from the top folder of this project.
 7. REPORT
      python report/make_report.py             # rewrites report/latex/main.tex from the result tables
 
+NAMING
+   Scripts, logs and result folders are named after the stage of the pipeline that produced them
+   (for example logs/step8 = measurement sweep, results/llm/step12* = direct prediction,
+   step13* = renamed identifiers, step14* = hybrid, abl_* = ablations, gemma_* = Gemma runs).
+   llm/ledger.jsonl is the raw log of every model call, including early test calls.
+
 FOLDERS
   kernels/   own_coursework (original assignment files), novel (own kernels), public (HeCBench / CUDA samples
              extracts), obfuscated (renamed copies); sources and licenses are in each meta.yaml

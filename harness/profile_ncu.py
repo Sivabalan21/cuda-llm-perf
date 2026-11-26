@@ -168,7 +168,7 @@ def profile(app, kernel_regex, name, launch_skip=0, launch_count=1, out_dir=OUT_
     env = dict(os.environ)
     env.setdefault("CUDA_VISIBLE_DEVICES", "0")
     tmp = env.get("TMPDIR") or f"/tmp/{env.get('USER', 'user')}"
-    env["TMPDIR"] = tmp  # ncu lock file lives here (see PROGRESS.md)
+    env["TMPDIR"] = tmp  # ncu lock file lives here (the shared /tmp one may belong to another user)
     Path(tmp).mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=tmp) as td:
