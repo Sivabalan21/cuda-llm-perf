@@ -16,7 +16,7 @@ Block-size choice: for every (kernel, n) with >= 2 blocks, regret =
   top-1 hit rate. Ties in the prediction are averaged over the tied blocks (a
   constant predictor gets the expected regret of a random pick, not a lucky one).
 
-Subsets (evaluation rules): only status == "ok" rows are evaluated;
+Subsets (evaluation rules, see the report): only status == "ok" rows are evaluated;
   "headline" = label >= 2 us; "lt10us" = 2 <= label < 10 us (reported separately);
   "ge10us" = label >= 10 us.
 Rows whose prediction is missing or <= 0 are not scored; their count is reported

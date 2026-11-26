@@ -53,7 +53,7 @@ def test_meta(name):
 
 
 def test_coursework_files_untouched():
-    """The original assignment files must stay as they are."""
+    """The original assignment files must stay as they are (project rule)."""
     out = subprocess.run(["git", "status", "--porcelain", "kernels/own_coursework"], cwd=ROOT,
                          capture_output=True, text=True).stdout
     assert out.strip() == ""
